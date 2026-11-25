@@ -1,0 +1,146 @@
+# Contributing guide
+
+How we work together on the **Financial Advisor Chatbot** repo. The goal is simple:
+**never overwrite each other's work, and keep `main` always working.**
+
+If you're new to team Git, read this top to bottom once — it's short.
+
+---
+
+## 1. Branching model (GitHub Flow)
+
+We use two kinds of branch:
+
+- **`main`** → the **stable, official** version. It must always work. **No one pushes directly to `main`.**
+- **`feature/*`** → a **temporary branch per task**. You work here, and when it's ready and reviewed, it is merged into `main`.
+
+```
+main        ●────●────────────●────────────●     <- always stable
+             \        /         \        /
+feature/eda   ●──●──●  (merge)    \      /
+                                   \    /
+feature/api                         ●──●  (merge)
+```
+
+Why not write directly on `main`? Because broken code on `main` breaks the project for all four of us. On your `feature` branch you can break, experiment and fix freely; `main` only ever receives reviewed code.
+
+---
+
+## 2. Roles vs. features (read this)
+
+Two different things that are easy to confuse:
+
+- **Role / area (permanent):** one person owns a part of the project. This **is** assigned 1 person = 1 area.
+- **Feature / branch (temporary):** a single, scoped task. **One role produces many features** over the project — a feature is a task, not a permanent property of a person.
+
+> **So 1 role ≠ 1 feature.** You don't "have a feature" — you own an **area**, and inside it you keep opening **several features**, one per task.
+
+**In practice:**
+- By default, **align each feature with the owner's area** (the ingestion person opens the ingestion features, etc.). This is our main **conflict-prevention mechanism**: if everyone touches their own folders, we almost never edit the same lines of the same file.
+- It's **not a cage.** If you finish your part, you can pick up a feature from another area (coordinate it in the daily sync). Some work is shared on purpose — the `/chat` **interface contract** should be agreed between the API, RAG and UI owners together.
+
+| Role (area owner) | Owns | Example features |
+|---|---|---|
+| 🔴 Ingestion & Indexing | `scripts/`, `notebooks/`, `data/` | `feature/eda-dataset`, `feature/pdf-extraction`, `feature/chunking`, `feature/pinecone-indexing` |
+| RAG pipeline & prompting | `api/app/pipeline.py` | `feature/rag-pipeline`, `feature/prompt-design` |
+| API & DevOps | `api/`, `Dockerfile`, `docker-compose.yml` | `feature/fastapi-chat`, `feature/docker-compose` |
+| UI & Tests & Demo | `ui/`, `tests/` | `feature/chainlit-ui`, `feature/integration-tests` |
+
+> 🔴 Ingestion is the **critical path** — nothing in the real RAG works until documents are indexed. That role starts first; everyone else works against sample data or mocked endpoints in parallel.
+
+---
+
+## 3. The day-to-day workflow (step by step)
+
+### Once, at the start — clone the repo
+```bash
+git clone https://github.com/ingrevelo/financial-advisor-chatbot.git
+cd financial-advisor-chatbot
+```
+
+### Every time you start a new task
+
+**1. Update your local `main`** (start from the latest):
+```bash
+git checkout main
+git pull origin main
+```
+
+**2. Create your feature branch** from `main`:
+```bash
+git checkout -b feature/pdf-extraction
+```
+
+**3. Work and save progress in commits** (several are fine):
+```bash
+git add .
+git commit -m "feat: extract text with PyMuPDF"
+```
+
+**4. Push your branch to the remote:**
+```bash
+git push -u origin feature/pdf-extraction
+```
+
+**5. Open a Pull Request (PR)** on GitHub.
+A PR is a request to merge your branch into `main`. GitHub shows exactly what you changed, lets a teammate review and comment, and only merges once approved. It is our quality gate before anything touches `main`.
+
+**6. Review & merge.** A teammate reviews, requests changes if needed (you push more commits and the PR updates itself), and when approved → **Merge** on GitHub.
+
+**7. Start clean for the next task:**
+```bash
+git checkout main
+git pull origin main
+```
+
+---
+
+## 4. Conventions
+
+### Branch names
+`feature/<short-clear-name>` — e.g. `feature/eda-dataset`, `feature/fastapi-chat`, `feature/chainlit-ui`.
+
+### Commit messages
+Short, present tense, with a type prefix:
+- `feat:` a new feature
+- `fix:` a bug fix
+- `docs:` documentation
+- `chore:` maintenance / tooling
+- `test:` tests
+
+Example: `fix: handle empty PDF pages in extraction`
+
+### Pull Requests
+- **Small and frequent** beats one huge PR at the end.
+- **One PR = one task.** Don't mix "fixed the UI" with "changed ingestion" in the same PR.
+- At least **one teammate reviews** before merge.
+
+---
+
+## 5. Merge conflicts
+
+A **merge conflict** happens when two people edited the **same lines of the same file** on different branches, and Git can't decide which version to keep. It's not a serious error — Git is just asking you to choose.
+
+**How we minimize them:** the role/area split above. If each person mostly touches their own folders, conflicts are rare.
+
+**How to resolve one:** Git marks the conflicting zones in the file (`<<<<<<<`, `=======`, `>>>>>>>`). Edit by hand to keep the correct version, then:
+```bash
+git add <file>
+git commit
+```
+
+---
+
+## 6. Golden rules
+
+1. **Never `push` directly to `main`.** Everything goes through a PR.
+2. **Always `git pull` `main`** before creating a new branch.
+3. **One PR = one task**, small and reviewed.
+4. **Never commit `.env`** (it's in `.gitignore`). Share credentials through a password manager, never in chat or code.
+5. **Daily 15-min sync:** say which branch you're on, to avoid two people touching the same files.
+
+---
+
+## 7. Getting help
+
+Stuck with Git? Ask in the team channel before forcing anything (especially before `git push --force` or `git reset --hard` — those can lose work). It's always cheaper to ask first.
