@@ -1,0 +1,31 @@
+# ---- Secrets / environment ----
+.env
+.env.*
+!.env.example
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+.pytest_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+
+# ---- Virtual environments ----
+.venv/
+venv/
+env/
+
+# ---- Data (never commit the dataset or processed artifacts) ----
+data/*
+!data/.gitkeep
+
+# ---- Notebook outputs kept out of heavy diffs (optional) ----
+# notebooks/*.ipynb   # uncomment if the team prefers to keep notebooks out of git
+
+# ---- OS / IDE ----
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

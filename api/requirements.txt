@@ -1,0 +1,9 @@
+# API dependencies — pin exact versions once the stack is locked (Milestone 0/6).
+fastapi
+uvicorn[standard]
+pydantic
+python-dotenv
+# --- RAG stack (uncomment/pin as the pipeline is built) ---
+# haystack-ai
+# pinecone-client
+# openai

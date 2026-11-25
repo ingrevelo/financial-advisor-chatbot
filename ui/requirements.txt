@@ -1,0 +1,4 @@
+# UI dependencies — pin exact versions once the stack is locked.
+chainlit
+httpx
+python-dotenv

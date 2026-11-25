@@ -1,0 +1,43 @@
+# =====================================================================
+# Docker Compose — orchestrates the whole system with a single command:
+#   docker compose up
+#
+# A "service" is one container. Services talk to each other over the
+# internal Docker network using their service name as the hostname
+# (e.g. the UI reaches the API at http://api:8000).
+#
+# NOTE: This is a SKELETON for Milestone 0/8. Dockerfiles and the API/UI
+# code must be completed before `docker compose up` works end to end.
+# =====================================================================
+version: "3.9"
+
+services:
+  # ---- FastAPI service: exposes the RAG pipeline over HTTP ----
+  api:
+    build: ./api                 # builds the image from api/Dockerfile
+    container_name: fa-api
+    env_file: .env               # loads secrets/config from the local .env
+    ports:
+      - "8000:8000"              # host:container — API reachable at localhost:8000
+    # depends_on:                # uncomment if running a local ElasticSearch
+    #   - elasticsearch
+
+  # ---- UI service: ChatGPT-like front end (Chainlit) ----
+  ui:
+    build: ./ui                  # builds the image from ui/Dockerfile
+    container_name: fa-ui
+    env_file: .env
+    ports:
+      - "8501:8501"              # UI reachable at localhost:8501
+    depends_on:
+      - api                      # UI starts after the API is up
+
+  # ---- OPTIONAL local vector DB (only if NOT using Pinecone) ----
+  # elasticsearch:
+  #   image: docker.elastic.co/elasticsearch/elasticsearch:8.13.0
+  #   container_name: fa-elasticsearch
+  #   environment:
+  #     - discovery.type=single-node
+  #     - xpack.security.enabled=false
+  #   ports:
+  #     - "9200:9200"
