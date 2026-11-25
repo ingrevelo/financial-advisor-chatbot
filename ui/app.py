@@ -1,6 +1,10 @@
 """
 Chat UI (Chainlit) — ChatGPT-like front end.
 
+NOTE: Chainlit is the PROPOSED default. The UI framework (Chainlit / Streamlit /
+Azure demo) is still an OPEN TEAM DECISION (see docs/*Decisions*). Replace this
+file if the team picks a different framework.
+
 Sends the user's question to the API's /chat endpoint and renders the answer
 together with a "sources" panel (company, year, page).
 

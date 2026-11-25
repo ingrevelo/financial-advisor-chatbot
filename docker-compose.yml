@@ -22,7 +22,9 @@ services:
     # depends_on:                # uncomment if running a local ElasticSearch
     #   - elasticsearch
 
-  # ---- UI service: ChatGPT-like front end (Chainlit) ----
+  # ---- UI service: ChatGPT-like front end ----
+  # NOTE: Chainlit is the PROPOSED UI framework; the choice (Chainlit /
+  # Streamlit / Azure demo) is still an open team decision.
   ui:
     build: ./ui                  # builds the image from ui/Dockerfile
     container_name: fa-ui

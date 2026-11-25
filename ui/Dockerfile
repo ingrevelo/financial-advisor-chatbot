@@ -1,5 +1,7 @@
 # =====================================================================
 # Dockerfile for the UI service (Chainlit).
+# NOTE: Chainlit is the PROPOSED UI framework; the choice (Chainlit /
+# Streamlit / Azure demo) is still an open team decision.
 # =====================================================================
 FROM python:3.11-slim
 

@@ -27,7 +27,7 @@ relevant passages, and passes them to GPT to produce a grounded, cited answer.
 User question
       │
       ▼
-   [ UI ]  (Chainlit, ChatGPT-like)
+   [ UI ]  (ChatGPT-like — Chainlit proposed)
       │
       ▼
  [ FastAPI ]
@@ -58,16 +58,19 @@ User question
 |---|---|
 | PDF extraction | PyMuPDF / pdfplumber |
 | RAG framework | Haystack **2.x** |
-| Vector store | Pinecone (or ElasticSearch) |
+| Vector store | Pinecone / ElasticSearch *(pending EDA)* |
 | Embeddings | OpenAI `text-embedding-3-small` |
 | Generator | OpenAI `gpt-4o-mini` (dev) / `gpt-4o` (demo) |
 | API | FastAPI |
-| UI | Chainlit |
+| UI | Chainlit *(proposed)* / Streamlit / Azure |
 | Containerization | Docker + Docker Compose |
 | Data access | boto3 (AWS S3) |
 
-> Some choices (vector store, chunking, embedding dimensions) are **pending the
-> EDA (Milestone 2)**. See [`docs/`](docs/) for the full rationale.
+> ⚠️ **Not all choices are final.** The **UI framework** (Chainlit / Streamlit /
+> Azure demo) is a **team decision still pending discussion** — Chainlit is only
+> the proposed default used to scaffold `ui/`. The **vector store** (Pinecone /
+> ElasticSearch), **chunking strategy** and **embedding dimensions** are **pending
+> the EDA (Milestone 2)**. See [`docs/`](docs/) for the full rationale.
 
 ---
 
