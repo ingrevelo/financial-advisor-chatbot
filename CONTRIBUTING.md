@@ -39,14 +39,19 @@ Two different things that are easy to confuse:
 - By default, **align each feature with the owner's area** (the ingestion person opens the ingestion features, etc.). This is our main **conflict-prevention mechanism**: if everyone touches their own folders, we almost never edit the same lines of the same file.
 - It's **not a cage.** If you finish your part, you can pick up a feature from another area (coordinate it in the daily sync). Some work is shared on purpose — the `/chat` **interface contract** should be agreed between the API, RAG and UI owners together.
 
-| Role (area owner) | Owns | Example features |
-|---|---|---|
-| 🔴 Ingestion & Indexing | `scripts/`, `notebooks/`, `data/` | `feature/eda-dataset`, `feature/pdf-extraction`, `feature/chunking`, `feature/pinecone-indexing` |
-| RAG pipeline & prompting | `api/app/pipeline.py` | `feature/rag-pipeline`, `feature/prompt-design` |
-| API & DevOps | `api/`, `Dockerfile`, `docker-compose.yml` | `feature/fastapi-chat`, `feature/docker-compose` |
-| UI & Tests & Demo | `ui/`, `tests/` | `feature/chainlit-ui`, `feature/integration-tests` |
+| # | Role (area owner) | Owns | Example features |
+|---|---|---|---|
+| 1 | Lead / Integration & DevOps | `docker-compose.yml`, Dockerfiles, CI, PR reviews, `/chat` contract | `feature/docker-compose`, `feature/ci-setup` |
+| 2 | 🔴 Ingestion – Extraction & EDA | `scripts/download_sample.py`, `scripts/extract_text.py`, `notebooks/` | `feature/eda-dataset`, `feature/pdf-extraction` |
+| 3 | 🔴 Ingestion – Cleaning & Chunking | `scripts/preprocess.py` | `feature/text-cleaning`, `feature/chunking` |
+| 4 | Indexing & Vector DB / Retriever | `scripts/index_documents.py`, vector store config | `feature/embeddings`, `feature/pinecone-indexing` |
+| 5 | RAG pipeline & prompting | `api/app/pipeline.py` | `feature/rag-pipeline`, `feature/prompt-design` |
+| 6 | API (FastAPI) | `api/` (`router.py`, `main.py`, `settings.py`) | `feature/fastapi-chat`, `feature/session-history` |
+| 7 | UI & Demo | `ui/`, demo prep | `feature/chainlit-ui`, `feature/demo-prep` |
 
-> 🔴 Ingestion is the **critical path** — nothing in the real RAG works until documents are indexed. That role starts first; everyone else works against sample data or mocked endpoints in parallel.
+Testing (M9) and documentation are **shared responsibilities** — each role writes the tests and docs for its own area; the Lead consolidates integration tests in `tests/`.
+
+> 🔴 Ingestion (roles 2–3) is the **critical path** — nothing in the real RAG works until documents are indexed. Those roles start first; everyone else works against sample data or mocked endpoints in parallel.
 
 ---
 

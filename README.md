@@ -123,21 +123,31 @@ financial-advisor-chatbot/
 
 ## 👥 Role split (task assignment)
 
-The project is split **by pipeline stage** so members can work in parallel.
+The project is split **by pipeline stage** across a **7-person team** so members can work in parallel.
 The key is the **interface contract**: the API's `/chat` endpoint takes
 `{question, session_id}` and returns `{answer, sources[]}` — agreeing on this
 early lets the UI and the RAG pipeline be built against mocks independently.
 
 | Role | Owns (folders/files) | Milestones | Depends on |
 |---|---|---|---|
-| **Ingestion & Indexing** 🔴 *critical path* | `scripts/`, `notebooks/`, `data/` | M2, M3, M4 | — (starts first) |
-| **RAG pipeline & prompting** | `api/app/pipeline.py` | M5 | Indexed vector DB (M4) |
-| **API & DevOps** | `api/` (router, main, settings), `Dockerfile`, `docker-compose.yml` | M6, M8 | Pipeline (M5), interface contract |
-| **UI & Tests & Demo** | `ui/`, `tests/` | M7, M9, M10 | API contract (can mock early) |
+| **1 · Lead / Integration & DevOps** | `docker-compose.yml`, Dockerfiles (coordination), CI, PR reviews, `/chat` interface contract | M0, M8 | — (coordinates) |
+| **2 · Ingestion – Extraction & EDA** 🔴 | `scripts/download_sample.py`, `scripts/extract_text.py`, `notebooks/` | M2, M3 | — (starts first) |
+| **3 · Ingestion – Cleaning & Chunking** 🔴 | `scripts/preprocess.py` | M3 | Extraction (M3) |
+| **4 · Indexing & Vector DB / Retriever** | `scripts/index_documents.py`, vector store config | M4 | Chunking (M3) |
+| **5 · RAG pipeline & prompting** | `api/app/pipeline.py` | M5 | Indexed vector DB (M4) |
+| **6 · API (FastAPI)** | `api/` (`router.py`, `main.py`, `settings.py`) | M6 | Pipeline (M5), interface contract |
+| **7 · UI & Demo** | `ui/`, demo prep | M7, M10 | API contract (can mock early) |
 
-> 🔴 **Ingestion is the critical path** — nothing in the real RAG works until
-> documents are indexed, so that role should start on Milestone 2 immediately.
+**Testing (M9)** and **documentation** are shared responsibilities — each role writes the tests and docs for its own area; the Lead consolidates integration tests in `tests/`.
+
+> 🔴 **Ingestion (roles 2–3) is the critical path** — nothing in the real RAG works
+> until documents are indexed, so those roles start on Milestone 2 immediately.
 > Everyone else works against sample data or mocked endpoints in the meantime.
+>
+> **Phased allocation** (so no one is idle): early (M0–M3) most hands on
+> ingestion/EDA while API/RAG/UI do the state-of-the-art review (M1) and build
+> against mocks; mid (M4–M6) RAG and API ramp up once indexing is done; final
+> (M7–M10) UI, integration, tests and demo converge.
 
 ---
 
