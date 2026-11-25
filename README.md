@@ -209,3 +209,4 @@ Full details in [`docs/FinalProject-FinancialAdvisor-Context.md`](docs/FinalProj
 - **Work route (10 milestones):** [`docs/FinalProject-FinancialAdvisor-Context.md`](docs/FinalProject-FinancialAdvisor-Context.md)
 - **Decision support + theory (EN):** [`docs/FinalProject-FinancialAdvisor-Decisions.md`](docs/FinalProject-FinancialAdvisor-Decisions.md)
 - **Decision support + theory (ES):** [`docs/FinalProject-FinancialAdvisor-Decisions-ES.md`](docs/FinalProject-FinancialAdvisor-Decisions-ES.md)
+- **Meeting notes:** [Google Drive folder](https://drive.google.com/drive/folders/1_5atkVYcP6tmHolvVYcss5c03Uc1onPB?usp=drive_link)
