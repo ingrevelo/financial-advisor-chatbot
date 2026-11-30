@@ -1,0 +1,13 @@
+# Code owners
+#
+# GitHub automatically requests a review from @ingrevelo on every Pull Request
+# that touches these paths. With "* " below, that means every PR.
+#
+# NOTE: this file auto-requests the review, but it does NOT by itself *block* a
+# merge. Hard enforcement ("require code-owner review", "only the owner merges",
+# "no direct pushes to main") needs branch protection / rulesets, which GitHub
+# only enables on a PUBLIC repo or a PAID plan (Pro/Team). While the repo is
+# private on the free plan, the policy in CONTRIBUTING.md is enforced by
+# convention + this automatic review request.
+
+*       @ingrevelo

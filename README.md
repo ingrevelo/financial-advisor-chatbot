@@ -177,10 +177,14 @@ docker compose up
 
 ## 🌱 Git workflow
 
+> **Repo rules:** every change is implemented on a **new branch** (never commit directly to
+> `main`), and **only the owner (@ingrevelo) merges Pull Requests into `main`**.
+
 - `main` → always stable. **No direct pushes.**
 - Feature branches → `feature/<short-name>` (e.g. `feature/pdf-extraction`).
-- Open a **Pull Request** and get at least one review before merging.
+- Open a **Pull Request**; teammates review, and **@ingrevelo** performs the merge.
 - Keep PRs small; sync for ~15 min daily to avoid merge conflicts.
+- Full workflow in [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ---
 
