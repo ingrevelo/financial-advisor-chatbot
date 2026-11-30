@@ -14,6 +14,10 @@ We use two kinds of branch:
 - **`main`** → the **stable, official** version. It must always work. **No one pushes directly to `main`.**
 - **`feature/*`** → a **temporary branch per task**. You work here, and when it's ready and reviewed, it is merged into `main`.
 
+> ## 🔒 Two hard rules for this repo
+> 1. **Every change is implemented on a new branch** (`feature/*` or `fix/*`). **Never** commit or push directly to `main`.
+> 2. **Only the repository owner (@ingrevelo) merges Pull Requests into `main`.** You open the PR and respond to review; **@ingrevelo performs the merge.**
+
 ```
 main        ●────●────────────●────────────●     <- always stable
              \        /         \        /
@@ -90,7 +94,7 @@ git push -u origin feature/pdf-extraction
 **5. Open a Pull Request (PR)** on GitHub.
 A PR is a request to merge your branch into `main`. GitHub shows exactly what you changed, lets a teammate review and comment, and only merges once approved. It is our quality gate before anything touches `main`.
 
-**6. Review & merge.** A teammate reviews, requests changes if needed (you push more commits and the PR updates itself), and when approved → **Merge** on GitHub.
+**6. Review & merge.** A teammate reviews and requests changes if needed (you push more commits and the PR updates itself). When it's approved, **@ingrevelo does the merge** into `main` — not the PR author.
 
 **7. Start clean for the next task:**
 ```bash
@@ -138,11 +142,12 @@ git commit
 
 ## 6. Golden rules
 
-1. **Never `push` directly to `main`.** Everything goes through a PR.
-2. **Always `git pull` `main`** before creating a new branch.
-3. **One PR = one task**, small and reviewed.
-4. **Never commit `.env`** (it's in `.gitignore`). Share credentials through a password manager, never in chat or code.
-5. **Daily 15-min sync:** say which branch you're on, to avoid two people touching the same files.
+1. **Never `push` directly to `main`.** Every change goes on a new branch, through a PR.
+2. **Only @ingrevelo merges to `main`.** You open the PR and address review; the owner performs the merge.
+3. **Always `git pull` `main`** before creating a new branch.
+4. **One PR = one task**, small and reviewed.
+5. **Never commit `.env`** (it's in `.gitignore`). Share credentials through a password manager, never in chat or code.
+6. **Daily 15-min sync:** say which branch you're on, to avoid two people touching the same files.
 
 ---
 
