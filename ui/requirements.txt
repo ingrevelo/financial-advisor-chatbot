@@ -1,6 +1,3 @@
-# UI dependencies — pin exact versions once the stack is locked.
-# NOTE: Chainlit is the PROPOSED UI framework; the choice (Chainlit / Streamlit /
-# Azure demo) is still an open team decision. Swap if the team chooses otherwise.
-chainlit
-httpx
-python-dotenv
+# UI dependencies (Streamlit front end).
+streamlit==1.65.0
+httpx==0.29.0

@@ -1,7 +1,5 @@
 # =====================================================================
-# Dockerfile for the UI service (Chainlit).
-# NOTE: Chainlit is the PROPOSED UI framework; the choice (Chainlit /
-# Streamlit / Azure demo) is still an open team decision.
+# Dockerfile for the UI service (Streamlit).
 # =====================================================================
 FROM python:3.11-slim
 
@@ -12,7 +10,11 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
 
+# Inside the Docker network the API is reached by its service name.
+ENV API_URL=http://api:8000
+ENV STREAMLIT_BROWSER_GATHER_USAGE_STATS=false
+
 EXPOSE 8501
 
-# Chainlit serves the chat UI on port 8501.
-CMD ["chainlit", "run", "app.py", "--host", "0.0.0.0", "--port", "8501"]
+# Streamlit serves the chat UI on port 8501.
+CMD ["streamlit", "run", "app.py", "--server.address=0.0.0.0", "--server.port=8501", "--server.headless=true"]
