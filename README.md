@@ -90,7 +90,7 @@ financial-advisor-chatbot/
 ├── ui/                         # Chat front end (Streamlit)
 │   ├── app.py                  # Chat page: history, sources panel, demo mode
 │   ├── api_client.py           # HTTP client for the /chat contract
-│   ├── mock_api.py             # Canned answers while the API is not ready
+│   ├── mock_api.py             # Sample answers until the API is ready
 │   ├── Dockerfile
 │   └── requirements.txt
 │

@@ -1,8 +1,8 @@
 """
-Chat UI (Streamlit) - ChatGPT-like front end.
+Streamlit chat page.
 
-Sends the user's question to the API's /chat endpoint and renders the answer
-together with its sources (company, year, page).
+Sends the question to the API's /chat endpoint and shows the answer with its
+sources (company, year, page).
 
 Run locally with:  streamlit run app.py
 Demo mode (no API needed):  set UI_MOCK=true, or use the sidebar switch.
@@ -66,7 +66,7 @@ def render_sidebar() -> tuple[bool, str | None]:
         demo_mode = st.toggle(
             "Demo mode",
             value=MOCK_BY_DEFAULT,
-            help="Shows canned answers so the interface works without the API.",
+            help="Uses built-in sample answers, so you can try the page without the API.",
         )
         if not demo_mode:
             if api_client.is_api_up(API_URL):
@@ -82,8 +82,8 @@ def render_sidebar() -> tuple[bool, str | None]:
 
         st.divider()
         st.caption(
-            "Answers are based on annual reports of NASDAQ technology companies. "
-            "This is not investment advice: verify figures against the cited pages."
+            "Answers come from the annual reports of NASDAQ technology companies. "
+            "Nothing here is investment advice. Check each figure against the cited page."
         )
     return demo_mode, clicked
 
@@ -108,9 +108,12 @@ def main() -> None:
     demo_mode, clicked_example = render_sidebar()
 
     st.title("Financial Advisor Chatbot")
-    st.caption("Ask about NASDAQ technology companies. Every answer shows its sources.")
+    st.caption("Ask about a NASDAQ technology company. Each answer lists the pages it came from.")
     if demo_mode:
-        st.info("Demo mode is on: answers are canned examples, not model output.")
+        st.info(
+            "Demo mode: these answers were written by hand from NetApp's 10-K. "
+            "Turn it off in the sidebar to use the API."
+        )
 
     for message in st.session_state.messages:
         render_message(message)
