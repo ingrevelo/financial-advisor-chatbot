@@ -27,7 +27,7 @@ relevant passages, and passes them to GPT to produce a grounded, cited answer.
 User question
       │
       ▼
-   [ UI ]  (ChatGPT-like — Streamlit)
+   [ UI ]  (ChatGPT-like — Chainlit)
       │
       ▼
  [ FastAPI ]
@@ -62,12 +62,12 @@ User question
 | Embeddings | OpenAI `text-embedding-3-small` |
 | Generator | OpenAI `gpt-4o-mini` (dev) / `gpt-4o` (demo) |
 | API | FastAPI |
-| UI | Streamlit |
+| UI | Chainlit |
 | Containerization | Docker + Docker Compose |
 | Data access | boto3 (AWS S3) |
 
-> ⚠️ **Not all choices are final.** The **UI** uses **Streamlit** (part of the
-> course stack). The **vector store** (Pinecone / ElasticSearch), **chunking
+> ⚠️ **Not all choices are final.** The **UI** uses **Chainlit** (built for LLM chat:
+> streaming, message history and a sources panel come with it). The **vector store** (Pinecone / ElasticSearch), **chunking
 > strategy** and **embedding dimensions** are **pending the EDA (Milestone 2)**.
 > See [`docs/`](docs/) for the full rationale.
 
@@ -87,10 +87,12 @@ financial-advisor-chatbot/
 │   ├── main.py                 # App entry point (uvicorn)
 │   └── requirements.txt
 │
-├── ui/                         # Chat front end (Streamlit)
-│   ├── app.py                  # Chat page: history, sources panel, demo mode
+├── ui/                         # Chat front end (Chainlit)
+│   ├── app.py                  # Chat page: starters, sources panel, demo mode
 │   ├── api_client.py           # HTTP client for the /chat contract
 │   ├── mock_api.py             # Sample answers until the API is ready
+│   ├── public/                 # Theme: colors, fonts, logo (custom.css, theme.json)
+│   ├── .chainlit/config.toml   # Chainlit settings
 │   ├── Dockerfile
 │   └── requirements.txt
 │
@@ -171,7 +173,7 @@ docker compose up
 
 # 3b. Or run a single service locally for development
 #   API:  cd api && pip install -r requirements.txt && uvicorn main:app --reload
-#   UI:   cd ui  && pip install -r requirements.txt && streamlit run app.py
+#   UI:   cd ui  && pip install -r requirements.txt && chainlit run app.py
 #         (UI_MOCK=true starts in demo mode, without the API)
 ```
 
@@ -204,7 +206,7 @@ docker compose up
 | 4 | Vector DB indexing | Medium |
 | 5 | RAG pipeline (retriever + GPT) | Medium |
 | 6 | FastAPI | Low |
-| 7 | UI (Streamlit) | Low |
+| 7 | UI (Chainlit) | Low |
 | 8 | Docker Compose integration | Medium |
 | 9 | Tests | Optional |
 | 10 | Demo & presentation | — |

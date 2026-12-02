@@ -1,0 +1,3 @@
+.files/
+.chainlit/translations/*
+!.chainlit/translations/en-US.json
