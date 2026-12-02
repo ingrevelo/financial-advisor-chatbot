@@ -1,0 +1,103 @@
+{
+  "doc": "NASDAQ_AAPL_2022.pdf",
+  "company": "apple-inc",
+  "period": 2022,
+  "questions": [
+    {
+      "question": "What was Apple's total net sales for fiscal year 2022, and how did it compare with fiscal year 2021?",
+      "expected_answer": "Total net sales were $394,328 million in fiscal year 2022, an increase of 8% compared to $365,817 million in fiscal year 2021, driven primarily by higher net sales of iPhone, Services and Mac.",
+      "source": {
+        "section": "Item 7, Management's Discussion and Analysis (Products and Services Performance)",
+        "page": 24
+      }
+    },
+    {
+      "question": "How did Apple's net sales by product category perform in fiscal year 2022 compared with fiscal year 2021?",
+      "expected_answer": "Net sales by category for fiscal year 2022 versus fiscal year 2021 were: iPhone $205,489 million (up 7%) versus $191,973 million; Mac $40,177 million (up 14%) versus $35,190 million; iPad $29,292 million (down 8%) versus $31,862 million; Wearables, Home and Accessories $41,241 million (up 7%) versus $38,367 million; and Services $78,129 million (up 14%) versus $68,425 million.",
+      "source": {
+        "section": "Item 7, Management's Discussion and Analysis (Products and Services Performance)",
+        "page": 24
+      }
+    },
+    {
+      "question": "What were Apple's net sales by reportable geographic segment in fiscal year 2022 compared with fiscal year 2021?",
+      "expected_answer": "Net sales by reportable segment for fiscal year 2022 versus fiscal year 2021 were: Americas $169,658 million (up 11%) versus $153,306 million; Europe $95,118 million (up 7%) versus $89,307 million; Greater China $74,200 million (up 9%) versus $68,366 million; Japan $25,977 million (down 9%) versus $28,482 million; and Rest of Asia Pacific $29,375 million (up 11%) versus $26,356 million.",
+      "source": {
+        "section": "Item 7, Management's Discussion and Analysis (Segment Operating Performance)",
+        "page": 25
+      }
+    },
+    {
+      "question": "What were Apple's gross margin percentages for Products and for Services in fiscal year 2022 compared with fiscal year 2021?",
+      "expected_answer": "Products gross margin percentage was 36.3% in fiscal year 2022 compared with 35.3% in fiscal year 2021. Services gross margin percentage was 71.7% in fiscal year 2022 compared with 69.7% in fiscal year 2021. Total gross margin percentage was 43.3% in fiscal year 2022 compared with 41.8% in fiscal year 2021.",
+      "source": {
+        "section": "Item 7, Management's Discussion and Analysis (Gross Margin)",
+        "page": 26
+      }
+    },
+    {
+      "question": "What were Apple's net income and diluted earnings per share for fiscal year 2022 compared with fiscal year 2021?",
+      "expected_answer": "Net income was $99,803 million for fiscal year 2022 compared with $94,680 million for fiscal year 2021. Diluted earnings per share were $6.11 for fiscal year 2022 compared with $5.61 for fiscal year 2021.",
+      "source": {
+        "section": "Item 8, Financial Statements and Supplementary Data (Consolidated Statements of Operations)",
+        "page": 32
+      }
+    },
+    {
+      "question": "How much did Apple spend on research and development in fiscal year 2022, and how did it compare with fiscal year 2021?",
+      "expected_answer": "Research and development expense was $26,251 million in fiscal year 2022, an increase of 20% compared to $21,914 million in fiscal year 2021. This represented 7% of total net sales in fiscal year 2022 compared with 6% in fiscal year 2021.",
+      "source": {
+        "section": "Item 7, Management's Discussion and Analysis (Operating Expenses)",
+        "page": 26
+      }
+    },
+    {
+      "question": "How much common stock did Apple repurchase and how much did it pay in dividends during fiscal year 2022?",
+      "expected_answer": "During fiscal year 2022, the Company repurchased $90.2 billion of its common stock and paid dividends and dividend equivalents of $14.8 billion.",
+      "source": {
+        "section": "Item 7, Management's Discussion and Analysis (Fiscal Year Highlights)",
+        "page": 23
+      }
+    },
+    {
+      "question": "How does Apple define its reportable segments for fiscal year 2022, and what geographic areas does each one cover?",
+      "expected_answer": "The Company manages its business primarily on a geographic basis. The Company's reportable segments consist of the Americas, Europe, Greater China, Japan and Rest of Asia Pacific. Americas includes both North and South America. Europe includes European countries, as well as India, the Middle East and Africa. Greater China includes China mainland, Hong Kong and Taiwan. Rest of Asia Pacific includes Australia and those Asian countries not included in the Company's other reportable segments.",
+      "source": {
+        "section": "Item 7, Management's Discussion and Analysis (Segment Operating Performance)",
+        "page": 25
+      }
+    },
+    {
+      "question": "What are the main product lines Apple describes in Item 1, Business, of its fiscal 2022 Form 10-K, and what operating systems do they run on?",
+      "expected_answer": "iPhone is the Company's line of smartphones based on its iOS operating system, including iPhone 14 Pro, iPhone 14, iPhone 13, iPhone SE, iPhone 12 and iPhone 11. Mac is the Company's line of personal computers based on its macOS operating system, including laptops MacBook Air and MacBook Pro, as well as desktops iMac, Mac mini, Mac Studio and Mac Pro. iPad is the Company's line of multipurpose tablets based on its iPadOS operating system, including iPad Pro, iPad Air, iPad and iPad mini. Wearables, Home and Accessories includes AirPods, Apple TV (based on tvOS), Apple Watch (based on watchOS), and Beats products, HomePod mini and accessories.",
+      "source": {
+        "section": "Item 1, Business (Products)",
+        "page": 4
+      }
+    },
+    {
+      "question": "What risk related to global and regional economic conditions does Apple disclose in the Risk Factors section of its fiscal 2022 Form 10-K?",
+      "expected_answer": "The Company's operations and performance depend significantly on global and regional economic conditions and adverse economic conditions can materially adversely affect the Company's business, results of operations and financial condition. The Company has international operations with sales outside the U.S. representing a majority of the Company's total net sales, and a majority of the Company's supplier facilities, including manufacturing and assembly sites, are located outside the U.S.",
+      "source": {
+        "section": "Item 1A, Risk Factors (Macroeconomic and Industry Risks)",
+        "page": 8
+      }
+    },
+    {
+      "question": "How does Apple define its fiscal year, and when did fiscal year 2022 end?",
+      "expected_answer": "The Company's fiscal year is the 52- or 53-week period that ends on the last Saturday of September. Fiscal year 2022 was the fiscal year ended September 24, 2022.",
+      "source": {
+        "section": "Item 1, Business (Company Background)",
+        "page": 4
+      }
+    },
+    {
+      "question": "Who was Apple's independent registered public accounting firm for fiscal year 2022, and how long had it served as auditor?",
+      "expected_answer": "Ernst & Young LLP was Apple's independent registered public accounting firm for fiscal year 2022. The firm stated it has served as Apple Inc.'s auditor since 2009; its report was dated October 27, 2022, San Jose, California.",
+      "source": {
+        "section": "Report of Independent Registered Public Accounting Firm",
+        "page": 54
+      }
+    }
+  ]
+}
