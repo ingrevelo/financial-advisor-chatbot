@@ -27,7 +27,7 @@ relevant passages, and passes them to GPT to produce a grounded, cited answer.
 User question
       │
       ▼
-   [ UI ]  (ChatGPT-like — Chainlit proposed)
+   [ UI ]  (ChatGPT-like — Streamlit)
       │
       ▼
  [ FastAPI ]
@@ -62,15 +62,14 @@ User question
 | Embeddings | OpenAI `text-embedding-3-small` |
 | Generator | OpenAI `gpt-4o-mini` (dev) / `gpt-4o` (demo) |
 | API | FastAPI |
-| UI | Chainlit *(proposed)* / Streamlit / Azure |
+| UI | Streamlit |
 | Containerization | Docker + Docker Compose |
 | Data access | boto3 (AWS S3) |
 
-> ⚠️ **Not all choices are final.** The **UI framework** (Chainlit / Streamlit /
-> Azure demo) is a **team decision still pending discussion** — Chainlit is only
-> the proposed default used to scaffold `ui/`. The **vector store** (Pinecone /
-> ElasticSearch), **chunking strategy** and **embedding dimensions** are **pending
-> the EDA (Milestone 2)**. See [`docs/`](docs/) for the full rationale.
+> ⚠️ **Not all choices are final.** The **UI** uses **Streamlit** (part of the
+> course stack). The **vector store** (Pinecone / ElasticSearch), **chunking
+> strategy** and **embedding dimensions** are **pending the EDA (Milestone 2)**.
+> See [`docs/`](docs/) for the full rationale.
 
 ---
 
@@ -88,19 +87,24 @@ financial-advisor-chatbot/
 │   ├── main.py                 # App entry point (uvicorn)
 │   └── requirements.txt
 │
-├── ui/                         # Chat front end (Chainlit)
-│   ├── app.py
+├── ui/                         # Chat front end (Streamlit)
+│   ├── app.py                  # Chat page: history, sources panel, demo mode
+│   ├── api_client.py           # HTTP client for the /chat contract
+│   ├── mock_api.py             # Sample answers until the API is ready
 │   ├── Dockerfile
 │   └── requirements.txt
 │
 ├── scripts/                    # Ingestion pipeline (offline)
 │   ├── download_sample.py      # M2 · download sample PDFs from S3 for EDA
+│   ├── filter_tech_docs.py     # M2 · restrict the corpus to the tech companies
+│   ├── tech_companies.csv      # M2 · technology companies in scope
 │   ├── extract_text.py         # M3 · bulk PDF -> text
 │   ├── preprocess.py           # M3 · clean + chunk text
 │   └── index_documents.py      # M4 · embed chunks -> vector DB
 │
 ├── notebooks/                  # Exploration & analysis
-│   └── 01_EDA.ipynb            # M2 · dataset exploration (to be created)
+│   ├── 01_eda_netapp_fy2022.ipynb      # M2 · EDA of one report + analyst questions
+│   └── golden_questions_ntap_2022.json # Questions, expected answers and evidence
 │
 ├── data/                       # Local data (git-ignored; only .gitkeep tracked)
 │   └── .gitkeep
@@ -167,7 +171,8 @@ docker compose up
 
 # 3b. Or run a single service locally for development
 #   API:  cd api && pip install -r requirements.txt && uvicorn main:app --reload
-#   UI:   cd ui  && pip install -r requirements.txt && chainlit run app.py -w
+#   UI:   cd ui  && pip install -r requirements.txt && streamlit run app.py
+#         (UI_MOCK=true starts in demo mode, without the API)
 ```
 
 > ⚠️ **Never commit the real `.env` file.** It holds API keys; it is listed in
@@ -199,7 +204,7 @@ docker compose up
 | 4 | Vector DB indexing | Medium |
 | 5 | RAG pipeline (retriever + GPT) | Medium |
 | 6 | FastAPI | Low |
-| 7 | UI (Chainlit) | Low |
+| 7 | UI (Streamlit) | Low |
 | 8 | Docker Compose integration | Medium |
 | 9 | Tests | Optional |
 | 10 | Demo & presentation | — |

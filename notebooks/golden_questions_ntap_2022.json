@@ -1,0 +1,76 @@
+{
+  "document": {
+    "company": "NetApp, Inc.",
+    "ticker": "NTAP",
+    "year": 2022,
+    "file": "NASDAQ_NTAP_2022.pdf",
+    "period": "fiscal year ended April 29, 2022",
+    "page_numbering": "1-based PDF page, equal to the printed page number on the cited pages"
+  },
+  "questions": [
+    {
+      "id": "Q1",
+      "level": "simple: one fact, one table",
+      "question": "What were NetApp's net revenues in fiscal 2022 and how much did they grow compared to fiscal 2021?",
+      "question_es": "¿Cuáles fueron los ingresos netos de NetApp en el año fiscal 2022 y cuánto crecieron respecto de 2021?",
+      "expected_answer": "Net revenues were $6,318 million in fiscal 2022 versus $5,744 million in fiscal 2021, an increase of about 10% (both product and services revenues grew, the latter driven mainly by public cloud).",
+      "evidence": [
+        {"page": 55, "text": "6,318"},
+        {"page": 55, "text": "5,744"},
+        {"page": 35, "text": "Our net revenues increased 10% in fiscal 2022"},
+        {"page": 35, "text": "increase in public cloud revenues"}
+      ],
+      "must_include": ["$6,318 million", "$5,744 million", "about 10%"],
+      "common_mistakes": ["Reading fiscal 2022 as calendar 2022 (the year ended April 29, 2022)", "Quoting product revenues ($3,284 million) as total revenues"]
+    },
+    {
+      "id": "Q2",
+      "level": "medium: calculation combining the cash flow statement and the MD&A",
+      "question": "How much free cash flow did NetApp generate in fiscal 2022 and 2021, what share of it was returned to shareholders, and why did it change?",
+      "question_es": "¿Cuánto flujo de caja libre generó NetApp en 2022 y 2021, qué porcentaje devolvió a los accionistas y por qué cambió?",
+      "expected_answer": "Free cash flow (operating cash flow minus purchases of property and equipment; the report does not define it) was 1,211 - 226 = $985 million in fiscal 2022 and 1,333 - 162 = $1,171 million in fiscal 2021, down about 16%. Buybacks plus dividends were 600 + 446 = $1,046 million (about 106% of free cash flow) versus 125 + 427 = $552 million (about 47%). Operating cash flow fell 8% mainly because of the timing of accounts receivable billings and collections and employee compensation payments, partly offset by higher net income; capital expenditures also rose.",
+      "evidence": [
+        {"page": 57, "text": "1,211"},
+        {"page": 57, "text": "1,333"},
+        {"page": 57, "text": "(226)"},
+        {"page": 57, "text": "(162)"},
+        {"page": 57, "text": "(600)"},
+        {"page": 57, "text": "(125)"},
+        {"page": 57, "text": "(446)"},
+        {"page": 57, "text": "(427)"},
+        {"page": 35, "text": "Operating cash flows decreased by 8% in fiscal 2022"},
+        {"page": 35, "text": "timing of accounts receivables billings and collections"}
+      ],
+      "must_include": ["$985 million", "$1,171 million", "about 106% versus about 47%", "timing of receivables and compensation payments", "the definition of free cash flow used"],
+      "common_mistakes": ["Using investing cash flow instead of capital expenditures", "Adding acquisitions to capex without saying so", "Claiming the report states a free cash flow figure"]
+    },
+    {
+      "id": "Q3",
+      "level": "complex: judgement that combines several sections and separates one-off effects",
+      "question": "Is NetApp's fiscal 2022 profit growth sustainable? Separate one-off effects from operating performance, assess the contribution of Public Cloud, and name the main risks for fiscal 2023.",
+      "question_es": "¿Es sostenible el crecimiento de la ganancia de NetApp en 2022? Separar efectos extraordinarios del desempeño operativo, evaluar el aporte de Public Cloud y nombrar los principales riesgos para 2023.",
+      "expected_answer": "Only partly. Net income grew about 28% (730 to 937) but operating income about 12% (1,031 to 1,157). The effective tax rate fell from 24% to 14% due to one-time benefits from prepaying certain intercompany expenses; at the fiscal 2021 rate, net income would have grown only about 14% (estimate). In the other direction, fiscal 2021 included a $156 million gain on sale of properties and a 53rd week (about $40 million of extra support revenue); excluding the gain, operating income grew about 32% and the operating margin went from about 15% to 18%. Public Cloud revenue almost doubled (199 to 396), about one third of the total revenue increase, with segment gross margin up from 67.3% to 70.2%, but it is only about 6% of revenue and includes acquisitions (organic growth is not disclosed). Hybrid Cloud grew about 7% with a flat 67.4% margin. Risks: component and freight costs expected to keep affecting gross margins in fiscal 2023; two distributors (Arrow 24%, Tech Data 21%) account for 45% of revenues; $250 million of notes due December 2022. Support: deferred revenue of $4,232 million, about 51% to be recognized within 12 months.",
+      "evidence": [
+        {"page": 55, "text": "937"},
+        {"page": 55, "text": "730"},
+        {"page": 55, "text": "1,157"},
+        {"page": 55, "text": "1,031"},
+        {"page": 55, "text": "(156)"},
+        {"page": 44, "text": "effective tax rate for fiscal 2022 was 14%"},
+        {"page": 44, "text": "one-time benefits related to the prepayment of certain intercompany expenses"},
+        {"page": 37, "text": "53-week year"},
+        {"page": 39, "text": "approximately $40 million"},
+        {"page": 84, "text": "396"},
+        {"page": 84, "text": "70.2%"},
+        {"page": 84, "text": "67.3%"},
+        {"page": 39, "text": "acquisition of CloudCheckr"},
+        {"page": 40, "text": "continue to impact gross margins into fiscal year 2023"},
+        {"page": 38, "text": "Arrow Electronics, Inc."},
+        {"page": 46, "text": "Due December 2022"},
+        {"page": 71, "text": "approximately 51%"}
+      ],
+      "must_include": ["one-time tax benefit (24% to 14%)", "fiscal 2021 property gain of $156 million", "operating income growth well below net income growth", "Public Cloud near doubling but small and partly acquired", "component and freight cost risk", "distributor concentration"],
+      "common_mistakes": ["Attributing the 28% net income growth to operations", "Inventing an organic growth rate for Public Cloud", "Giving a buy or sell recommendation"]
+    }
+  ]
+}
