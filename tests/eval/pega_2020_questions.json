@@ -1,0 +1,66 @@
+{
+  "doc": "NASDAQ_PEGA_2020.pdf",
+  "company": "pegasystems-inc",
+  "period": 2020,
+  "questions": [
+    {
+      "question": "What is the expectation of their business model on the future?",
+      "expected_answer": "Management of our transition to a more subscription-based business model."
+    },
+    {
+      "question": "What 4 abilities will success depend on?",
+      "expected_answer": [
+        "Execute our marketing and sales strategies",
+        "Appropriately manage our expenses as we grow our organization",
+        "Effectively develop new products and enhance our existing products",
+        "Incorporate acquired technologies into our applications and unified Pega Platform"
+      ]
+    },
+    {
+      "question": "Where is headquarters going to be moved to?",
+      "expected_answer": "On February 12, 2021, we entered into an agreement with our landlord to vacate our Cambridge, Massachusetts corporate headquarters on October 1, 2021, in exchange for a one-time payment to us of $18 million. We expect to enter into a new lease agreement for a facility within the greater Boston area."
+    },
+    {
+      "question": "How many employees total, and subdivided by countries?",
+      "expected_answer": "As of January 31, 2021, we had 5,776 employees, of which 2,476 were based in the Americas, 1,306 were based in Europe, 1,668 were based in India, and 326 were based elsewhere in Asia-Pacific."
+    },
+    {
+      "question": "How much cash balance sits outside the US?",
+      "expected_answer": "As of December 31, 2020, $66.0 million of our cash and cash equivalents were held in our foreign subsidiaries."
+    },
+    {
+      "question": "What's the common stock variation for an investment of $100 of Pegasystems between 2015 and 2020 year by year?",
+      "expected_answer": {
+        "2015": 100,
+        "2016": 131.46,
+        "2017": 172.58,
+        "2018": 175.44,
+        "2019": 202.66,
+        "2020": 490.22
+      }
+    },
+    {
+      "question": "What amounts totals (in thousands) does the company report for 2020 on: total assets, total current liabilities, total liabilities, total revenue, total cost of revenue?",
+      "expected_answer": {
+        "total_assets": 1604262,
+        "total_current_liabilities": 460135,
+        "total_liabilities": 1062090,
+        "total_revenue": 1017517,
+        "total_cost_of_revenue": 310913
+      }
+    },
+    {
+      "question": "What are the subsidiaries names and the states of jurisdiction of entity they reside in?",
+      "expected_answer": {
+        "Antenna Software, LLC": "Delaware",
+        "Pegasystems BV": "Netherlands",
+        "Pegasystems France": "France",
+        "Pegasystems GmbH": "Germany",
+        "Pegasystems Limited": "United Kingdom",
+        "Pegasystems PTY Limited": "Australia",
+        "Pegasystems Software Limited sp. z.o.o.": "Poland",
+        "Pegasystems Worldwide India Private Limited": "India"
+      }
+    }
+  ]
+}
