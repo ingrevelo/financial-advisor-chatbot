@@ -1,0 +1,47 @@
+{
+  "doc": "NASDAQ_CSCO_2020.pdf",
+  "company": "cisco-systems-inc",
+  "period": 2020,
+  "questions": [
+    {
+      "question": "What was Cisco's total revenue in fiscal 2019 and fiscal 2020, in millions of US dollars, and what percentage change did it report?",
+      "expected_answer": "Cisco's total revenue fell 5%, from $51,904 million in fiscal 2019 to $49,301 million in fiscal 2020."
+    },
+    {
+      "question": "How did revenue from Infrastructure Platforms and Security change from fiscal 2019 to fiscal 2020, in percentage terms?",
+      "expected_answer": "Infrastructure Platforms revenue fell 10%, while Security revenue grew 12%."
+    },
+    {
+      "question": "By how many percentage points did Cisco's gross margin change in fiscal 2020, and what did management say drove the change?",
+      "expected_answer": "Gross margin rose 1.4 percentage points, from 62.9% to 64.3%. Productivity gains and product mix improved the margin, partly offset by unfavorable pricing."
+    },
+    {
+      "question": "Why did diluted earnings per share rise even though net income fell in fiscal 2020?",
+      "expected_answer": "The weighted-average diluted share count fell by 199 million shares. That more than offset the 4% decline in net income, so diluted earnings per share rose from $2.61 to $2.64."
+    },
+    {
+      "question": "In fiscal 2020, what percentage of Cisco's total revenue came from software, and what percentage of software revenue came from subscriptions?",
+      "expected_answer": "Software accounted for 29% of Cisco's total revenue. Subscriptions accounted for 74% of its software revenue."
+    },
+    {
+      "question": "How much contracted revenue remained to be recognized as of July 25, 2020, and approximately what share did Cisco expect to recognize over the following year?",
+      "expected_answer": "Remaining performance obligations totaled $28,354 million. Cisco expected to recognize approximately 54% over the following year."
+    },
+    {
+      "question": "Which geographic segment generated the most revenue in fiscal 2020, and how much did it generate?",
+      "expected_answer": "The Americas generated $29,291 million in revenue."
+    },
+    {
+      "question": "How did Cisco reconcile operating cash flow to free cash flow for fiscal 2020, in millions of US dollars?",
+      "expected_answer": "Cisco generated $15,426 million in operating cash flow. After deducting $770 million spent on property and equipment, free cash flow was $14,656 million."
+    },
+    {
+      "question": "In its fiscal 2020 capital allocation table, how much did Cisco return to shareholders through dividends and its stock repurchase program, in millions of US dollars?",
+      "expected_answer": "Cisco returned $8,635 million to shareholders through $6,016 million in dividends and $2,619 million in stock repurchases measured on the trade date."
+    },
+    {
+      "question": "How did Cisco help customers shift to remote work and defer technology payments during the COVID-19 pandemic?",
+      "expected_answer": "Cisco offered free access and trials for Webex and its security products to support remote work. The Cisco Capital Business Resiliency Program offered an initial 90-day payment holiday and let customers defer 95% of payments on a new product or solution until calendar 2021."
+    }
+  ]
+}
