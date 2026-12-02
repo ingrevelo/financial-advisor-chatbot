@@ -1,0 +1,275 @@
+[
+  {
+    "source_file": "csco_2020_questions.json",
+    "uploaded_by": "Franccesco Michael Jaimes Agreda",
+    "doc": "NASDAQ_CSCO_2020.pdf",
+    "company": "cisco-systems-inc",
+    "period": 2020,
+    "questions": [
+      {
+        "question": "What was Cisco's total revenue in fiscal 2019 and fiscal 2020, in millions of US dollars, and what percentage change did it report?",
+        "expected_answer": "Cisco's total revenue fell 5%, from $51,904 million in fiscal 2019 to $49,301 million in fiscal 2020."
+      },
+      {
+        "question": "How did revenue from Infrastructure Platforms and Security change from fiscal 2019 to fiscal 2020, in percentage terms?",
+        "expected_answer": "Infrastructure Platforms revenue fell 10%, while Security revenue grew 12%."
+      },
+      {
+        "question": "By how many percentage points did Cisco's gross margin change in fiscal 2020, and what did management say drove the change?",
+        "expected_answer": "Gross margin rose 1.4 percentage points, from 62.9% to 64.3%. Productivity gains and product mix improved the margin, partly offset by unfavorable pricing."
+      },
+      {
+        "question": "Why did diluted earnings per share rise even though net income fell in fiscal 2020?",
+        "expected_answer": "The weighted-average diluted share count fell by 199 million shares. That more than offset the 4% decline in net income, so diluted earnings per share rose from $2.61 to $2.64."
+      },
+      {
+        "question": "In fiscal 2020, what percentage of Cisco's total revenue came from software, and what percentage of software revenue came from subscriptions?",
+        "expected_answer": "Software accounted for 29% of Cisco's total revenue. Subscriptions accounted for 74% of its software revenue."
+      },
+      {
+        "question": "How much contracted revenue remained to be recognized as of July 25, 2020, and approximately what share did Cisco expect to recognize over the following year?",
+        "expected_answer": "Remaining performance obligations totaled $28,354 million. Cisco expected to recognize approximately 54% over the following year."
+      },
+      {
+        "question": "Which geographic segment generated the most revenue in fiscal 2020, and how much did it generate?",
+        "expected_answer": "The Americas generated $29,291 million in revenue."
+      },
+      {
+        "question": "How did Cisco reconcile operating cash flow to free cash flow for fiscal 2020, in millions of US dollars?",
+        "expected_answer": "Cisco generated $15,426 million in operating cash flow. After deducting $770 million spent on property and equipment, free cash flow was $14,656 million."
+      },
+      {
+        "question": "In its fiscal 2020 capital allocation table, how much did Cisco return to shareholders through dividends and its stock repurchase program, in millions of US dollars?",
+        "expected_answer": "Cisco returned $8,635 million to shareholders through $6,016 million in dividends and $2,619 million in stock repurchases measured on the trade date."
+      },
+      {
+        "question": "How did Cisco help customers shift to remote work and defer technology payments during the COVID-19 pandemic?",
+        "expected_answer": "Cisco offered free access and trials for Webex and its security products to support remote work. The Cisco Capital Business Resiliency Program offered an initial 90-day payment holiday and let customers defer 95% of payments on a new product or solution until calendar 2021."
+      }
+    ]
+  },
+  {
+    "source_file": "flws_2021_questions_Juan_Pablo.json",
+    "uploaded_by": "JuanPabloS1610",
+    "doc": "NASDAQ_FLWS_2021.pdf",
+    "company": "1-800-flowerscom",
+    "period": 2021,
+    "questions": [
+      {
+        "question": "What is 1-800-Flowers.com's main business activity, and which product or service best represents the company?",
+        "expected_answer": ""
+      },
+      {
+        "question": "How much revenue did 1-800-Flowers.com report for fiscal 2021, and how much did it report for the prior year?",
+        "expected_answer": ""
+      },
+      {
+        "question": "Did 1-800-Flowers.com's operating activities generate or use cash in fiscal 2021, and in what amount?",
+        "expected_answer": ""
+      },
+      {
+        "question": "What risk does 1-800-Flowers.com identify, and how does it explain that the risk could affect its operations or results?",
+        "expected_answer": ""
+      },
+      {
+        "question": "How did 1-800-Flowers.com's net income change in fiscal 2021 compared with the prior year, and what main factors does management cite as the cause of the change?",
+        "expected_answer": ""
+      },
+      {
+        "question": "What was 1-800-Flowers.com's total debt at the end of fiscal 2021, how does it compare with the end of the prior year, and what significant payment obligations does the company have in the short term?",
+        "expected_answer": ""
+      },
+      {
+        "question": "Which business segment generated the largest share of 1-800-Flowers.com's revenue in fiscal 2021, and what dependence on specific customers, suppliers, or markets does the company acknowledge as a risk?",
+        "expected_answer": ""
+      }
+    ]
+  },
+  {
+    "source_file": "mdrx_2021_questions.json",
+    "uploaded_by": "Albano Galiana",
+    "doc": "NASDAQ_MDRX_2021.pdf",
+    "company": "allscripts-healthcare-solutions-inc",
+    "period": 2021,
+    "questions": [
+      {
+        "question": "What was Allscripts' total revenue in 2021, and how did each revenue category perform compared with the prior year?",
+        "expected_answer": "Total revenue for the year ended December 31, 2021 was $1.5 billion, which remained relatively flat as compared with the year ended December 31, 2020. Software delivery, support and maintenance revenue totaled $916 million in the year ended December 31, 2021, a decrease of 1% compared to the prior year. Client services revenue totaled $587 million in the year ended December 31, 2021, an increase of 1% compared to the prior year.",
+        "source": {
+          "section": "Item 7, Management's Discussion and Analysis",
+          "page": 34
+        }
+      },
+      {
+        "question": "What are Allscripts' two reportable segments, and where does each derive its revenue from?",
+        "expected_answer": "The Hospitals and Large Physician Practices reportable segment derives its revenue from the sale of integrated clinical and financial management solutions, which primarily include EHR-related software, related installation, support and maintenance, outsourcing and private cloud hosting. The Veradigm reportable segment derives its revenue from payer and life sciences solutions, which are mainly targeted at payers, life sciences companies and other key healthcare stakeholders. Additionally, revenue is derived from software applications for patient engagement and the sale of EHR software to single-specialty and small and mid-sized physician practices, including related clinical, financial, administrative and operational solutions.",
+        "source": {
+          "section": "Item 1, Business (Business Organization)",
+          "page": 9
+        }
+      },
+      {
+        "question": "How many employees did Allscripts have at the end of 2021, and in which countries were they located?",
+        "expected_answer": "As of December 31, 2021, we had nearly 8,000 employees, including approximately 60% in the United States, 35% in India, 1.5% in Canada, 1% in Israel, and 2.5% in other international countries. We also engage contractors and consultants. None of our employees are covered by a collective bargaining agreement or are represented by a labor union.",
+        "source": {
+          "section": "Item 1, Business (Human Capital)",
+          "page": 11
+        }
+      },
+      {
+        "question": "Who were Allscripts' executive officers, and since when has each held their current position?",
+        "expected_answer": "The following sets forth certain information regarding our executive officers as of February 25, 2022, based on information furnished by each of them: Name Age Position Paul Black 63 Chief Executive Officer Richard Poulton 56 President and Chief Financial Officer Tejal Vakharia 49 Senior Vice President and General Counsel. Paul Black has served as our Chief Executive Officer since December 2012 and is also a member of our Board of Directors. Richard Poulton has served concurrently as both our President and Chief Financial Officer since March 2020. Mr. Poulton has served as our President since October 2015. Tejal Vakharia has served as our Senior Vice President and General Counsel since June 2020. Prior to that, Ms. Vakharia was the Senior Vice President and Chief Compliance Counsel for Allscripts.",
+        "source": {
+          "section": "Item 1, Business (Information about our Executive Officers)",
+          "page": 12
+        }
+      },
+      {
+        "question": "What happened in 2021 with the Oversight Organization required under Practice Fusion's Deferred Prosecution Agreement?",
+        "expected_answer": "On August 17, 2021, Practice Fusion's initial Oversight Organization resigned, and on August 25, 2021, Practice Fusion received a notice from the U.S. Attorney's Office for the District of Vermont stating Practice Fusion was in breach of the Deferred Prosecution Agreement due to such resignation. On September 17, 2021, Practice Fusion engaged a new Oversight Organization, and in February, 2022, Practice Fusion reached an agreement in principle with the U.S. Attorney's Office for the District of Vermont to resolve the matter without finding of a breach.",
+        "source": {
+          "section": "Item 1A, Risk Factors",
+          "page": 18
+        }
+      },
+      {
+        "question": "Does Allscripts depend heavily on any single customer?",
+        "expected_answer": "For each of the years ended December 31, 2021 and 2020, we had one client that accounted for 12% of our revenue. No other single client accounted for more than 10% of our revenue in the years ended December 31, 2021, 2020 and 2019.",
+        "source": {
+          "section": "Item 1, Business (Clients)",
+          "page": 10
+        }
+      }
+    ]
+  },
+  {
+    "source_file": "msft_2021_questions.json",
+    "uploaded_by": "ingrevelo",
+    "doc": "NASDAQ_MSFT_2021.pdf",
+    "company": "microsoft-corporation",
+    "period": 2021,
+    "questions": [
+      {
+        "question": "What was Microsoft's total revenue in fiscal 2020 and fiscal 2021, in millions of US dollars, and what percentage change did it report?",
+        "expected_answer": "Microsoft's total revenue grew 18%, from $143,015 million in fiscal 2020 to $168,088 million in fiscal 2021."
+      },
+      {
+        "question": "How much revenue did each of Microsoft's three segments generate in fiscal 2021, and which segment grew fastest?",
+        "expected_answer": {
+          "Productivity and Business Processes": "53,915 (+16%)",
+          "Intelligent Cloud": "60,080 (+24%)",
+          "More Personal Computing": "54,093 (+12%)",
+          "note": "Amounts in US$ millions; total $168,088 million. Intelligent Cloud grew fastest, driven by Azure."
+        }
+      },
+      {
+        "question": "By how much did Azure revenue grow in fiscal 2021, and what drove the growth of the Intelligent Cloud segment?",
+        "expected_answer": "Azure revenue grew 50%, driven by growth in consumption-based services. Within Intelligent Cloud, server products and cloud services revenue increased $11.2 billion or 27%, driven by Azure."
+      },
+      {
+        "question": "What was the operating margin of each Microsoft segment in fiscal 2021, and which segment was the most profitable?",
+        "expected_answer": "Productivity and Business Processes ~45% ($24,351M operating income / $53,915M revenue), Intelligent Cloud ~43% ($26,126M / $60,080M), and More Personal Computing ~36% ($19,439M / $54,093M). Productivity and Business Processes had the highest operating margin."
+      },
+      {
+        "question": "How did Microsoft's net income and diluted earnings per share change from fiscal 2020 to fiscal 2021?",
+        "expected_answer": "Net income grew 38%, from $44,281 million to $61,271 million, and diluted earnings per share grew 40%, from $5.76 to $8.05."
+      },
+      {
+        "question": "What one-time tax item affected fiscal 2021 net income, and by how much did it change net income and diluted EPS?",
+        "expected_answer": "A tax benefit related to an India Supreme Court decision on withholding taxes increased net income by $620 million and diluted EPS by $0.08."
+      },
+      {
+        "question": "How much did Microsoft spend on research and development in fiscal 2021, and what share of revenue did that represent?",
+        "expected_answer": "R&D expenses were $20,716 million in fiscal 2021, up 8% from $19,269 million. That was 12% of revenue, down about 1 percentage point from 13% the prior year."
+      },
+      {
+        "question": "How did Microsoft reconcile operating cash flow to free cash flow for fiscal 2021, in millions of US dollars?",
+        "expected_answer": "Net cash from operations was $76,740 million. After $20,622 million of additions to property and equipment, free cash flow was approximately $56,118 million."
+      },
+      {
+        "question": "How much cash did Microsoft return to shareholders in fiscal 2021 through share repurchases and dividends, in millions of US dollars?",
+        "expected_answer": "Microsoft returned about $43,906 million to shareholders: $27,385 million of common stock repurchased and $16,521 million of common stock cash dividends paid."
+      },
+      {
+        "question": "How many people did Microsoft employ as of June 30, 2021, and how were they split between the US and international?",
+        "expected_answer": "As of June 30, 2021, Microsoft employed approximately 181,000 people on a full-time basis: 103,000 in the United States and 78,000 internationally."
+      },
+      {
+        "question": "How did Microsoft's commercial cloud gross margin percentage change in fiscal 2021, and what drove the change?",
+        "expected_answer": "Commercial cloud gross margin percentage increased 4 points to 71%, driven by gross margin improvement in Azure and the change in estimated useful lives of server and network equipment, offset in part by a sales mix shift to Azure."
+      },
+      {
+        "question": "How did Microsoft 365 Consumer subscribers change in fiscal 2021?",
+        "expected_answer": "Microsoft 365 Consumer subscribers increased 22%, reaching 51.9 million."
+      }
+    ]
+  },
+  {
+    "source_file": "pega_2020_questions.json",
+    "uploaded_by": "Leo Merlo",
+    "doc": "NASDAQ_PEGA_2020.pdf",
+    "company": "pegasystems-inc",
+    "period": 2020,
+    "questions": [
+      {
+        "question": "What is the expectation of their business model on the future?",
+        "expected_answer": "Management of our transition to a more subscription-based business model."
+      },
+      {
+        "question": "What 4 abilities will success depend on?",
+        "expected_answer": [
+          "Execute our marketing and sales strategies",
+          "Appropriately manage our expenses as we grow our organization",
+          "Effectively develop new products and enhance our existing products",
+          "Incorporate acquired technologies into our applications and unified Pega Platform"
+        ]
+      },
+      {
+        "question": "Where is headquarters going to be moved to?",
+        "expected_answer": "On February 12, 2021, we entered into an agreement with our landlord to vacate our Cambridge, Massachusetts corporate headquarters on October 1, 2021, in exchange for a one-time payment to us of $18 million. We expect to enter into a new lease agreement for a facility within the greater Boston area."
+      },
+      {
+        "question": "How many employees total, and subdivided by countries?",
+        "expected_answer": "As of January 31, 2021, we had 5,776 employees, of which 2,476 were based in the Americas, 1,306 were based in Europe, 1,668 were based in India, and 326 were based elsewhere in Asia-Pacific."
+      },
+      {
+        "question": "How much cash balance sits outside the US?",
+        "expected_answer": "As of December 31, 2020, $66.0 million of our cash and cash equivalents were held in our foreign subsidiaries."
+      },
+      {
+        "question": "What's the common stock variation for an investment of $100 of Pegasystems between 2015 and 2020 year by year?",
+        "expected_answer": {
+          "2015": 100,
+          "2016": 131.46,
+          "2017": 172.58,
+          "2018": 175.44,
+          "2019": 202.66,
+          "2020": 490.22
+        }
+      },
+      {
+        "question": "What amounts totals (in thousands) does the company report for 2020 on: total assets, total current liabilities, total liabilities, total revenue, total cost of revenue?",
+        "expected_answer": {
+          "total_assets": 1604262,
+          "total_current_liabilities": 460135,
+          "total_liabilities": 1062090,
+          "total_revenue": 1017517,
+          "total_cost_of_revenue": 310913
+        }
+      },
+      {
+        "question": "What are the subsidiaries names and the states of jurisdiction of entity they reside in?",
+        "expected_answer": {
+          "Antenna Software, LLC": "Delaware",
+          "Pegasystems BV": "Netherlands",
+          "Pegasystems France": "France",
+          "Pegasystems GmbH": "Germany",
+          "Pegasystems Limited": "United Kingdom",
+          "Pegasystems PTY Limited": "Australia",
+          "Pegasystems Software Limited sp. z.o.o.": "Poland",
+          "Pegasystems Worldwide India Private Limited": "India"
+        }
+      }
+    ]
+  }
+]
