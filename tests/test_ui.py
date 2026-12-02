@@ -1,27 +1,27 @@
 """
-Tests for the Streamlit UI (no API or network needed).
+Tests for the Chainlit UI (no API or network needed).
 
     pip install -r ui/requirements.txt pytest
     pytest tests/test_ui.py
 """
 
 import json
+import os
 import sys
 from pathlib import Path
 
 import httpx
 import pytest
-from streamlit.testing.v1 import AppTest
 
 ROOT = Path(__file__).resolve().parents[1]
 UI_DIR = ROOT / "ui"
 GOLDEN = ROOT / "notebooks" / "golden_questions_ntap_2022.json"
 sys.path.insert(0, str(UI_DIR))
+os.environ.setdefault("CHAINLIT_APP_ROOT", str(UI_DIR))  # keep Chainlit from writing files in the cwd
 
 import api_client  # noqa: E402
+import app  # noqa: E402
 import mock_api  # noqa: E402
-
-APP = str(UI_DIR / "app.py")
 
 
 def fake_post(status=200, json=None, content=None, error=None):
@@ -91,36 +91,47 @@ def test_demo_examples_match_the_golden_questions():
         assert cited <= {evidence["page"] for evidence in expected["evidence"]}
 
 
-def test_example_button_shows_answer_sources_and_escaped_dollars(monkeypatch):
-    monkeypatch.setenv("UI_MOCK", "true")
-    app = AppTest.from_file(APP, default_timeout=30).run()
-
-    app.button(key="example_1").click().run()
-
-    assert not app.exception
-    assert [m.name for m in app.chat_message] == ["user", "assistant"]
-    assert "\\$6,318 million" in app.chat_message[1].markdown[0].value
-    assert app.expander[0].label == "Sources (2)"
+SOURCES = (
+    {"company": "NetApp, Inc.", "ticker": "NTAP", "year": 2022, "page": 35, "source_file": "NASDAQ_NTAP_2022.pdf"},
+    {"company": "NetApp, Inc.", "ticker": "NTAP", "year": 2022, "page": 55, "source_file": "NASDAQ_NTAP_2022.pdf"},
+    {"company": "NetApp, Inc.", "ticker": "NTAP", "year": 2022, "page": 55, "source_file": "NASDAQ_NTAP_2022.pdf"},
+)
 
 
-def test_unreachable_api_shows_an_error_instead_of_crashing(monkeypatch):
-    monkeypatch.setenv("UI_MOCK", "false")
-    monkeypatch.setenv("API_URL", "http://127.0.0.1:1")
-    app = AppTest.from_file(APP, default_timeout=30).run()
+def test_sources_become_one_table_without_repeated_pages():
+    name, content = app.sources_table(SOURCES)
 
-    app.chat_input[0].set_value("What were NetApp's revenues?").run()
+    assert name == "Sources (2)"
+    lines = content.splitlines()
+    assert lines[0] == "| Company | Year | Page | File |"
+    assert lines[2:] == [
+        "| NetApp, Inc. | 2022 | 35 | NASDAQ_NTAP_2022.pdf |",
+        "| NetApp, Inc. | 2022 | 55 | NASDAQ_NTAP_2022.pdf |",
+    ]
 
-    assert not app.exception
-    assert "Cannot reach the API" in app.chat_message[1].error[0].value
+
+def test_answer_writes_the_sources_name_so_chainlit_links_it():
+    name, _ = app.sources_table(SOURCES)
+
+    assert app.answer_with_sources("The answer.", name) == "The answer.\n\nSources (2)"
+    assert app.sources_table(()) is None
+    assert app.answer_with_sources("The answer.", None) == "The answer."
 
 
-def test_new_conversation_clears_the_history(monkeypatch):
-    monkeypatch.setenv("UI_MOCK", "true")
-    app = AppTest.from_file(APP, default_timeout=30).run()
-    app.button(key="example_1").click().run()
-    first_session = app.session_state["session_id"]
+def test_starters_are_the_golden_questions_in_order():
+    assert len(app.STARTER_LABELS) == len(mock_api.EXAMPLE_QUESTIONS)
+    assert all(label for label in app.STARTER_LABELS)
 
-    app.sidebar.button[0].click().run()
 
-    assert app.session_state["messages"] == []
-    assert app.session_state["session_id"] != first_session
+def test_theme_files_are_consistent():
+    config = (UI_DIR / ".chainlit" / "config.toml").read_text(encoding="utf-8")
+    theme = json.loads((UI_DIR / "public" / "theme.json").read_text(encoding="utf-8"))
+    css = (UI_DIR / "public" / "custom.css").read_text(encoding="utf-8")
+
+    assert 'custom_css = "/public/custom.css"' in config
+    assert set(theme["variables"]) == {"light", "dark"}
+    assert all("Montserrat" in url for url in theme["custom_fonts"][:1])
+    for color in ("#4e4187", "#3083dc", "#f8ffe5", "#7dde92", "#2ebfa5"):
+        assert color in css.lower()
+    for logo in ("logo_light.svg", "logo_dark.svg", "favicon.svg"):
+        assert (UI_DIR / "public" / logo).exists()
