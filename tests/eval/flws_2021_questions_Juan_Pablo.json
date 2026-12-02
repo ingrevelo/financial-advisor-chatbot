@@ -1,0 +1,35 @@
+{
+  "doc": "NASDAQ_FLWS_2021.pdf",
+  "company": "1-800-flowerscom",
+  "period": 2021,
+  "questions": [
+    {
+      "question": "What is 1-800-Flowers.com's main business activity, and which product or service best represents the company?",
+      "expected_answer": ""
+    },
+    {
+      "question": "How much revenue did 1-800-Flowers.com report for fiscal 2021, and how much did it report for the prior year?",
+      "expected_answer": ""
+    },
+    {
+      "question": "Did 1-800-Flowers.com's operating activities generate or use cash in fiscal 2021, and in what amount?",
+      "expected_answer": ""
+    },
+    {
+      "question": "What risk does 1-800-Flowers.com identify, and how does it explain that the risk could affect its operations or results?",
+      "expected_answer": ""
+    },
+    {
+      "question": "How did 1-800-Flowers.com's net income change in fiscal 2021 compared with the prior year, and what main factors does management cite as the cause of the change?",
+      "expected_answer": ""
+    },
+    {
+      "question": "What was 1-800-Flowers.com's total debt at the end of fiscal 2021, how does it compare with the end of the prior year, and what significant payment obligations does the company have in the short term?",
+      "expected_answer": ""
+    },
+    {
+      "question": "Which business segment generated the largest share of 1-800-Flowers.com's revenue in fiscal 2021, and what dependence on specific customers, suppliers, or markets does the company acknowledge as a risk?",
+      "expected_answer": ""
+    }
+  ]
+}
