@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Financial Advisor Chatbot — Prototype deck</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Spectral:ital,wght@0,400;0,500;0,600;1,400&family=Archivo:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* Single-theme slide deck (fixed design, mirrors the team's prototype PDF).
+     Layout: one vertical, snap-scrolled column of 16:9 slides. Each slide is a
+     container; inner sizes use em so the slide scales with its width. Content is
+     in normal flow (not absolute), so a dense slide grows past 16:9 instead of
+     clipping — overflow:visible keeps aspect-ratio from cropping it. */
+  :root{
+    --indigo:#473a7d; --indigo-d:#3a2f68;
+    --ink:#242a45; --body:#2c3048;
+    --cream:#f4f9d3; --paper:#fcfdf6;
+    --teal:#2fb79e; --green:#49b487; --blue:#3f6fd6;
+    --eye:#5a4e9a; --foot:#9499ad; --muted:#6c7187;
+    --line:#d7dcc0; --line2:#e4e6ee; --card:#ffffff;
+    --d-bg:#13141f; --d-panel:#1b1d2b; --d-line:#2b2d3f;
+    --d-text:#e8e9f1; --d-mut:#9a9db2; --d-green:#5bd0a8; --d-blue:#6f8cff;
+    --display:"Playfair Display", Georgia, serif;
+    --serif:"Spectral", Georgia, serif;
+    --sans:"Archivo", system-ui, sans-serif;
+    color-scheme: light;
+  }
+  *{ box-sizing:border-box; }
+  html{ scroll-snap-type:y proximity; scroll-behavior:smooth; -webkit-text-size-adjust:100%; }
+  @media (prefers-reduced-motion: reduce){ html{ scroll-behavior:auto; } }
+  body{
+    margin:0; background:#e8e6d9; color:var(--body);
+    font-family:var(--serif); padding:16px 16px 60px;
+    display:flex; flex-direction:column; align-items:center;
+  }
+
+  .frame{ container-type:inline-size; width:100%; max-width:1080px; margin:14px auto; scroll-snap-align:center; }
+  .slide{
+    position:relative; width:100%; aspect-ratio:16/9; overflow:visible; display:flex;
+    font-size:1.85cqw; line-height:1.4; border-radius:8px;
+    box-shadow:0 1px 0 rgba(0,0,0,.05), 0 12px 34px rgba(40,34,70,.10);
+  }
+  .pad{ flex:1; min-width:0; display:flex; flex-direction:column; padding:2.7em 3.2em 2.2em; }
+
+  .bg-indigo{ background:var(--indigo); }
+  .bg-cream{ background:var(--cream); }
+  .bg-paper{ background:var(--paper); }
+
+  .eyebrow{ font-family:var(--sans); font-weight:600; font-size:.74em; letter-spacing:.17em; text-transform:uppercase; color:var(--eye); }
+  .title{ font-family:var(--display); font-weight:600; font-size:2.45em; line-height:1.04; color:var(--ink); letter-spacing:-.01em; margin:.2em 0 0; text-wrap:balance; }
+  .foot{ margin-top:auto; padding-top:1.2em; font-family:var(--sans); font-weight:600; font-size:.6em; letter-spacing:.15em; text-transform:uppercase; color:var(--foot); }
+  p{ margin:.7em 0 0; }
+
+  /* ---- title slide ---- */
+  .s-title .pad{ justify-content:center; }
+  .s-title .eyebrow{ color:#77c8a2; }
+  .s-title .big{ font-family:var(--display); font-weight:600; color:#f3f6df; font-size:4.7em; line-height:1.0; letter-spacing:-.01em; margin:.3em 0 0; }
+  .s-title .sub{ font-family:var(--serif); color:#ece9f6; font-size:1.5em; line-height:1.3; margin:.95em 0 0; max-width:16em; }
+  .s-title .credit{ position:absolute; left:3.4em; bottom:2.3em; font-family:var(--sans); font-weight:600; font-size:.72em; letter-spacing:.12em; text-transform:uppercase; color:#bbb6db; }
+  .cover-bars{ position:absolute; right:3.2em; bottom:2.4em; display:flex; align-items:flex-end; gap:.85em; height:72%; pointer-events:none; }
+  .cover-bars i{ display:block; width:2.3em; border-radius:.1em; }
+  .cover-bars .b1{ height:44%; background:#f3f6df; }
+  .cover-bars .b2{ height:66%; background:var(--blue); }
+  .cover-bars .b3{ height:100%; background:var(--teal); }
+
+  /* ---- 3 cards ---- */
+  .cards3{ display:grid; grid-template-columns:repeat(3,1fr); gap:1.1em; margin-top:1.7em; }
+  .card{ background:var(--card); border:1px solid var(--line); border-radius:.5em; padding:1.1em 1.15em; }
+  .card .k{ font-family:var(--sans); font-weight:600; font-size:.72em; letter-spacing:.12em; text-transform:uppercase; color:var(--eye); }
+  .card p{ margin:.7em 0 0; font-size:.98em; color:var(--body); }
+
+  /* ---- analyst slide ---- */
+  .two{ display:grid; grid-template-columns:1fr 1.25fr; gap:1.5em; margin-top:1.05em; }
+  .two .lead{ font-size:1.04em; color:var(--ink); }
+  .two .note{ font-size:.85em; color:var(--muted); margin-top:.65em; }
+  .qrow{ display:grid; grid-template-columns:auto 1fr; gap:.9em; align-items:start; border:1px solid var(--line); border-radius:.45em; padding:.58em .9em; margin-bottom:.5em; }
+  .qtag{ font-family:var(--sans); font-weight:600; font-size:.62em; letter-spacing:.1em; text-transform:uppercase; color:var(--eye); border:1px solid var(--eye); border-radius:.35em; padding:.35em .55em; white-space:nowrap; align-self:center; }
+  .qrow .q{ font-size:.92em; color:var(--ink); }
+  .qrow .q small{ display:block; font-family:var(--sans); font-weight:500; font-size:.75em; color:var(--muted); margin-top:.2em; letter-spacing:.01em; }
+
+  /* ---- stat tiles ---- */
+  .tiles{ display:grid; grid-template-columns:repeat(3,1fr); gap:1.1em; margin-top:1.5em; }
+  .tile{ border:1px solid var(--line); border-radius:.5em; padding:1.0em 1.15em; background:rgba(255,255,255,.35); }
+  .tile .v{ font-family:var(--display); font-weight:600; font-size:2.8em; line-height:1; color:var(--indigo); }
+  .tile .v.ok{ color:var(--teal); }
+  .tile .l{ font-family:var(--sans); font-weight:600; font-size:.66em; letter-spacing:.11em; text-transform:uppercase; color:var(--muted); margin-top:.9em; }
+  ul.bul{ margin:1.3em 0 0; padding-left:1.1em; }
+  ul.bul li{ font-size:1.0em; margin:.55em 0; color:var(--body); }
+
+  /* ---- scope arrow ---- */
+  .scope{ display:grid; grid-template-columns:1fr auto 1.1fr; gap:1.1em; align-items:center; }
+  .bigbox{ border:1px solid var(--line); border-radius:.5em; padding:1.0em 1.15em; }
+  .bigbox.hl{ border-color:var(--teal); background:rgba(47,183,158,.07); }
+  .bigbox .v{ font-family:var(--display); font-weight:600; font-size:3.0em; line-height:1; color:var(--indigo); }
+  .bigbox.hl .v{ color:var(--teal); }
+  .bigbox .l{ font-family:var(--sans); font-weight:600; font-size:.6em; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin-top:.8em; }
+  .arrow{ color:var(--indigo); font-size:2.4em; line-height:1; }
+  .scopegrid{ display:grid; grid-template-columns:1fr 1.05fr; gap:1.6em; margin-top:1.3em; align-items:start; }
+
+  /* ---- bar chart ---- */
+  .chartlab{ font-family:var(--sans); font-weight:600; font-size:.66em; letter-spacing:.1em; text-transform:uppercase; color:var(--eye); margin-bottom:1.0em; }
+  .bars{ display:flex; align-items:flex-end; gap:.7em; height:8.4em; }
+  .bar{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; }
+  .bar .bv{ font-family:var(--sans); font-weight:700; font-size:.72em; color:var(--ink); margin-bottom:.35em; }
+  .bar .col{ width:70%; border-radius:.2em .2em 0 0; background:#b9b2e0; }
+  .bar.full .col{ background:var(--indigo); }
+  .bar .yr{ font-family:var(--sans); font-weight:600; font-size:.66em; color:var(--muted); margin-top:.5em; }
+
+  /* ---- flow ---- */
+  .flowlab{ font-family:var(--sans); font-weight:600; font-size:.72em; letter-spacing:.12em; text-transform:uppercase; color:var(--eye); margin:1.3em 0 .7em; }
+  .flow{ display:flex; align-items:stretch; gap:.4em; }
+  .node{ flex:1; background:#fff; border:1px solid var(--line2); border-radius:.4em; display:flex; align-items:center; justify-content:center; text-align:center; padding:1.0em .4em; font-family:var(--sans); font-weight:600; font-size:.74em; letter-spacing:.06em; text-transform:uppercase; color:var(--ink); }
+  .node.fill{ background:var(--indigo); color:#fff; border-color:var(--indigo); }
+  .fa{ display:flex; align-items:center; color:var(--teal); font-size:1.1em; font-weight:700; }
+  .flownote{ font-size:1.02em; margin-top:1.5em; color:var(--ink); }
+
+  /* ---- tables ---- */
+  table{ width:100%; border-collapse:collapse; margin-top:1.05em; font-size:.9em; }
+  th{ font-family:var(--sans); font-weight:600; font-size:.66em; letter-spacing:.1em; text-transform:uppercase; color:var(--eye); text-align:left; padding:.42em .4em; border-bottom:2px solid var(--indigo); }
+  td{ padding:.42em .4em; border-bottom:1px solid var(--line2); color:var(--body); vertical-align:top; }
+  td.pdf{ font-family:var(--serif); }
+
+  /* ---- prototype mock UI ---- */
+  .uisplit{ display:grid; grid-template-columns:1.25fr 1fr; gap:1.3em; margin-top:.95em; align-items:start; }
+  .ui{ background:var(--d-bg); border-radius:.5em; overflow:hidden; color:var(--d-text); font-family:var(--sans); }
+  .ui .bar{ display:flex; align-items:center; justify-content:space-between; padding:.7em 1em; border-bottom:1px solid var(--d-line); }
+  .ui .brand{ display:flex; align-items:center; gap:.5em; font-weight:700; font-size:.66em; letter-spacing:.12em; }
+  .ui .brand .ic{ display:inline-flex; gap:.12em; align-items:flex-end; height:1em; }
+  .ui .brand .ic i{ width:.28em; background:var(--d-blue); border-radius:.05em; display:block; }
+  .ui .right{ font-size:.6em; letter-spacing:.12em; color:var(--d-mut); display:flex; gap:.8em; align-items:center; }
+  .ui .body{ padding:1.0em 1.15em; }
+  .ui h3{ font-family:var(--display); font-weight:600; font-size:1.5em; margin:.1em 0 .55em; color:#fff; }
+  .ui .input{ border:1px solid #3b7d66; border-radius:.45em; padding:.8em .9em; color:var(--d-mut); font-size:.82em; display:flex; justify-content:space-between; align-items:center; }
+  .ui .seclab{ font-size:.58em; letter-spacing:.14em; color:var(--d-mut); margin:1.1em 0 .6em; font-weight:600; }
+  .ui .ex{ display:grid; grid-template-columns:repeat(3,1fr); gap:.55em; }
+  .ui .ex div{ border:1px solid var(--d-line); border-radius:.35em; padding:.55em .6em; font-size:.55em; font-weight:600; letter-spacing:.06em; color:#cdd0e0; line-height:1.28; }
+  .bub{ background:#3a3570; border-radius:.5em; padding:.48em .7em; font-size:.6em; line-height:1.32; color:#e9e7fb; margin-bottom:.55em; }
+  .used{ font-size:.56em; letter-spacing:.08em; color:var(--d-mut); font-weight:600; margin:.15em 0 .35em; }
+  .demo{ font-size:.56em; letter-spacing:.06em; color:var(--d-green); font-weight:700; margin-bottom:.35em; }
+  .ans{ font-family:var(--serif); font-size:.67em; line-height:1.33; color:#dfe1ee; }
+  .srcbtn{ display:inline-block; margin-top:.45em; border:1px solid var(--d-blue); color:var(--d-blue); border-radius:.3em; padding:.3em .6em; font-size:.56em; font-weight:700; letter-spacing:.06em; }
+  .srcpanel{ border-left:1px solid var(--d-line); padding-left:1em; }
+  .srcpanel .ttl{ font-size:.58em; letter-spacing:.1em; color:var(--d-text); font-weight:700; margin-bottom:.7em; }
+  .srctab{ width:100%; border-collapse:collapse; margin:0; }
+  .srctab th{ border:0; color:var(--d-mut); font-size:.5em; letter-spacing:.08em; padding:.3em .3em; }
+  .srctab td{ border:0; border-top:1px solid var(--d-line); color:#cdd0e0; font-size:.52em; font-family:var(--sans); padding:.4em .3em; }
+  .uibul{ margin:0; padding-left:1.1em; }
+  .uibul li{ font-size:.94em; margin:.48em 0; color:var(--body); }
+  .code{ margin-top:.85em; border:1px solid var(--line); border-radius:.45em; padding:.72em 1em; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.78em; color:var(--ink); white-space:pre; background:rgba(255,255,255,.4); }
+
+  /* ---- roadmap ---- */
+  .rmgrid{ display:grid; grid-template-columns:1.15fr 1fr; gap:1.8em; margin-top:1.4em; align-items:start; }
+  ol.steps{ margin:0; padding-left:1.2em; }
+  ol.steps li{ font-size:1.0em; margin:.7em 0; color:var(--ink); }
+  .questions{ font-family:var(--display); font-weight:600; font-size:1.9em; color:var(--indigo); margin-top:1.1em; }
+
+  /* ---- appendix ---- */
+  .apx-h{ font-family:var(--display); font-weight:600; font-size:1.7em; color:var(--ink); margin:.15em 0 0; }
+  .apx-m{ font-family:var(--sans); font-weight:500; font-size:.76em; color:var(--muted); margin:.4em 0 0; letter-spacing:.01em; }
+  .apx-m b{ color:var(--eye); font-weight:700; }
+  .qcols{ columns:2; column-gap:2.0em; margin-top:.7em; }
+  ol.aq{ margin:0; padding-left:1.25em; }
+  ol.aq li{ font-size:.73em; line-height:1.28; margin:0 0 .42em; color:var(--body); break-inside:avoid; }
+
+  @media (max-width:640px){
+    body{ padding:10px 10px 40px; }
+    .slide{ font-size:2.4cqw; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 1 · TITLE -->
+<div class="frame"><section class="slide bg-indigo s-title"><div class="pad">
+  <div class="eyebrow">Prototype presentation</div>
+  <div class="big">Financial Advisor<br>Chatbot</div>
+  <div class="sub">Answers about NASDAQ companies, tied to the pages of their annual reports.</div>
+</div>
+  <div class="credit">AnyoneAI ML Developer Career, Final Project, December 4, 2026</div>
+  <div class="cover-bars" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div>
+</section></div>
+
+<!-- 2 · PROBLEM STATEMENT -->
+<div class="frame"><section class="slide bg-cream"><div class="pad">
+  <div class="eyebrow">1. Problem statement</div>
+  <h2 class="title">Public financial data is hard to search</h2>
+  <div class="cards3">
+    <div class="card"><div class="k">Context</div><p>Every NASDAQ company files an annual report (10-K). A typical one runs past 100 pages: the NetApp report we studied has 111.</p></div>
+    <div class="card"><div class="k">Pain</div><p>To find one figure or compare two companies, an analyst opens PDFs and reads tables by hand. It is slow and easy to get wrong.</p></div>
+    <div class="card"><div class="k">Motivation</div><p>A general chatbot answers fast but can invent numbers. We want each answer tied to the report page it came from, so the analyst can check it.</p></div>
+  </div>
+  <div class="foot">Financial Advisor Chatbot, prototype presentation</div>
+</div></section></div>
+
+<!-- 3 · ANALYST -->
+<div class="frame"><section class="slide bg-paper"><div class="pad">
+  <div class="eyebrow">1. Problem statement</div>
+  <h2 class="title">The user is a financial analyst</h2>
+  <div class="two">
+    <div>
+      <p class="lead">An analyst who needs figures from company reports, and a source for each one.</p>
+      <p class="note">Out of scope for version 1: investment advice, real-time prices and predictions.</p>
+      <p class="note">The team has written 61 test questions on seven reports: 43 in the consolidated file, 12 on Apple 2022 and 6 on NetApp 2022. The three here are from the NetApp set.</p>
+    </div>
+    <div>
+      <div class="qrow"><span class="qtag">Simple</span><div class="q">What were NetApp’s net revenues in fiscal 2022, and how much did they grow?<small>One fact in one table.</small></div></div>
+      <div class="qrow"><span class="qtag">Medium</span><div class="q">How much free cash flow did NetApp generate, and how much went back to shareholders?<small>Several figures and a metric the report does not state.</small></div></div>
+      <div class="qrow"><span class="qtag">Complex</span><div class="q">Is NetApp’s fiscal 2022 profit growth sustainable?<small>One-off effects, segments and risks from many sections.</small></div></div>
+    </div>
+  </div>
+  <div class="foot">Financial Advisor Chatbot, prototype presentation</div>
+</div></section></div>
+
+<!-- 4 · DATASET -->
+<div class="frame"><section class="slide bg-cream"><div class="pad">
+  <div class="eyebrow">2. Dataset description</div>
+  <h2 class="title">The dataset: NASDAQ annual reports</h2>
+  <div class="tiles">
+    <div class="tile"><div class="v">9,855</div><div class="l">PDF reports</div></div>
+    <div class="tile"><div class="v">2,430</div><div class="l">NASDAQ companies</div></div>
+    <div class="tile"><div class="v">32 GB</div><div class="l">In an S3 bucket, read-only</div></div>
+  </div>
+  <ul class="bul">
+    <li>Annual reports and 10-K filings, mostly from 2018 to 2021.</li>
+    <li>Files are named NASDAQ_TICKER_YEAR.pdf, one folder per company.</li>
+    <li>Text extracts cleanly with PyMuPDF: we scanned all 199 in-scope PDFs and none needed OCR.</li>
+  </ul>
+  <div class="foot">Source: s3://anyoneai-datasets/nasdaq_annual_reports/</div>
+</div></section></div>
+
+<!-- 5 · SCOPE -->
+<div class="frame"><section class="slide bg-paper"><div class="pad">
+  <div class="eyebrow">2. Dataset description</div>
+  <h2 class="title">Scope: 48 technology companies</h2>
+  <div class="scopegrid">
+    <div>
+      <div class="scope">
+        <div class="bigbox"><div class="v">9,855</div><div class="l">PDFs, all sectors</div></div>
+        <div class="arrow">→</div>
+        <div class="bigbox hl"><div class="v">199</div><div class="l">PDFs from 48 technology companies</div></div>
+      </div>
+      <div style="margin-top:1.5em">
+        <div class="chartlab">Technology PDFs per year</div>
+        <div class="bars">
+          <div class="bar"><span class="bv">9</span><div class="col" style="height:1.31em"></div><span class="yr">2016</span></div>
+          <div class="bar"><span class="bv">15</span><div class="col" style="height:2.19em"></div><span class="yr">2017</span></div>
+          <div class="bar full"><span class="bv">33</span><div class="col" style="height:4.81em"></div><span class="yr">2018</span></div>
+          <div class="bar full"><span class="bv">48</span><div class="col" style="height:7em"></div><span class="yr">2019</span></div>
+          <div class="bar full"><span class="bv">47</span><div class="col" style="height:6.85em"></div><span class="yr">2020</span></div>
+          <div class="bar full"><span class="bv">35</span><div class="col" style="height:5.10em"></div><span class="yr">2021</span></div>
+          <div class="bar"><span class="bv">12</span><div class="col" style="height:1.75em"></div><span class="yr">2022</span></div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <ul class="bul">
+        <li>33 of the 48 companies have reports for 2019, 2020 and 2021.</li>
+        <li>Intuit had two PDFs for one year; the manifest now removes the duplicate automatically, so 199 files become 198 unique reports.</li>
+        <li><b>Decided with our mentor:</b> index the full scope — all 199 documents (198 unique) from the 48 companies, not a smaller subset.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot">Technology list: scripts/tech_companies.csv. Manifest: data/tech_manifest.csv</div>
+</div></section></div>
+
+<!-- 6 · QUALITY SCAN -->
+<div class="frame"><section class="slide bg-cream"><div class="pad">
+  <div class="eyebrow">2. Dataset description</div>
+  <h2 class="title">Quality scan: clean text, many tables</h2>
+  <div class="tiles">
+    <div class="tile"><div class="v ok">199/199</div><div class="l">Reports kept &middot; 0 dropped</div></div>
+    <div class="tile"><div class="v ok">0</div><div class="l">Scanned &middot; 0 need OCR</div></div>
+    <div class="tile"><div class="v">~96</div><div class="l">Tables per report &middot; ~19,100 total</div></div>
+  </div>
+  <ul class="bul">
+    <li>Filter: drop reports under 30 pages or under 100 characters per page. Nothing was dropped.</li>
+    <li>Pages per report: 80 minimum, 144 median, 943 maximum.</li>
+    <li>Every report has tables, so table-aware extraction matters — the extraction approach is still open (the mentor did not recommend Markdown).</li>
+  </ul>
+  <div class="foot">Source: scripts/quality_check.py, full corpus against S3</div>
+</div></section></div>
+
+<!-- 7 · HOW IT WORKS -->
+<div class="frame"><section class="slide bg-cream"><div class="pad">
+  <div class="eyebrow">3. Proposed solution</div>
+  <h2 class="title">How the system works</h2>
+  <div class="flowlab">Ingestion: offline, run once</div>
+  <div class="flow">
+    <div class="node">S3 PDFs</div><div class="fa">→</div>
+    <div class="node">Extraction</div><div class="fa">→</div>
+    <div class="node">Chunking</div><div class="fa">→</div>
+    <div class="node">Embeddings</div><div class="fa">→</div>
+    <div class="node fill">Vector DB</div>
+  </div>
+  <div class="flowlab">Inference: online, for each question</div>
+  <div class="flow">
+    <div class="node">User</div><div class="fa">→</div>
+    <div class="node">UI</div><div class="fa">→</div>
+    <div class="node">FastAPI</div><div class="fa">→</div>
+    <div class="node">Retriever</div><div class="fa">→</div>
+    <div class="node">GPT</div><div class="fa">→</div>
+    <div class="node">Answer</div>
+  </div>
+  <p class="flownote">The retriever searches the same vector database that ingestion fills. Each answer carries its sources.</p>
+  <div class="foot">Financial Advisor Chatbot, prototype presentation</div>
+</div></section></div>
+
+<!-- 8 · STACK -->
+<div class="frame"><section class="slide bg-paper"><div class="pad">
+  <div class="eyebrow">3. Proposed solution</div>
+  <h2 class="title">Stack and status</h2>
+  <table>
+    <thead><tr><th style="width:34%">Component</th><th style="width:40%">Choice</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td class="pdf">PDF extraction</td><td class="pdf">PyMuPDF</td><td class="pdf">Validated on all 199 PDFs</td></tr>
+      <tr><td class="pdf">Chunking and indexing</td><td class="pdf">Haystack 2.x</td><td class="pdf">Proposed</td></tr>
+      <tr><td class="pdf">Table handling</td><td class="pdf">Detection with PyMuPDF; representation to be decided</td><td class="pdf">Open (Markdown not advised)</td></tr>
+      <tr><td class="pdf">Vector store</td><td class="pdf">Pinecone free tier, Elasticsearch or pgvector</td><td class="pdf">Open</td></tr>
+      <tr><td class="pdf">Embeddings and generator</td><td class="pdf">OpenAI models</td><td class="pdf">Proposed</td></tr>
+      <tr><td class="pdf">API</td><td class="pdf">FastAPI, /chat endpoint</td><td class="pdf">Contract defined</td></tr>
+      <tr><td class="pdf">Interface</td><td class="pdf">Chainlit</td><td class="pdf">Decided &middot; prototype done</td></tr>
+      <tr><td class="pdf">Packaging</td><td class="pdf">Docker Compose</td><td class="pdf">Skeleton in repo</td></tr>
+    </tbody>
+  </table>
+  <div class="foot">Status as of December 3, 2026</div>
+</div></section></div>
+
+<!-- 9 · UI FIRST SCREEN -->
+<div class="frame"><section class="slide bg-cream"><div class="pad">
+  <div class="eyebrow">3. Proposed solution</div>
+  <h2 class="title">Prototype interface: first screen</h2>
+  <div class="uisplit">
+    <div class="ui">
+      <div class="bar"><div class="brand"><span class="ic"><i style="height:.5em"></i><i style="height:.8em"></i><i style="height:1.1em"></i></span> Financial Advisor</div><div class="right">About ☾</div></div>
+      <div class="body">
+        <h3>What do the annual reports say?</h3>
+        <div class="input">Ask about a company’s annual report <span>↑</span></div>
+        <div class="seclab">Start with an example</div>
+        <div class="ex">
+          <div>NetApp revenue growth</div>
+          <div>Cisco earnings per share</div>
+          <div>Microsoft Azure growth</div>
+          <div>Allscripts customer concentration</div>
+          <div>Apple net sales</div>
+          <div>Pegasystems headcount</div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <ul class="uibul">
+        <li>Built on Chainlit, the framework the team decided on.</li>
+        <li>Six example cards on the first screen, one per company, taken from the team’s question banks.</li>
+        <li>Same palette and fonts as these slides, in a dark and a light theme. This capture is the dark one.</li>
+        <li>Layout follows large financial sites and enterprise chat patterns.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot">Financial Advisor Chatbot, prototype presentation</div>
+</div></section></div>
+
+<!-- 10 · UI ANSWER -->
+<div class="frame"><section class="slide bg-paper"><div class="pad">
+  <div class="eyebrow">3. Proposed solution</div>
+  <h2 class="title">Prototype interface: an answer with sources</h2>
+  <div class="uisplit">
+    <div class="ui answer">
+      <div class="body" style="display:block">
+        <div style="display:grid; grid-template-columns:1.3fr 1fr; gap:1em">
+          <div>
+            <div class="bub">What were NetApp’s net revenues in fiscal 2022, and how much did they grow compared to fiscal 2021?</div>
+            <div class="used">■ Used searching the reports</div>
+            <div class="demo">Demo answer, taken from the team’s question bank.</div>
+            <div class="ans">Net revenues were $6,318 million in fiscal 2022, up about 10% from $5,744 million in fiscal 2021. Product revenues were $3,284 million and services revenues $3,034 million. Fiscal 2022 ended on April 29, 2022.</div>
+            <span class="srcbtn">Sources (2)</span>
+          </div>
+          <div class="srcpanel">
+            <div class="ttl">← Sources (2)</div>
+            <table class="srctab">
+              <thead><tr><th>Company</th><th>Year</th><th>Page</th><th>File</th></tr></thead>
+              <tbody>
+                <tr><td>NetApp, Inc.</td><td>2022</td><td>35</td><td>NASDAQ_NTAP_2022.pdf</td></tr>
+                <tr><td>NetApp, Inc.</td><td>2022</td><td>55</td><td>NASDAQ_NTAP_2022.pdf</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <ul class="uibul">
+        <li>Each answer ends with a Sources link that opens a side panel.</li>
+        <li>The panel lists company, year, page and file.</li>
+        <li>Demo mode uses the expected answers from our question banks, and each one says so.</li>
+      </ul>
+      <div class="code">POST /chat
+in:  {question, session_id}
+out: {answer, sources[]}</div>
+    </div>
+  </div>
+  <div class="foot">Financial Advisor Chatbot, prototype presentation</div>
+</div></section></div>
+
+<!-- 11 · EXAMPLE QUESTIONS -->
+<div class="frame"><section class="slide bg-paper"><div class="pad">
+  <div class="eyebrow">3. Proposed solution</div>
+  <h2 class="title">Example questions in the interface</h2>
+  <table>
+    <thead><tr><th style="width:20%">Company</th><th>Question</th></tr></thead>
+    <tbody>
+      <tr><td class="pdf">NetApp</td><td class="pdf">What were NetApp’s net revenues in fiscal 2022, and how much did they grow compared to fiscal 2021?</td></tr>
+      <tr><td class="pdf">Cisco</td><td class="pdf">Why did diluted earnings per share rise even though net income fell in fiscal 2020?</td></tr>
+      <tr><td class="pdf">Microsoft</td><td class="pdf">By how much did Azure revenue grow in fiscal 2021, and what drove the growth of the Intelligent Cloud segment?</td></tr>
+      <tr><td class="pdf">Allscripts</td><td class="pdf">Does Allscripts depend heavily on any single customer?</td></tr>
+      <tr><td class="pdf">Apple</td><td class="pdf">What was Apple’s total net sales for fiscal year 2022, and how did it compare with fiscal year 2021?</td></tr>
+      <tr><td class="pdf">Pegasystems</td><td class="pdf">How many employees total, and subdivided by countries?</td></tr>
+    </tbody>
+  </table>
+  <div class="foot">Financial Advisor Chatbot, prototype presentation</div>
+</div></section></div>
+
+<!-- 12 · ROADMAP -->
+<div class="frame"><section class="slide bg-paper"><div class="pad">
+  <div class="eyebrow">Roadmap</div>
+  <h2 class="title">Decisions made and next steps</h2>
+  <div class="rmgrid">
+    <div>
+      <ol class="steps">
+        <li>Ingest the full scope agreed with our mentor: all 199 documents (198 unique) from the 48 tech companies.</li>
+        <li>Choose the vector store, chunking, embedding size and table-handling approach, each with a reasoned proposal.</li>
+        <li>Index the corpus and connect the retriever and GPT to the API, replacing demo mode.</li>
+        <li>Score the chatbot on our 61 test questions.</li>
+      </ol>
+      <div class="questions">Questions?</div>
+    </div>
+    <div>
+      <table>
+        <thead><tr><th>Team member</th><th>Area</th></tr></thead>
+        <tbody>
+          <tr><td class="pdf">Manuel</td><td class="pdf">Integration and DevOps</td></tr>
+          <tr><td class="pdf">Juan Pablo</td><td class="pdf">Cleaning and chunking</td></tr>
+          <tr><td class="pdf">Albano</td><td class="pdf">Indexing and vector DB</td></tr>
+          <tr><td class="pdf">Francesco and Cesar</td><td class="pdf">RAG pipeline and prompts</td></tr>
+          <tr><td class="pdf">Leo</td><td class="pdf">API (FastAPI)</td></tr>
+          <tr><td class="pdf">Dario</td><td class="pdf">Interface and demo</td></tr>
+          <tr><td class="pdf">Everyone</td><td class="pdf">Extraction, EDA, evaluation</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="foot">Financial Advisor Chatbot, prototype presentation</div>
+</div></section></div>
+
+<!-- 13 · APPENDIX Cisco -->
+<div class="frame"><section class="slide bg-paper"><div class="pad">
+  <div class="eyebrow">Appendix: question bank</div>
+  <div class="apx-h">Cisco, fiscal 2020</div>
+  <div class="apx-m">10 questions written by <b>Francesco</b>. Document: NASDAQ_CSCO_2020.pdf.</div>
+  <div class="qcols">
+    <ol class="aq">
+      <li>What was Cisco’s total revenue in fiscal 2019 and fiscal 2020, in millions of US dollars, and what percentage change did it report?</li>
+      <li>How did revenue from Infrastructure Platforms and Security change from fiscal 2019 to fiscal 2020, in percentage terms?</li>
+      <li>By how many percentage points did Cisco’s gross margin change in fiscal 2020, and what did management say drove the change?</li>
+      <li>Why did diluted earnings per share rise even though net income fell in fiscal 2020?</li>
+      <li>In fiscal 2020, what percentage of Cisco’s total revenue came from software, and what percentage of software revenue came from subscriptions?</li>
+      <li>How much contracted revenue remained to be recognized as of July 25, 2020, and approximately what share did Cisco expect to recognize over the following year?</li>
+      <li>Which geographic segment generated the most revenue in fiscal 2020, and how much did it generate?</li>
+      <li>How did Cisco reconcile operating cash flow to free cash flow for fiscal 2020, in millions of US dollars?</li>
+      <li>In its fiscal 2020 capital allocation table, how much did Cisco return to shareholders through dividends and its stock repurchase program, in millions of US dollars?</li>
+      <li>How did Cisco help customers shift to remote work and defer technology payments during the COVID-19 pandemic?</li>
+    </ol>
+  </div>
+  <div class="foot">File: tests/eval/csco_2020_questions.json</div>
+</div></section></div>
+
+<!-- 14 · APPENDIX 1-800-Flowers -->
+<div class="frame"><section class="slide bg-paper"><div class="pad">
+  <div class="eyebrow">Appendix: question bank</div>
+  <div class="apx-h">1-800-Flowers.com, fiscal 2021</div>
+  <div class="apx-m">7 questions written by <b>Juan Pablo</b>. Document: NASDAQ_FLWS_2021.pdf. Expected answers still to be written.</div>
+  <div class="qcols">
+    <ol class="aq">
+      <li>What is 1-800-Flowers.com’s main business activity, and which product or service best represents the company?</li>
+      <li>How much revenue did 1-800-Flowers.com report for fiscal 2021, and how much did it report for the prior year?</li>
+      <li>Did 1-800-Flowers.com’s operating activities generate or use cash in fiscal 2021, and in what amount?</li>
+      <li>What risk does 1-800-Flowers.com identify, and how does it explain that the risk could affect its operations or results?</li>
+      <li>How did 1-800-Flowers.com’s net income change in fiscal 2021 compared with the prior year, and what main factors does management cite as the cause of the change?</li>
+      <li>What was 1-800-Flowers.com’s total debt at the end of fiscal 2021, how does it compare with the end of the prior year, and what significant payment obligations does the company have in the short term?</li>
+      <li>Which business segment generated the largest share of 1-800-Flowers.com’s revenue in fiscal 2021, and what dependence on specific customers, suppliers, or markets does the company acknowledge as a risk?</li>
+    </ol>
+  </div>
+  <div class="foot">File: tests/eval/flws_2021_questions_juan_pablo.json</div>
+</div></section></div>
+
+<!-- 15 · APPENDIX Allscripts -->
+<div class="frame"><section class="slide bg-paper"><div class="pad">
+  <div class="eyebrow">Appendix: question bank</div>
+  <div class="apx-h">Allscripts, 2021</div>
+  <div class="apx-m">6 questions written by <b>Albano</b>. Document: NASDAQ_MDRX_2021.pdf.</div>
+  <div class="qcols">
+    <ol class="aq">
+      <li>What was Allscripts’ total revenue in 2021, and how did each revenue category perform compared with the prior year?</li>
+      <li>What are Allscripts’ two reportable segments, and where does each derive its revenue from?</li>
+      <li>How many employees did Allscripts have at the end of 2021, and in which countries were they located?</li>
+      <li>Who were Allscripts’ executive officers, and since when has each held their current position?</li>
+      <li>What happened in 2021 with the Oversight Organization required under Practice Fusion’s Deferred Prosecution Agreement?</li>
+      <li>Does Allscripts depend heavily on any single customer?</li>
+    </ol>
+  </div>
+  <div class="foot">File: tests/eval/mdrx_2021_questions.json</div>
+</div></section></div>
+
+<!-- 16 · APPENDIX Microsoft -->
+<div class="frame"><section class="slide bg-paper"><div class="pad">
+  <div class="eyebrow">Appendix: question bank</div>
+  <div class="apx-h">Microsoft, fiscal 2021</div>
+  <div class="apx-m">12 questions written by <b>Cesar</b>. Document: NASDAQ_MSFT_2021.pdf.</div>
+  <div class="qcols">
+    <ol class="aq">
+      <li>What was Microsoft’s total revenue in fiscal 2020 and fiscal 2021, in millions of US dollars, and what percentage change did it report?</li>
+      <li>How much revenue did each of Microsoft’s three segments generate in fiscal 2021, and which segment grew fastest?</li>
+      <li>By how much did Azure revenue grow in fiscal 2021, and what drove the growth of the Intelligent Cloud segment?</li>
+      <li>What was the operating margin of each Microsoft segment in fiscal 2021, and which segment was the most profitable?</li>
+      <li>How did Microsoft’s net income and diluted earnings per share change from fiscal 2020 to fiscal 2021?</li>
+      <li>What one-time tax item affected fiscal 2021 net income, and by how much did it change net income and diluted EPS?</li>
+      <li>How much did Microsoft spend on research and development in fiscal 2021, and what share of revenue did that represent?</li>
+      <li>How did Microsoft reconcile operating cash flow to free cash flow for fiscal 2021, in millions of US dollars?</li>
+      <li>How much cash did Microsoft return to shareholders in fiscal 2021 through share repurchases and dividends, in millions of US dollars?</li>
+      <li>How many people did Microsoft employ as of June 30, 2021, and how were they split between the US and international?</li>
+      <li>How did Microsoft’s commercial cloud gross margin percentage change in fiscal 2021, and what drove the change?</li>
+      <li>How did Microsoft 365 Consumer subscribers change in fiscal 2021?</li>
+    </ol>
+  </div>
+  <div class="foot">File: tests/eval/msft_2021_questions.json</div>
+</div></section></div>
+
+<!-- 17 · APPENDIX Pegasystems -->
+<div class="frame"><section class="slide bg-paper"><div class="pad">
+  <div class="eyebrow">Appendix: question bank</div>
+  <div class="apx-h">Pegasystems, 2020</div>
+  <div class="apx-m">8 questions written by <b>Leo</b>. Document: NASDAQ_PEGA_2020.pdf.</div>
+  <div class="qcols">
+    <ol class="aq">
+      <li>What is the expectation of their business model on the future?</li>
+      <li>What 4 abilities will success depend on?</li>
+      <li>Where is headquarters going to be moved to?</li>
+      <li>How many employees total, and subdivided by countries?</li>
+      <li>How much cash balance sits outside the US?</li>
+      <li>What’s the common stock variation for an investment of $100 of Pegasystems between 2015 and 2020 year by year?</li>
+      <li>What amounts totals (in thousands) does the company report for 2020 on: total assets, total current liabilities, total liabilities, total revenue, total cost of revenue?</li>
+      <li>What are the subsidiaries names and the states of jurisdiction of entity they reside in?</li>
+    </ol>
+  </div>
+  <div class="foot">File: tests/eval/pega_2020_questions.json</div>
+</div></section></div>
+
+<!-- 18 · APPENDIX Apple -->
+<div class="frame"><section class="slide bg-paper"><div class="pad">
+  <div class="eyebrow">Appendix: question bank</div>
+  <div class="apx-h">Apple, fiscal 2022</div>
+  <div class="apx-m">12 questions written by <b>Manuel</b>. Document: NASDAQ_AAPL_2022.pdf.</div>
+  <div class="qcols">
+    <ol class="aq">
+      <li>What was Apple’s total net sales for fiscal year 2022, and how did it compare with fiscal year 2021?</li>
+      <li>How did Apple’s net sales by product category perform in fiscal year 2022 compared with fiscal year 2021?</li>
+      <li>What were Apple’s net sales by reportable geographic segment in fiscal year 2022 compared with fiscal year 2021?</li>
+      <li>What were Apple’s gross margin percentages for Products and for Services in fiscal year 2022 compared with fiscal year 2021?</li>
+      <li>What were Apple’s net income and diluted earnings per share for fiscal year 2022 compared with fiscal year 2021?</li>
+      <li>How much did Apple spend on research and development in fiscal year 2022, and how did it compare with fiscal year 2021?</li>
+      <li>How much common stock did Apple repurchase and how much did it pay in dividends during fiscal year 2022?</li>
+      <li>How does Apple define its reportable segments for fiscal year 2022, and what geographic areas does each one cover?</li>
+      <li>What are the main product lines Apple describes in Item 1, Business, of its fiscal 2022 Form 10-K, and what operating systems do they run on?</li>
+      <li>What risk related to global and regional economic conditions does Apple disclose in the Risk Factors section of its fiscal 2022 Form 10-K?</li>
+      <li>How does Apple define its fiscal year, and when did fiscal year 2022 end?</li>
+      <li>Who was Apple’s independent registered public accounting firm for fiscal year 2022, and how long had it served as auditor?</li>
+    </ol>
+  </div>
+  <div class="foot">File: tests/eval/aapl_2022_questions.json</div>
+</div></section></div>
+
+<!-- 19 · APPENDIX NetApp -->
+<div class="frame"><section class="slide bg-paper"><div class="pad">
+  <div class="eyebrow">Appendix: question bank</div>
+  <div class="apx-h">NetApp, fiscal 2022</div>
+  <div class="apx-m">6 questions written by <b>Dario</b>. Document: NASDAQ_NTAP_2022.pdf.</div>
+  <div class="qcols">
+    <ol class="aq">
+      <li>What were NetApp’s net revenues in fiscal 2022, and how much did they grow compared to fiscal 2021?</li>
+      <li>How much free cash flow did NetApp generate in fiscal 2022 and 2021, what share of it was returned to shareholders, and why did it change?</li>
+      <li>Is NetApp’s fiscal 2022 profit growth sustainable? Separate one-off effects from operating performance, assess the contribution of Public Cloud, and name the main risks for fiscal 2023.</li>
+      <li>In which years was NetApp’s return higher and lower than the return of the S&amp;P 500 and the S&amp;P 500 Information Technology indexes?</li>
+      <li>Between sales and marketing, research and development, and general and administrative expenses, which was the highest in fiscal 2020, 2021 and 2022?</li>
+      <li>What does it mean when an asset or a liability is Level 1 or Level 2? Which of NetApp’s financial instruments are of each level, and how did each evolve from fiscal 2021 to fiscal 2022?</li>
+    </ol>
+  </div>
+  <div class="foot">File: tests/eval/ntap_2022_questions.json</div>
+</div></section></div>
+
+</body>
+</html>
