@@ -1,0 +1,297 @@
+/*
+ * Theme for the Chainlit UI.
+ * Layout cues: square corners, thin rules, serif display type and uppercase
+ * letter-spaced labels, as on large financial-services sites; filled user
+ * block and plain assistant text, as in enterprise chat patterns.
+ * Rules: no text under 12px, and boxes have a border on every side or none.
+ * Palette: Dusty Grape #4E4187, Brilliant Azure #3083DC, Light Yellow #F8FFE5,
+ * Light Green #7DDE92, Ocean Mist #2EBFA5. Fonts: Montserrat (interface)
+ * and Newsreader (display and answers), loaded from theme.json.
+ */
+
+:root {
+  --grape: #4e4187;
+  --azure: #3083dc;
+  --azure-ink: #1d5fa8; /* azure darkened so small text keeps 4.5:1 on light backgrounds */
+  --paper: #f8ffe5;
+  --green: #7dde92;
+  --mist: #2ebfa5;
+  --ink: #1e1a3a;
+  --serif: "Newsreader", Georgia, "Times New Roman", serif;
+}
+
+html,
+body {
+  font-family: var(--font-sans);
+}
+
+/* Square corners everywhere (Tailwind radii are fixed values, not the theme variable). */
+#root .rounded-full,
+#root .rounded-3xl,
+#root .rounded-xl,
+#root .rounded-lg,
+#root .rounded-md,
+#root .rounded-sm,
+#root .rounded {
+  border-radius: 0 !important;
+}
+
+/* ---------- Header ---------- */
+#header {
+  position: relative;
+  background: #fff;
+  border-bottom: 1px solid hsl(var(--border));
+  min-height: 56px;
+}
+#header::before {
+  content: "";
+  position: absolute;
+  left: 64px;
+  top: 50%;
+  width: 222px;
+  height: 32px;
+  transform: translateY(-50%);
+  background: url("/public/logo_light.svg") no-repeat left center;
+  pointer-events: none;
+}
+@media (max-width: 560px) {
+  #header::before {
+    width: 32px; /* show only the mark, so it does not run into the header buttons */
+  }
+}
+.dark #header {
+  background: hsl(var(--background));
+}
+.dark #header::before {
+  background-image: url("/public/logo_dark.svg");
+}
+#readme-button {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* ---------- Welcome screen ---------- */
+#welcome-screen img {
+  display: none; /* the wordmark already sits in the header */
+}
+#welcome-screen {
+  max-width: 880px;
+  gap: 28px;
+}
+#welcome-screen::before {
+  content: "What do the annual reports say?";
+  display: block;
+  font-family: var(--serif);
+  font-weight: 300;
+  font-size: clamp(34px, 5vw, 56px);
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+  color: hsl(var(--foreground));
+  text-align: left;
+  width: 100%;
+}
+#starters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+}
+@media (max-width: 720px) {
+  #starters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #starters button {
+    min-height: 0;
+  }
+}
+#starters::before {
+  content: "Start with an example";
+  grid-column: 1 / -1;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: hsl(var(--muted-foreground));
+}
+#starters button {
+  height: auto;
+  width: 100%;
+  min-height: 92px;
+  align-items: flex-start;
+  padding: 16px 18px;
+  white-space: normal;
+  background: #fff;
+  border: 1px solid hsl(var(--border));
+  transition: border-color 0.15s, background-color 0.15s;
+}
+#starters button p {
+  white-space: normal;
+  text-align: left;
+  color: hsl(var(--foreground));
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  line-height: 1.5;
+}
+#starters button:hover {
+  background: var(--paper);
+  border-color: var(--grape);
+}
+
+/* ---------- Composer ---------- */
+#message-composer {
+  background: #fff;
+  border: 1px solid hsl(var(--border));
+  box-shadow: none;
+}
+#message-composer:focus-within {
+  border-color: var(--grape);
+}
+#chat-input {
+  font-size: 16px;
+}
+#chat-submit {
+  background: var(--grape);
+  color: var(--paper);
+}
+#chat-submit:disabled {
+  background: hsl(var(--muted));
+  color: hsl(var(--muted-foreground));
+  opacity: 1;
+}
+#chat-submit:not(:disabled):hover {
+  background: var(--azure-ink);
+}
+.watermark .prose {
+  font-size: 12px;
+  letter-spacing: 0.02em;
+}
+
+/* ---------- Messages ---------- */
+[data-step-type="user_message"] .bg-accent {
+  background: var(--grape);
+  color: var(--paper);
+}
+[data-step-type="user_message"] .prose,
+[data-step-type="user_message"] [role="article"] {
+  color: inherit;
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+/* No avatar: the assistant is plain text. */
+.ai-message > span.inline-block {
+  display: none;
+}
+[data-step-type="assistant_message"] .message-content .prose [role="article"] {
+  font-family: var(--serif);
+  font-size: 19px;
+  line-height: 1.6;
+  color: hsl(var(--foreground));
+}
+[data-step-type="assistant_message"] .message-content .font-bold {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--grape);
+}
+
+/* Search step, shown as a small label. */
+[data-step-type="tool"] p,
+[data-step-type="tool"] button {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: hsl(var(--muted-foreground));
+}
+[data-step-type="tool"] p::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 8px;
+  background: var(--mist);
+}
+
+/* Link that opens the sources panel. */
+.element-link {
+  background: transparent !important;
+  color: var(--azure-ink) !important;
+  border: 1px solid var(--azure-ink);
+  padding: 4px 10px !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.12em;
+  transform: none !important;
+}
+.element-link:hover {
+  background: var(--azure-ink) !important;
+  color: #fff !important;
+}
+
+/* ---------- Sources panel ---------- */
+#side-view-title {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+#side-view-content table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 14px;
+}
+#side-view-content th {
+  text-align: left;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: hsl(var(--muted-foreground));
+  border-bottom: 2px solid var(--grape);
+  padding: 8px 10px 8px 0;
+}
+#side-view-content td {
+  overflow-wrap: anywhere;
+  border-bottom: 1px solid hsl(var(--border));
+  padding: 10px 10px 10px 0;
+  vertical-align: top;
+}
+
+/* ---------- Dark theme adjustments ---------- */
+.dark #message-composer,
+.dark #starters button {
+  background: hsl(var(--card));
+}
+.dark #starters button:hover {
+  background: hsl(var(--secondary));
+  border-color: var(--green);
+}
+.dark #message-composer:focus-within {
+  border-color: var(--green);
+}
+.dark [data-step-type="assistant_message"] .message-content .font-bold {
+  color: var(--green);
+}
+.dark .element-link {
+  color: var(--azure) !important;
+  border-color: var(--azure);
+}
+.dark .element-link:hover {
+  background: var(--azure) !important;
+  color: var(--ink) !important;
+}
+.dark #chat-submit {
+  background: var(--green);
+  color: var(--ink);
+}
+.dark #chat-submit:disabled {
+  background: hsl(var(--muted));
+  color: hsl(var(--muted-foreground));
+}

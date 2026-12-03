@@ -1,27 +1,28 @@
 """
-Tests for the Streamlit UI (no API or network needed).
+Tests for the Chainlit UI (no API or network needed).
 
     pip install -r ui/requirements.txt pytest
     pytest tests/test_ui.py
 """
 
 import json
+import os
+import re
 import sys
 from pathlib import Path
 
 import httpx
 import pytest
-from streamlit.testing.v1 import AppTest
 
 ROOT = Path(__file__).resolve().parents[1]
 UI_DIR = ROOT / "ui"
-GOLDEN = ROOT / "notebooks" / "golden_questions_ntap_2022.json"
+EVAL_DIR = ROOT / "tests" / "eval"
 sys.path.insert(0, str(UI_DIR))
+os.environ.setdefault("CHAINLIT_APP_ROOT", str(UI_DIR))  # keep Chainlit from writing files in the cwd
 
 import api_client  # noqa: E402
+import app  # noqa: E402
 import mock_api  # noqa: E402
-
-APP = str(UI_DIR / "app.py")
 
 
 def fake_post(status=200, json=None, content=None, error=None):
@@ -82,45 +83,105 @@ def test_demo_mode_labels_answers_and_only_cites_known_examples():
     assert unknown.answer.startswith(mock_api.DEMO_LABEL) and not unknown.sources
 
 
-def test_demo_examples_match_the_golden_questions():
-    golden = json.loads(GOLDEN.read_text(encoding="utf-8"))
-
-    assert list(mock_api.EXAMPLE_QUESTIONS) == [q["question"] for q in golden["questions"]]
-    for question, expected in zip(mock_api.EXAMPLE_QUESTIONS, golden["questions"]):
-        cited = {source["page"] for source in mock_api.ask(question).sources}
-        assert cited <= {evidence["page"] for evidence in expected["evidence"]}
-
-
-def test_example_button_shows_answer_sources_and_escaped_dollars(monkeypatch):
-    monkeypatch.setenv("UI_MOCK", "true")
-    app = AppTest.from_file(APP, default_timeout=30).run()
-
-    app.button(key="example_1").click().run()
-
-    assert not app.exception
-    assert [m.name for m in app.chat_message] == ["user", "assistant"]
-    assert "\\$6,318 million" in app.chat_message[1].markdown[0].value
-    assert app.expander[0].label == "Sources (2)"
+def _bank_entry(example):
+    """The team's question-bank entry (tests/eval) for an example, with the bank's document name."""
+    for path in sorted(EVAL_DIR.glob("*_questions*.json")):
+        bank = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(bank, dict) or bank.get("doc") != example.source_file:  # all_questions.json is a list
+            continue
+        for entry in bank["questions"]:
+            if entry["question"] == example.question:
+                return entry
+    return None
 
 
-def test_unreachable_api_shows_an_error_instead_of_crashing(monkeypatch):
-    monkeypatch.setenv("UI_MOCK", "false")
-    monkeypatch.setenv("API_URL", "http://127.0.0.1:1")
-    app = AppTest.from_file(APP, default_timeout=30).run()
+def test_demo_examples_come_from_the_team_question_banks():
+    for example in mock_api.EXAMPLES:
+        entry = _bank_entry(example)
 
-    app.chat_input[0].set_value("What were NetApp's revenues?").run()
+        assert entry is not None, f"{example.label}: question not found in tests/eval"
+        assert example.answer == entry["expected_answer"]
+        recorded = entry.get("source", {}).get("page")
+        if recorded is not None:
+            assert recorded in example.pages
 
-    assert not app.exception
-    assert "Cannot reach the API" in app.chat_message[1].error[0].value
+
+def test_demo_examples_cover_six_different_reports():
+    assert len({example.source_file for example in mock_api.EXAMPLES}) == len(mock_api.EXAMPLES) == 6
 
 
-def test_new_conversation_clears_the_history(monkeypatch):
-    monkeypatch.setenv("UI_MOCK", "true")
-    app = AppTest.from_file(APP, default_timeout=30).run()
-    app.button(key="example_1").click().run()
-    first_session = app.session_state["session_id"]
+SOURCES = (
+    {"company": "NetApp, Inc.", "ticker": "NTAP", "year": 2022, "page": 35, "source_file": "NASDAQ_NTAP_2022.pdf"},
+    {"company": "NetApp, Inc.", "ticker": "NTAP", "year": 2022, "page": 55, "source_file": "NASDAQ_NTAP_2022.pdf"},
+    {"company": "NetApp, Inc.", "ticker": "NTAP", "year": 2022, "page": 55, "source_file": "NASDAQ_NTAP_2022.pdf"},
+)
 
-    app.sidebar.button[0].click().run()
 
-    assert app.session_state["messages"] == []
-    assert app.session_state["session_id"] != first_session
+def test_sources_become_one_table_without_repeated_pages():
+    name, content = app.sources_table(SOURCES)
+
+    assert name == "Sources (2)"
+    lines = content.splitlines()
+    assert lines[0] == "| Company | Year | Page | File |"
+    assert lines[2:] == [
+        "| NetApp, Inc. | 2022 | 35 | NASDAQ_NTAP_2022.pdf |",
+        "| NetApp, Inc. | 2022 | 55 | NASDAQ_NTAP_2022.pdf |",
+    ]
+
+
+def test_a_missing_page_shows_as_n_a():
+    _, content = app.sources_table(({"company": "Cisco Systems, Inc.", "year": 2020, "page": None, "source_file": "NASDAQ_CSCO_2020.pdf"},))
+
+    assert content.splitlines()[2] == "| Cisco Systems, Inc. | 2020 | n/a | NASDAQ_CSCO_2020.pdf |"
+
+
+def test_answer_writes_the_sources_name_so_chainlit_links_it():
+    name, _ = app.sources_table(SOURCES)
+
+    assert app.answer_with_sources("The answer.", name) == "The answer.\n\nSources (2)"
+    assert app.sources_table(()) is None
+    assert app.answer_with_sources("The answer.", None) == "The answer."
+
+
+def test_there_is_one_starter_card_per_example_question():
+    assert len(app.STARTER_LABELS) == len(mock_api.EXAMPLE_QUESTIONS)
+    assert all(label for label in app.STARTER_LABELS)
+
+
+def test_theme_files_are_consistent():
+    config = (UI_DIR / ".chainlit" / "config.toml").read_text(encoding="utf-8")
+    theme = json.loads((UI_DIR / "public" / "theme.json").read_text(encoding="utf-8"))
+    css = (UI_DIR / "public" / "custom.css").read_text(encoding="utf-8")
+
+    assert 'custom_css = "/public/custom.css"' in config
+    assert set(theme["variables"]) == {"light", "dark"}
+    assert all("Montserrat" in url for url in theme["custom_fonts"][:1])
+    for color in ("#4e4187", "#3083dc", "#f8ffe5", "#7dde92", "#2ebfa5"):
+        assert color in css.lower()
+    for logo in ("logo_light.svg", "logo_dark.svg", "favicon.svg"):
+        assert (UI_DIR / "public" / logo).exists()
+
+
+def test_css_keeps_text_at_12px_or_more_and_borders_on_all_sides():
+    css = (UI_DIR / "public" / "custom.css").read_text(encoding="utf-8")
+
+    sizes = [int(size) for size in re.findall(r"font-size:\s*(\d+)px", css)]
+    assert sizes and min(sizes) >= 12
+    # A box with a border on one side only (an accent bar) is not allowed.
+    assert not re.search(r"border-(top|left|right)(-color)?\s*:", css)
+
+
+def test_ui_texts_do_not_use_the_middle_dot():
+    files = [UI_DIR / "app.py", UI_DIR / "mock_api.py", UI_DIR / "chainlit.md", UI_DIR / "public" / "custom.css"]
+
+    assert not [f.name for f in files if "·" in f.read_text(encoding="utf-8")]
+
+
+def test_footer_note_says_the_text_is_not_investment_advice():
+    path = UI_DIR / ".chainlit" / "translations" / "en-US.json"
+    translations = json.loads(path.read_text(encoding="utf-8"))
+
+    assert translations["chat"]["watermark"] == (
+        "Answers come from NASDAQ annual reports. "
+        "This information should not be taken as investment advice."
+    )

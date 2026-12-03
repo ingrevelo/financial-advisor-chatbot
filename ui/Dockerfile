@@ -1,5 +1,5 @@
 # =====================================================================
-# Dockerfile for the UI service (Streamlit).
+# Dockerfile for the UI service (Chainlit).
 # =====================================================================
 FROM python:3.11-slim
 
@@ -12,9 +12,9 @@ COPY . .
 
 # Inside the Docker network the API is reached by its service name.
 ENV API_URL=http://api:8000
-ENV STREAMLIT_BROWSER_GATHER_USAGE_STATS=false
 
 EXPOSE 8501
 
-# Streamlit serves the chat UI on port 8501.
-CMD ["streamlit", "run", "app.py", "--server.address=0.0.0.0", "--server.port=8501", "--server.headless=true"]
+# Chainlit serves the chat UI on port 8501 (same port as before, so
+# docker-compose.yml does not change).
+CMD ["chainlit", "run", "app.py", "--host", "0.0.0.0", "--port", "8501", "--headless"]
