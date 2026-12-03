@@ -60,20 +60,55 @@ def build_manifest(objects, companies):
     return sorted(rows, key=lambda r: (r["ticker"], r["year"], r["s3_key"]))
 
 
-def print_summary(rows, companies):
+# A canonical report file name ends "..._<ticker>_<year>.pdf" with nothing
+# between the year and the extension. S3 sometimes also stores a second copy of
+# the same report with an extra suffix ("..._<ticker>_<year>_<hash>.pdf"); both
+# match FILE_NAME, so without this step the same annual report is listed twice
+# and would be embedded twice, biasing retrieval.
+CANONICAL_NAME = re.compile(r"_[A-Z.\-]+_20\d\d\.pdf$", re.I)
+
+
+def dedup_reports(rows):
+    """Collapse rows describing the same (ticker, year) annual report.
+
+    Keeps the canonical file name (no suffix after the year) when present,
+    otherwise the shortest s3_key, so the choice is deterministic regardless of
+    the S3 listing order. Returns (kept_sorted, dropped)."""
+    def rank(r):
+        name = r["s3_key"].rsplit("/", 1)[-1]
+        # Lower sorts first: canonical name wins, then shorter key, then name.
+        return (0 if CANONICAL_NAME.search(name) else 1, len(r["s3_key"]), r["s3_key"])
+
+    best = {}
+    dropped = []
+    for r in rows:
+        key = (r["ticker"], r["year"])
+        current = best.get(key)
+        if current is None:
+            best[key] = r
+        elif rank(r) < rank(current):
+            best[key] = r
+            dropped.append(current)
+        else:
+            dropped.append(r)
+    kept = sorted(best.values(), key=lambda r: (r["ticker"], r["year"], r["s3_key"]))
+    return kept, dropped
+
+
+def print_summary(rows, companies, dropped):
     years = Counter(r["year"] for r in rows)
     per_company = {}
     for r in rows:
         per_company.setdefault(r["ticker"], []).append(r["year"])
     complete = [t for t, y in per_company.items() if {2019, 2020, 2021} <= set(y)]
-    duplicated = [t for t, y in per_company.items() if len(y) != len(set(y))]
     missing = sorted(c["ticker"] for c in companies.values() if c["ticker"] not in per_company)
 
     print(f"Companies in scope: {len(companies)} | with documents: {len(per_company)}")
     print(f"PDFs: {len(rows)} | total size: {sum(r['size_mb'] for r in rows):.0f} MB")
     print("PDFs per year: " + ", ".join(f"{y}={n}" for y, n in sorted(years.items())))
     print(f"Companies with 2019, 2020 and 2021: {len(complete)}")
-    print(f"Companies with a duplicated year: {', '.join(duplicated) or 'none'}")
+    collapsed = ", ".join(f"{d['ticker']} {d['year']}" for d in dropped)
+    print(f"Duplicate reports collapsed: {len(dropped)}" + (f" ({collapsed})" if dropped else ""))
     print(f"Companies without documents: {', '.join(missing) or 'none'}")
 
 
@@ -86,6 +121,7 @@ def main():
     client = get_client()
     companies = load_companies()
     rows = build_manifest(list_all(client), companies)
+    rows, dropped = dedup_reports(rows)
 
     MANIFEST.parent.mkdir(parents=True, exist_ok=True)
     with open(MANIFEST, "w", encoding="utf-8", newline="") as f:
@@ -93,7 +129,7 @@ def main():
         writer.writeheader()
         writer.writerows(rows)
 
-    print_summary(rows, companies)
+    print_summary(rows, companies, dropped)
     print(f"Manifest written to {MANIFEST}")
 
     if args.download:
