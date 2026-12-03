@@ -22,12 +22,8 @@ import mock_api
 API_URL = os.getenv("API_URL", "http://localhost:8000")
 MOCK_BY_DEFAULT = os.getenv("UI_MOCK", "false").strip().lower() in ("1", "true", "yes")
 
-# Short card titles for the three example questions, in the same order as mock_api.
-STARTER_LABELS = (
-    "Revenue and growth",
-    "Free cash flow and payouts",
-    "Is the profit growth sustainable?",
-)
+# One starter card per example question, titled as in mock_api.
+STARTER_LABELS = tuple(example.label for example in mock_api.EXAMPLES)
 
 
 @cl.set_starters
@@ -50,7 +46,8 @@ def sources_table(sources) -> tuple[str, str] | None:
     """(name, markdown table) with a row per cited page, or None when nothing was cited."""
     rows = []
     for source in sources:
-        row = "| " + " | ".join(str(source.get(key, "")) for key, _ in SOURCE_COLUMNS) + " |"
+        cells = (source.get(key) for key, _ in SOURCE_COLUMNS)
+        row = "| " + " | ".join("n/a" if cell in (None, "") else str(cell) for cell in cells) + " |"
         if row not in rows:
             rows.append(row)
     if not rows:

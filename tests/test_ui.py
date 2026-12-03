@@ -7,6 +7,7 @@ Tests for the Chainlit UI (no API or network needed).
 
 import json
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -15,7 +16,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 UI_DIR = ROOT / "ui"
-GOLDEN = ROOT / "notebooks" / "golden_questions_ntap_2022.json"
+EVAL_DIR = ROOT / "tests" / "eval"
 sys.path.insert(0, str(UI_DIR))
 os.environ.setdefault("CHAINLIT_APP_ROOT", str(UI_DIR))  # keep Chainlit from writing files in the cwd
 
@@ -82,13 +83,31 @@ def test_demo_mode_labels_answers_and_only_cites_known_examples():
     assert unknown.answer.startswith(mock_api.DEMO_LABEL) and not unknown.sources
 
 
-def test_demo_examples_match_the_golden_questions():
-    golden = json.loads(GOLDEN.read_text(encoding="utf-8"))
+def _bank_entry(example):
+    """The team's question-bank entry (tests/eval) for an example, with the bank's document name."""
+    for path in sorted(EVAL_DIR.glob("*_questions*.json")):
+        bank = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(bank, dict) or bank.get("doc") != example.source_file:  # all_questions.json is a list
+            continue
+        for entry in bank["questions"]:
+            if entry["question"] == example.question:
+                return entry
+    return None
 
-    assert list(mock_api.EXAMPLE_QUESTIONS) == [q["question"] for q in golden["questions"]]
-    for question, expected in zip(mock_api.EXAMPLE_QUESTIONS, golden["questions"]):
-        cited = {source["page"] for source in mock_api.ask(question).sources}
-        assert cited <= {evidence["page"] for evidence in expected["evidence"]}
+
+def test_demo_examples_come_from_the_team_question_banks():
+    for example in mock_api.EXAMPLES:
+        entry = _bank_entry(example)
+
+        assert entry is not None, f"{example.label}: question not found in tests/eval"
+        assert example.answer == entry["expected_answer"]
+        recorded = entry.get("source", {}).get("page")
+        if recorded is not None:
+            assert recorded in example.pages
+
+
+def test_demo_examples_cover_six_different_reports():
+    assert len({example.source_file for example in mock_api.EXAMPLES}) == len(mock_api.EXAMPLES) == 6
 
 
 SOURCES = (
@@ -110,6 +129,12 @@ def test_sources_become_one_table_without_repeated_pages():
     ]
 
 
+def test_a_missing_page_shows_as_n_a():
+    _, content = app.sources_table(({"company": "Cisco Systems, Inc.", "year": 2020, "page": None, "source_file": "NASDAQ_CSCO_2020.pdf"},))
+
+    assert content.splitlines()[2] == "| Cisco Systems, Inc. | 2020 | n/a | NASDAQ_CSCO_2020.pdf |"
+
+
 def test_answer_writes_the_sources_name_so_chainlit_links_it():
     name, _ = app.sources_table(SOURCES)
 
@@ -118,7 +143,7 @@ def test_answer_writes_the_sources_name_so_chainlit_links_it():
     assert app.answer_with_sources("The answer.", None) == "The answer."
 
 
-def test_starters_are_the_golden_questions_in_order():
+def test_there_is_one_starter_card_per_example_question():
     assert len(app.STARTER_LABELS) == len(mock_api.EXAMPLE_QUESTIONS)
     assert all(label for label in app.STARTER_LABELS)
 
@@ -135,3 +160,28 @@ def test_theme_files_are_consistent():
         assert color in css.lower()
     for logo in ("logo_light.svg", "logo_dark.svg", "favicon.svg"):
         assert (UI_DIR / "public" / logo).exists()
+
+
+def test_css_keeps_text_at_12px_or_more_and_borders_on_all_sides():
+    css = (UI_DIR / "public" / "custom.css").read_text(encoding="utf-8")
+
+    sizes = [int(size) for size in re.findall(r"font-size:\s*(\d+)px", css)]
+    assert sizes and min(sizes) >= 12
+    # A box with a border on one side only (an accent bar) is not allowed.
+    assert not re.search(r"border-(top|left|right)(-color)?\s*:", css)
+
+
+def test_ui_texts_do_not_use_the_middle_dot():
+    files = [UI_DIR / "app.py", UI_DIR / "mock_api.py", UI_DIR / "chainlit.md", UI_DIR / "public" / "custom.css"]
+
+    assert not [f.name for f in files if "·" in f.read_text(encoding="utf-8")]
+
+
+def test_footer_note_says_the_text_is_not_investment_advice():
+    path = UI_DIR / ".chainlit" / "translations" / "en-US.json"
+    translations = json.loads(path.read_text(encoding="utf-8"))
+
+    assert translations["chat"]["watermark"] == (
+        "Answers come from NASDAQ annual reports. "
+        "This information should not be taken as investment advice."
+    )

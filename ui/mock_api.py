@@ -2,80 +2,149 @@
 Sample answers in the same shape as the API's, so the UI can be built and shown
 before the RAG pipeline exists.
 
-The figures come from NetApp's fiscal 2022 Form 10-K and match the PDF (checked in
-notebooks/01_eda_netapp_fy2022.ipynb). Each answer is labelled as a demo.
+Each example is a question and expected answer from the team's evaluation banks
+(tests/eval/*.json), one per company and word for word, so the demo shows the mix
+of reports the chatbot has to cover. The page numbers are the ones recorded in
+those banks; where a bank has none, the sources panel shows "n/a". Every answer is
+labelled as a demo.
 
 Owner: UI role.
 """
 
+from dataclasses import dataclass
+
 from api_client import ChatResult
 
-DEMO_LABEL = "**Demo answer, written by hand.**"
+DEMO_LABEL = "**Demo answer, taken from the team's question bank.**"
 
-EXAMPLE_QUESTIONS = (
-    "What were NetApp's net revenues in fiscal 2022 and how much did they grow "
-    "compared to fiscal 2021?",
-    "How much free cash flow did NetApp generate in fiscal 2022 and 2021, what share "
-    "of it was returned to shareholders, and why did it change?",
-    "Is NetApp's fiscal 2022 profit growth sustainable? Separate one-off effects from "
-    "operating performance, assess the contribution of Public Cloud, and name the main "
-    "risks for fiscal 2023.",
+
+@dataclass(frozen=True)
+class Example:
+    label: str  # short title for the starter card
+    question: str
+    answer: str
+    company: str
+    ticker: str
+    year: int
+    source_file: str
+    pages: tuple = (None,)  # None when the question bank does not record the page
+
+
+EXAMPLES = (
+    Example(
+        label="NetApp revenue growth",
+        question=(
+            "What were NetApp's net revenues in fiscal 2022, and how much did they grow "
+            "compared to fiscal 2021?"
+        ),
+        answer=(
+            "Net revenues were $6,318 million in fiscal 2022, up about 10% from $5,744 "
+            "million in fiscal 2021. Product revenues were $3,284 million and services "
+            "revenues $3,034 million. Fiscal 2022 ended on April 29, 2022."
+        ),
+        company="NetApp, Inc.",
+        ticker="NTAP",
+        year=2022,
+        source_file="NASDAQ_NTAP_2022.pdf",
+        pages=(35, 55),
+    ),
+    Example(
+        label="Cisco earnings per share",
+        question="Why did diluted earnings per share rise even though net income fell in fiscal 2020?",
+        answer=(
+            "The weighted-average diluted share count fell by 199 million shares. That more "
+            "than offset the 4% decline in net income, so diluted earnings per share rose "
+            "from $2.61 to $2.64."
+        ),
+        company="Cisco Systems, Inc.",
+        ticker="CSCO",
+        year=2020,
+        source_file="NASDAQ_CSCO_2020.pdf",
+    ),
+    Example(
+        label="Microsoft Azure growth",
+        question=(
+            "By how much did Azure revenue grow in fiscal 2021, and what drove the growth "
+            "of the Intelligent Cloud segment?"
+        ),
+        answer=(
+            "Azure revenue grew 50%, driven by growth in consumption-based services. Within "
+            "Intelligent Cloud, server products and cloud services revenue increased $11.2 "
+            "billion or 27%, driven by Azure."
+        ),
+        company="Microsoft Corporation",
+        ticker="MSFT",
+        year=2021,
+        source_file="NASDAQ_MSFT_2021.pdf",
+    ),
+    Example(
+        label="Allscripts customer concentration",
+        question="Does Allscripts depend heavily on any single customer?",
+        answer=(
+            "For each of the years ended December 31, 2021 and 2020, we had one client that "
+            "accounted for 12% of our revenue. No other single client accounted for more "
+            "than 10% of our revenue in the years ended December 31, 2021, 2020 and 2019."
+        ),
+        company="Allscripts Healthcare Solutions, Inc.",
+        ticker="MDRX",
+        year=2021,
+        source_file="NASDAQ_MDRX_2021.pdf",
+        pages=(10,),
+    ),
+    Example(
+        label="Apple net sales",
+        question=(
+            "What was Apple's total net sales for fiscal year 2022, and how did it compare "
+            "with fiscal year 2021?"
+        ),
+        answer=(
+            "Total net sales were $394,328 million in fiscal year 2022, an increase of 8% "
+            "compared to $365,817 million in fiscal year 2021, driven primarily by higher "
+            "net sales of iPhone, Services and Mac."
+        ),
+        company="Apple Inc.",
+        ticker="AAPL",
+        year=2022,
+        source_file="NASDAQ_AAPL_2022.pdf",
+        pages=(24,),
+    ),
+    Example(
+        label="Pegasystems headcount",
+        question="How many employees total, and subdivided by countries?",
+        answer=(
+            "As of January 31, 2021, we had 5,776 employees, of which 2,476 were based in "
+            "the Americas, 1,306 were based in Europe, 1,668 were based in India, and 326 "
+            "were based elsewhere in Asia-Pacific."
+        ),
+        company="Pegasystems Inc.",
+        ticker="PEGA",
+        year=2020,
+        source_file="NASDAQ_PEGA_2020.pdf",
+    ),
 )
 
+EXAMPLE_QUESTIONS = tuple(example.question for example in EXAMPLES)
 
-def _sources(*pages: int) -> tuple[dict, ...]:
+
+def _sources(example: Example) -> tuple[dict, ...]:
     return tuple(
         {
-            "company": "NetApp, Inc.",
-            "ticker": "NTAP",
-            "year": 2022,
+            "company": example.company,
+            "ticker": example.ticker,
+            "year": example.year,
             "page": page,
-            "source_file": "NASDAQ_NTAP_2022.pdf",
+            "source_file": example.source_file,
         }
-        for page in pages
+        for page in example.pages
     )
-
-
-_ANSWERS = (
-    ChatResult(
-        answer=(
-            "NetApp's net revenues were $6,318 million in fiscal 2022 (year ended "
-            "April 29, 2022), up from $5,744 million in fiscal 2021: an increase of 10%."
-        ),
-        sources=_sources(35, 55),
-    ),
-    ChatResult(
-        answer=(
-            "Free cash flow (operating cash flow minus purchases of property and "
-            "equipment) was $985 million in fiscal 2022 and $1,171 million in fiscal "
-            "2021. Buybacks plus dividends were $1,046 million (106% of free cash flow) "
-            "against $552 million (47%) the year before. Operating cash flow fell mainly "
-            "because of the timing of receivables collections and compensation payments, "
-            "and capital expenditures rose."
-        ),
-        sources=_sources(35, 57),
-    ),
-    ChatResult(
-        answer=(
-            "Only partly. Net income grew 28% while operating income grew 12%: the "
-            "effective tax rate fell from 24% to 14% because of one-time benefits. "
-            "Fiscal 2021 also included a $156 million gain on property sales, so the "
-            "underlying operating improvement is larger than reported. Public Cloud "
-            "revenue almost doubled to $396 million, but it is only about 6% of revenue "
-            "and includes acquisitions. Main risks for fiscal 2023: component and freight "
-            "costs, and two distributors that account for 45% of revenues."
-        ),
-        sources=_sources(38, 39, 40, 44, 55, 84),
-    ),
-)
 
 
 def ask(question: str) -> ChatResult:
     """Return the sample answer for an example question, or say what demo mode can do."""
-    for example, result in zip(EXAMPLE_QUESTIONS, _ANSWERS):
-        if question.strip().casefold() == example.casefold():
-            return ChatResult(f"{DEMO_LABEL}\n\n{result.answer}", result.sources)
+    for example in EXAMPLES:
+        if question.strip().casefold() == example.question.casefold():
+            return ChatResult(f"{DEMO_LABEL}\n\n{example.answer}", _sources(example))
     return ChatResult(
-        f"{DEMO_LABEL}\n\nDemo mode only knows the three example questions in the "
-        "sidebar. Turn it off to send your own question to the API."
+        f"{DEMO_LABEL}\n\nDemo mode only knows the {len(EXAMPLES)} example questions on the "
+        "first screen. Turn it off to send your own question to the API."
     )

@@ -8,4 +8,4 @@ Annual reports of NASDAQ technology companies, 2016 to 2022. Nothing here is inv
 
 ## Demo mode
 
-Open the settings icon next to the message box and turn on **Demo mode** to try the page without the API. The three example questions then get answers written by hand from NetApp's fiscal 2022 report.
+Open the settings icon next to the message box and turn on **Demo mode** to try the page without the API. The six example questions on the first screen then get the expected answers from the team's question banks (tests/eval), one per company.

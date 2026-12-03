@@ -132,7 +132,7 @@
             "title": "Settings panel",
             "customize": "Customize your chat settings here"
         },
-        "watermark": "Answers come from NASDAQ annual reports. This is not investment advice: check each figure against the cited page."
+        "watermark": "Answers come from NASDAQ annual reports. This information should not be taken as investment advice."
     },
     "threadHistory": {
         "sidebar": {

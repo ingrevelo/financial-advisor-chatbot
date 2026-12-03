@@ -3,6 +3,7 @@
  * Layout cues: square corners, thin rules, serif display type and uppercase
  * letter-spaced labels, as on large financial-services sites; filled user
  * block and plain assistant text, as in enterprise chat patterns.
+ * Rules: no text under 12px, and boxes have a border on every side or none.
  * Palette: Dusty Grape #4E4187, Brilliant Azure #3083DC, Light Yellow #F8FFE5,
  * Light Green #7DDE92, Ocean Mist #2EBFA5. Fonts: Montserrat (interface)
  * and Newsreader (display and answers), loaded from theme.json.
@@ -67,7 +68,7 @@ body {
 #readme-button {
   text-transform: uppercase;
   letter-spacing: 0.12em;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
 }
 
@@ -108,7 +109,7 @@ body {
 #starters::before {
   content: "Start with an example";
   grid-column: 1 / -1;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -123,8 +124,7 @@ body {
   white-space: normal;
   background: #fff;
   border: 1px solid hsl(var(--border));
-  border-top: 3px solid var(--grape);
-  transition: border-top-color 0.15s, background-color 0.15s;
+  transition: border-color 0.15s, background-color 0.15s;
 }
 #starters button p {
   white-space: normal;
@@ -138,18 +138,17 @@ body {
 }
 #starters button:hover {
   background: var(--paper);
-  border-top-color: var(--azure);
+  border-color: var(--grape);
 }
 
 /* ---------- Composer ---------- */
 #message-composer {
   background: #fff;
   border: 1px solid hsl(var(--border));
-  border-bottom: 2px solid var(--grape);
   box-shadow: none;
 }
 #message-composer:focus-within {
-  border-bottom-color: var(--azure);
+  border-color: var(--grape);
 }
 #chat-input {
   font-size: 16px;
@@ -167,7 +166,7 @@ body {
   background: var(--azure-ink);
 }
 .watermark .prose {
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.02em;
 }
 
@@ -183,13 +182,9 @@ body {
   line-height: 1.55;
 }
 
-/* No avatar: the assistant is plain text with a rail on the left. */
+/* No avatar: the assistant is plain text. */
 .ai-message > span.inline-block {
   display: none;
-}
-[data-step-type="assistant_message"] .ai-message {
-  border-left: 3px solid var(--mist);
-  padding-left: 20px;
 }
 [data-step-type="assistant_message"] .message-content .prose [role="article"] {
   font-family: var(--serif);
@@ -199,7 +194,7 @@ body {
 }
 [data-step-type="assistant_message"] .message-content .font-bold {
   font-family: var(--font-sans);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -209,7 +204,7 @@ body {
 /* Search step, shown as a small label. */
 [data-step-type="tool"] p,
 [data-step-type="tool"] button {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -230,7 +225,7 @@ body {
   color: var(--azure-ink) !important;
   border: 1px solid var(--azure-ink);
   padding: 4px 10px !important;
-  font-size: 11px !important;
+  font-size: 12px !important;
   font-weight: 600 !important;
   letter-spacing: 0.12em;
   transform: none !important;
@@ -242,7 +237,7 @@ body {
 
 /* ---------- Sources panel ---------- */
 #side-view-title {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -254,7 +249,7 @@ body {
 }
 #side-view-content th {
   text-align: left;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -276,6 +271,10 @@ body {
 }
 .dark #starters button:hover {
   background: hsl(var(--secondary));
+  border-color: var(--green);
+}
+.dark #message-composer:focus-within {
+  border-color: var(--green);
 }
 .dark [data-step-type="assistant_message"] .message-content .font-bold {
   color: var(--green);
