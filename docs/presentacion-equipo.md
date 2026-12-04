@@ -124,7 +124,7 @@ Las propuestas de las siguientes secciones son una **base para comparar**, no al
 | 2 | Ingesta — Extracción & EDA | **Todos** | descarga de S3, extracción · camino crítico |
 | 3 | Ingesta — Limpieza & Chunking | **Juan Pablo** | limpieza y fragmentación · camino crítico |
 | 4 | Indexado & Vector DB | **Albano** | embeddings, carga al vector store, retriever |
-| 5 | Pipeline RAG & Prompting | **Francesco y César** | retriever + GPT, diseño del prompt, citas |
+| 5 | Pipeline RAG & Prompting | **Franccesco y César** | retriever + GPT, diseño del prompt, citas |
 | 6 | API (FastAPI) | **Leo** | endpoints, sesión, validación |
 | 7 | UI & Demo | **Darío** | interfaz de chat, panel de fuentes, demo |
 

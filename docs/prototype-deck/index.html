@@ -158,10 +158,11 @@
   .code{ margin-top:.85em; border:1px solid var(--line); border-radius:.45em; padding:.72em 1em; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.78em; color:var(--ink); white-space:pre; background:rgba(255,255,255,.4); }
 
   /* ---- roadmap ---- */
-  .rmgrid{ display:grid; grid-template-columns:1.15fr 1fr; gap:1.8em; margin-top:1.4em; align-items:start; }
-  ol.steps{ margin:0; padding-left:1.2em; }
-  ol.steps li{ font-size:1.0em; margin:.7em 0; color:var(--ink); }
-  .questions{ font-family:var(--display); font-weight:600; font-size:1.9em; color:var(--indigo); margin-top:1.1em; }
+  .rmgrid{ display:grid; grid-template-columns:1.05fr 1fr; gap:2em; margin-top:1.3em; align-items:start; }
+  .rmgrid h3{ font-family:var(--display); font-size:1.15em; line-height:1.2; color:var(--indigo); margin:0; }
+  .rmgrid ol, .rmgrid .bul{ margin:.7em 0 0; padding-left:1.3em; }
+  .rmgrid li{ margin:.45em 0; font-size:.94em; }
+  .questions{ font-family:var(--display); font-weight:600; font-size:1.9em; color:var(--indigo); margin-top:.6em; }
 
   /* ---- appendix ---- */
   .apx-h{ font-family:var(--display); font-weight:600; font-size:1.7em; color:var(--ink); margin:.15em 0 0; }
@@ -190,6 +191,7 @@
   @media (max-width:640px){
     body{ padding:10px 10px 40px; }
     .slide{ font-size:2.4cqw; }
+    #roadmap .slide{ font-size:1.85cqw; }
   }
 </style>
 </head>
@@ -516,34 +518,27 @@ out: {answer, sources[]}</div>
 </div></section></div>
 
 <!-- 12 · ROADMAP -->
-<div class="frame"><section class="slide bg-paper"><div class="pad">
-  <div class="eyebrow">Roadmap</div>
-  <h2 class="title">Decisions made and next steps</h2>
+<div class="frame" id="roadmap"><section class="slide bg-paper"><div class="pad">
+  <h2 class="title">FACT roadmap</h2>
   <div class="rmgrid">
     <div>
-      <ol class="steps">
-        <li>Ingest the full scope: all 199 documents from the 48 technology companies.</li>
-        <li>Choose the vector store, chunking, embedding size and table-handling approach, each with a reasoned proposal.</li>
-        <li>Index the corpus and connect the retriever and GPT to the API, replacing demo mode.</li>
-        <li>Score the chatbot on our 61 test questions.</li>
+      <h3>To complete the MVP</h3>
+      <ol>
+        <li>Ingest all 199 annual reports from the 48 NASDAQ technology companies in scope.</li>
+        <li>Choose and justify the vector store, chunking strategy, embedding size, and approach to tables.</li>
+        <li>Index the reports and connect the retriever and GPT to the API to replace demo mode.</li>
+        <li>Evaluate FACT on the 61 test questions. Check answers, page citations, and how it handles missing reports.</li>
       </ol>
-      <div class="questions">Questions?</div>
     </div>
     <div>
-      <table>
-        <thead><tr><th>Team member</th><th>Area</th></tr></thead>
-        <tbody>
-          <tr><td class="pdf">Manuel</td><td class="pdf">Integration and DevOps</td></tr>
-          <tr><td class="pdf">Juan Pablo</td><td class="pdf">Cleaning and chunking</td></tr>
-          <tr><td class="pdf">Albano</td><td class="pdf">Indexing and vector DB</td></tr>
-          <tr><td class="pdf">Francesco and Cesar</td><td class="pdf">RAG pipeline and prompts</td></tr>
-          <tr><td class="pdf">Leo</td><td class="pdf">API (FastAPI)</td></tr>
-          <tr><td class="pdf">Dario</td><td class="pdf">Interface and demo</td></tr>
-          <tr><td class="pdf">Everyone</td><td class="pdf">Extraction, EDA, evaluation</td></tr>
-        </tbody>
-      </table>
+      <h3>After the MVP · Proposed next steps</h3>
+      <ul class="bul">
+        <li>Add new annual reports as companies file them with the SEC.</li>
+        <li>Let analysts compare financial metrics across companies and trace each calculation back to its source.</li>
+      </ul>
     </div>
   </div>
+  <div class="questions">Questions?</div>
   <div class="foot">FACT, prototype presentation</div>
 </div></section></div>
 
@@ -551,7 +546,7 @@ out: {answer, sources[]}</div>
 <div class="frame"><section class="slide bg-paper"><div class="pad">
   <div class="eyebrow">Appendix: question bank</div>
   <div class="apx-h">Cisco, fiscal 2020</div>
-  <div class="apx-m">10 questions written by <b>Francesco</b>. Document: NASDAQ_CSCO_2020.pdf.</div>
+  <div class="apx-m">10 questions written by <b>Franccesco</b>. Document: NASDAQ_CSCO_2020.pdf.</div>
   <div class="qcols">
     <ol class="aq">
       <li>What was Cisco’s total revenue in fiscal 2019 and fiscal 2020, in millions of US dollars, and what percentage change did it report?</li>
