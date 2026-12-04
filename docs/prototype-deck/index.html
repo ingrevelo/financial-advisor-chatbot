@@ -164,6 +164,22 @@
   ol.aq{ margin:0; padding-left:1.25em; }
   ol.aq li{ font-size:.73em; line-height:1.28; margin:0 0 .42em; color:var(--body); break-inside:avoid; }
 
+  /* slide numbers: title is unnumbered, content starts at 1 */
+  .slide[data-n]::after{ content:attr(data-n); position:absolute; right:3.2em; bottom:2.2em; font-family:var(--sans); font-weight:600; font-size:.6em; letter-spacing:.1em; color:var(--foot); }
+
+  /* use case box */
+  .usecase{ margin-top:1.0em; border-left:3px solid var(--teal); padding:.5em 0 .5em .9em; background:rgba(47,183,158,.06); }
+  .usecase .k{ font-family:var(--sans); font-weight:600; font-size:.66em; letter-spacing:.12em; text-transform:uppercase; color:var(--eye); }
+  .usecase p{ margin:.35em 0 0; font-size:.92em; color:var(--ink); }
+
+  /* ---- presenter mode: F = fullscreen, one slide per screen ---- */
+  .hint{ position:fixed; right:12px; bottom:10px; font-family:var(--sans); font-size:11px; letter-spacing:.06em; color:#8a8775; background:rgba(255,255,255,.7); padding:4px 8px; border-radius:4px; }
+  :root:fullscreen body{ padding:0; height:100vh; justify-content:center; background:#000; overflow:hidden; }
+  :root:fullscreen .frame{ display:none; margin:0; max-width:none; width:min(100vw, 177.78vh); }
+  :root:fullscreen .frame.current{ display:block; }
+  :root:fullscreen .slide{ border-radius:0; box-shadow:none; }
+  :root:fullscreen .hint{ display:none; }
+
   @media (max-width:640px){
     body{ padding:10px 10px 40px; }
     .slide{ font-size:2.4cqw; }
@@ -187,9 +203,9 @@
   <div class="eyebrow">1. Problem statement</div>
   <h2 class="title">Public financial data is hard to search</h2>
   <div class="cards3">
-    <div class="card"><div class="k">Context</div><p>Every NASDAQ company files an annual report (10-K). A typical one runs past 100 pages: the NetApp report we studied has 111.</p></div>
-    <div class="card"><div class="k">Pain</div><p>To find one figure or compare two companies, an analyst opens PDFs and reads tables by hand. It is slow and easy to get wrong.</p></div>
-    <div class="card"><div class="k">Motivation</div><p>A general chatbot answers fast but can invent numbers. We want each answer tied to the report page it came from, so the analyst can check it.</p></div>
+    <div class="card"><div class="k">Context</div><p>Every NASDAQ company files an annual report (10-K). The reports we reviewed run well over 100 pages each; NetApp’s alone has 111.</p></div>
+    <div class="card"><div class="k">Pain</div><p>To find a single figure or compare two companies, an analyst has to open the PDFs and read the tables by hand. It is slow and error-prone.</p></div>
+    <div class="card"><div class="k">Motivation</div><p>A general-purpose chatbot answers quickly, but it can make up figures. We want every answer linked to the report page it comes from, so the analyst can verify it.</p></div>
   </div>
   <div class="foot">Financial Advisor Chatbot, prototype presentation</div>
 </div></section></div>
@@ -201,8 +217,12 @@
   <div class="two">
     <div>
       <p class="lead">An analyst who needs figures from company reports, and a source for each one.</p>
+      <div class="usecase">
+        <div class="k">Use case</div>
+        <p>Steven needs information on Apple’s financial situation.</p>
+        <p><b>Before:</b> search EDGAR (the SEC’s filing search), download a 100-page report and consolidate the figures by hand.</p>
+      </div>
       <p class="note">Out of scope for version 1: investment advice, real-time prices and predictions.</p>
-      <p class="note">The team has written 61 test questions on seven reports: 43 in the consolidated file, 12 on Apple 2022 and 6 on NetApp 2022. The three here are from the NetApp set.</p>
     </div>
     <div>
       <div class="qrow"><span class="qtag">Simple</span><div class="q">What were NetApp’s net revenues in fiscal 2022, and how much did they grow?<small>One fact in one table.</small></div></div>
@@ -226,6 +246,7 @@
     <li>Annual reports and 10-K filings, mostly from 2018 to 2021.</li>
     <li>Files are named NASDAQ_TICKER_YEAR.pdf, one folder per company.</li>
     <li>Text extracts cleanly with PyMuPDF: we scanned all 199 in-scope PDFs and none needed OCR.</li>
+    <li>Much of the information is in tables, not running text: about 96 tables per report.</li>
   </ul>
   <div class="foot">Source: s3://anyoneai-datasets/nasdaq_annual_reports/</div>
 </div></section></div>
@@ -257,8 +278,7 @@
     <div>
       <ul class="bul">
         <li>33 of the 48 companies have reports for 2019, 2020 and 2021.</li>
-        <li>Intuit had two PDFs for one year; the manifest now removes the duplicate automatically, so 199 files become 198 unique reports.</li>
-        <li><b>Decided with our mentor:</b> index the full scope — all 199 documents (198 unique) from the 48 companies, not a smaller subset.</li>
+        <li>The team decided to index the full scope: all 199 documents from the 48 technology companies, not a smaller subset.</li>
       </ul>
     </div>
   </div>
@@ -277,7 +297,7 @@
   <ul class="bul">
     <li>Filter: drop reports under 30 pages or under 100 characters per page. Nothing was dropped.</li>
     <li>Pages per report: 80 minimum, 144 median, 943 maximum.</li>
-    <li>Every report has tables, so table-aware extraction matters — the extraction approach is still open (the mentor did not recommend Markdown).</li>
+    <li>Every report has tables, so table-aware extraction matters. The team is still evaluating alternatives for the approach.</li>
   </ul>
   <div class="foot">Source: scripts/quality_check.py, full corpus against S3</div>
 </div></section></div>
@@ -427,7 +447,7 @@ out: {answer, sources[]}</div>
   <div class="rmgrid">
     <div>
       <ol class="steps">
-        <li>Ingest the full scope agreed with our mentor: all 199 documents (198 unique) from the 48 tech companies.</li>
+        <li>Ingest the full scope: all 199 documents from the 48 technology companies.</li>
         <li>Choose the vector store, chunking, embedding size and table-handling approach, each with a reasoned proposal.</li>
         <li>Index the corpus and connect the retriever and GPT to the API, replacing demo mode.</li>
         <li>Score the chatbot on our 61 test questions.</li>
@@ -597,5 +617,31 @@ out: {answer, sources[]}</div>
   <div class="foot">File: tests/eval/ntap_2022_questions.json</div>
 </div></section></div>
 
+<div class="hint">← → to move · F for fullscreen</div>
+<script>
+  // Keyboard navigation; F toggles fullscreen (one slide per screen).
+  const frames=[...document.querySelectorAll('.frame')]; let cur=0;
+  frames.forEach((f,k)=>{ if(k) f.querySelector('.slide').dataset.n=k; });
+  const nearest=()=>{ const mid=innerHeight/2; let best=0,d=1e9;
+    frames.forEach((f,k)=>{ const r=f.getBoundingClientRect(), dd=Math.abs((r.top+r.bottom)/2-mid); if(dd<d){d=dd;best=k;} }); return best; };
+  function go(n){ cur=Math.max(0,Math.min(frames.length-1,n));
+    frames.forEach((f,k)=>f.classList.toggle('current',k===cur));
+    if(!document.fullscreenElement) frames[cur].scrollIntoView({block:'center'}); }
+  document.addEventListener('keydown',e=>{
+    if(e.metaKey||e.ctrlKey||e.altKey) return;
+    const base=cur;
+    if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(e.key)) go(base+1);
+    else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(e.key)) go(base-1);
+    else if(e.key==='Home') go(0);
+    else if(e.key==='End') go(frames.length-1);
+    else if(e.key==='f'||e.key==='F'){ if(document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); }
+    else return;
+    e.preventDefault();
+  });
+  document.addEventListener('fullscreenchange',()=>go(cur));
+  // after manual scrolling settles, sync cur to the slide in view
+  let t; addEventListener('scroll',()=>{ clearTimeout(t); t=setTimeout(()=>{ if(!document.fullscreenElement) cur=nearest(); },150); });
+  go(0);
+</script>
 </body>
 </html>
