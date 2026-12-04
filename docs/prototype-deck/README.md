@@ -38,3 +38,17 @@ Luego abre un PR hacia `main`. ingrevelo consolida los aportes de todos y mergea
   espaciados en vez de dejar que se desborde.
 - Los textos de ejemplo y del apéndice salen de los bancos de preguntas del
   equipo (`tests/eval/`); si cambias una cifra, verifícala contra el PDF fuente.
+
+## Notas del presentador · Diapositiva 12
+
+“How did Apple’s net sales change from 2021 to 2022?” Use this example to explain how an analyst can verify the figures on the cited page. Then introduce the proposed next step of comparing the same metric across companies.
+
+| Team member | Area |
+| --- | --- |
+| Manuel | Integration and DevOps |
+| Juan Pablo | Cleaning and chunking |
+| Albano | Indexing and vector DB |
+| Franccesco and Cesar | RAG pipeline and prompts |
+| Leo | API (FastAPI) |
+| Dario | Interface and demo |
+| Everyone | Extraction, EDA, evaluation |
