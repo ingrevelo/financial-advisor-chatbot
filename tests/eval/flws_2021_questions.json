@@ -1,0 +1,35 @@
+{
+  "doc": "NASDAQ_FLWS_2021.pdf",
+  "company": "1-800-flowerscom",
+  "period": 2021,
+  "questions": [
+    {
+      "question": "What is 1-800-Flowers.com's main business activity, and which product or service best represents the company?",
+      "expected_answer": "1-800-Flowers.com is a leading provider of gifts designed to help customers express, connect and celebrate, operating through three segments: Consumer Floral & Gifts, Gourmet Foods & Gift Baskets, and BloomNet. Its flagship 1-800-Flowers.com brand, built on fresh flowers and plants, best represents the company."
+    },
+    {
+      "question": "How much revenue did 1-800-Flowers.com report for fiscal 2021, and how much did it report for the prior year?",
+      "expected_answer": "Net revenues were $2,122.2 million in fiscal 2021 (year ended June 27, 2021), compared with $1,489.6 million in fiscal 2020, an increase of 42.5%."
+    },
+    {
+      "question": "Did 1-800-Flowers.com's operating activities generate or use cash in fiscal 2021, and in what amount?",
+      "expected_answer": "Operating activities generated cash: net cash provided by operating activities was $173.3 million in fiscal 2021, compared with $139.4 million in fiscal 2020. It came mainly from net income of $118.7 million adjusted for non-cash charges such as depreciation and amortization, plus a $57.4 million increase in accounts payable and accrued expenses, partly offset by higher inventory, prepaid expenses and trade receivables."
+    },
+    {
+      "question": "What risk does 1-800-Flowers.com identify, and how does it explain that the risk could affect its operations or results?",
+      "expected_answer": "The company identifies the COVID-19 pandemic, which it says has affected and is expected to continue to affect its operations and financial results. It cites the permanent closure of 38 of its 39 Harry & David retail stores, reduced wholesale volumes in the Gourmet Foods & Gift Baskets segment, higher operating costs for safety measures and labor, and supply chain constraints such as third-party carrier capacity limits, higher delivery costs and ocean transport shortages."
+    },
+    {
+      "question": "How did 1-800-Flowers.com's net income change in fiscal 2021 compared with the prior year, and what main factors does management cite as the cause of the change?",
+      "expected_answer": "Net income roughly doubled, rising from $59.0 million in fiscal 2020 to $118.7 million in fiscal 2021. Management attributes the growth to revenue that rose 42.5% (26.6% excluding PersonalizationMall) as the pandemic accelerated the shift to e-commerce, to the August 2020 acquisition of PersonalizationMall, and to the momentum from its e-commerce, loyalty and BloomNet growth initiatives. Gross margin improved from 41.8% to 42.2% and operating income rose from $80.4 million to $149.1 million."
+    },
+    {
+      "question": "What was 1-800-Flowers.com's total debt at the end of fiscal 2021, how does it compare with the end of the prior year, and what significant payment obligations does the company have in the short term?",
+      "expected_answer": "Total debt was $181.5 million at June 27, 2021 (a $185.0 million term loan less $3.5 million of deferred financing costs), compared with $92.6 million at June 28, 2020. The revolver had no balance in either year. Of the total, $20.0 million is current (versus $5.0 million a year earlier), reflecting term loan principal due within a year, and $161.5 million is long-term."
+    },
+    {
+      "question": "Which business segment generated the largest share of 1-800-Flowers.com's revenue in fiscal 2021, and what dependence on specific customers, suppliers, or markets does the company acknowledge as a risk?",
+      "expected_answer": "Consumer Floral & Gifts generated the most revenue, $1,025.0 million (about 48% of the total and up 72.8% from $593.2 million), ahead of Gourmet Foods & Gift Baskets at $955.6 million and BloomNet at $142.9 million. The report does not name a dependence on any specific customer, supplier or market: it says credit risk concentration is limited because of its large number of customers dispersed across the United States, with receivables mostly owed by major credit card companies. It does note that large wholesale customers were cautious during the pandemic and that third-party carrier capacity and ocean transport constraints raised costs."
+    }
+  ]
+}
