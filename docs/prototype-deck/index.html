@@ -119,6 +119,10 @@
   .fa{ display:flex; align-items:center; color:var(--teal); font-size:1.1em; font-weight:700; }
   .flownote{ font-size:1.02em; margin-top:1.5em; color:var(--ink); }
 
+  /* ---- how-it-works diagram (slide 7): inline SVG, scales with the slide ---- */
+  .hiw{ margin-top:1.0em; }
+  .hiw svg{ width:100%; height:auto; display:block; }
+
   /* ---- tables ---- */
   table{ width:100%; border-collapse:collapse; margin-top:1.05em; font-size:.9em; }
   th{ font-family:var(--sans); font-weight:600; font-size:.66em; letter-spacing:.1em; text-transform:uppercase; color:var(--eye); text-align:left; padding:.42em .4em; border-bottom:2px solid var(--indigo); }
@@ -309,24 +313,92 @@
 <div class="frame"><section class="slide bg-cream"><div class="pad">
   <div class="eyebrow">3. Proposed solution</div>
   <h2 class="title">How the system works</h2>
-  <div class="flowlab">Ingestion: offline, run once</div>
-  <div class="flow">
-    <div class="node">S3 PDFs</div><div class="fa">→</div>
-    <div class="node">Extraction</div><div class="fa">→</div>
-    <div class="node">Chunking</div><div class="fa">→</div>
-    <div class="node">Embeddings</div><div class="fa">→</div>
-    <div class="node fill">Vector DB</div>
+  <div class="hiw">
+    <svg viewBox="0 0 1000 440" role="img" aria-label="How the system works">
+      <title>How the system works — ingestion, the shared vector store, and inference</title>
+      <desc>Ingestion runs offline once: S3 PDFs, extraction with PyMuPDF, chunking with metadata, embeddings, written once into the shared vector database whose entries hold text, vector and metadata. Inference runs online per question: FastAPI is the hub, exchanging question and answer-with-sources with the user and UI, prompt and answer with GPT, and query and chunks with the retriever, which searches the shared store and gets back the stored text. GPT answers only from the retrieved text and every answer cites its source.</desc>
+      <defs>
+        <marker id="d7a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+      </defs>
+      <style>
+        .d7t{ font-family:"Space Grotesk",system-ui,sans-serif; font-weight:600; fill:#242a45; }
+        .d7s{ font-family:"Space Grotesk",system-ui,sans-serif; font-weight:500; fill:#6c7187; }
+        .d7lab{ font-family:"Space Grotesk",system-ui,sans-serif; font-weight:600; fill:#5a4e9a; letter-spacing:1.4px; }
+        .d7a{ font-family:"Space Grotesk",system-ui,sans-serif; font-weight:600; fill:#6c7187; }
+      </style>
+
+      <text class="d7lab" x="20" y="24" font-size="16">Ingestion — offline, run once</text>
+      <g>
+        <rect x="20" y="34" width="210" height="58" rx="8" fill="#ffffff" stroke="#2fb79e" stroke-width="1.5"/>
+        <text class="d7t" x="125" y="62" font-size="22" text-anchor="middle">S3 PDFs</text>
+        <text class="d7s" x="125" y="82" font-size="15" text-anchor="middle">199 reports</text>
+      </g>
+      <g>
+        <rect x="248" y="34" width="210" height="58" rx="8" fill="#ffffff" stroke="#2fb79e" stroke-width="1.5"/>
+        <text class="d7t" x="353" y="62" font-size="22" text-anchor="middle">Extraction</text>
+        <text class="d7s" x="353" y="82" font-size="15" text-anchor="middle">PyMuPDF</text>
+      </g>
+      <g>
+        <rect x="476" y="34" width="210" height="58" rx="8" fill="#ffffff" stroke="#2fb79e" stroke-width="1.5"/>
+        <text class="d7t" x="581" y="62" font-size="22" text-anchor="middle">Chunking</text>
+        <text class="d7s" x="581" y="82" font-size="15" text-anchor="middle">+ metadata</text>
+      </g>
+      <g>
+        <rect x="704" y="34" width="210" height="58" rx="8" fill="#ffffff" stroke="#2fb79e" stroke-width="1.5"/>
+        <text class="d7t" x="809" y="62" font-size="22" text-anchor="middle">Embeddings</text>
+        <text class="d7s" x="809" y="82" font-size="15" text-anchor="middle">embed chunks</text>
+      </g>
+      <line x1="230" y1="63" x2="248" y2="63" stroke="#2fb79e" stroke-width="2" marker-end="url(#d7a)"/>
+      <line x1="458" y1="63" x2="476" y2="63" stroke="#2fb79e" stroke-width="2" marker-end="url(#d7a)"/>
+      <line x1="686" y1="63" x2="704" y2="63" stroke="#2fb79e" stroke-width="2" marker-end="url(#d7a)"/>
+
+      <text class="d7a" x="640" y="102" font-size="14" text-anchor="middle">written once</text>
+      <path d="M809 92 V106 H500 V118" fill="none" stroke="#2fb79e" stroke-width="2" marker-end="url(#d7a)"/>
+
+      <rect x="300" y="120" width="400" height="62" rx="10" fill="#473a7d"/>
+      <text x="500" y="147" font-size="22" font-family="Space Grotesk,system-ui,sans-serif" font-weight="600" fill="#ffffff" text-anchor="middle">Vector DB — shared store</text>
+      <text x="500" y="169" font-size="15" font-family="Space Grotesk,system-ui,sans-serif" font-weight="500" fill="#cdd0e0" text-anchor="middle">text + vector + metadata</text>
+
+      <text x="514" y="208" font-size="15" font-family="Space Grotesk,system-ui,sans-serif" font-weight="600" fill="#2fb79e">search / stored text</text>
+      <line x1="500" y1="184" x2="500" y2="222" stroke="#2fb79e" stroke-width="2.4" marker-start="url(#d7a)" marker-end="url(#d7a)"/>
+
+      <text class="d7lab" x="20" y="212" font-size="16">Inference — online, per question</text>
+
+      <g>
+        <rect x="410" y="224" width="180" height="56" rx="8" fill="#ffffff" stroke="#5a4e9a" stroke-width="1.6"/>
+        <text class="d7t" x="500" y="250" font-size="22" text-anchor="middle">Retriever</text>
+        <text class="d7s" x="500" y="270" font-size="15" text-anchor="middle">finds top-k</text>
+      </g>
+      <text class="d7a" x="514" y="311" font-size="15">query / chunks</text>
+      <line x1="500" y1="282" x2="500" y2="334" stroke="#3f6fd6" stroke-width="2" marker-start="url(#d7a)" marker-end="url(#d7a)"/>
+
+      <g>
+        <rect x="40" y="336" width="180" height="56" rx="8" fill="#ffffff" stroke="#5a4e9a" stroke-width="1.6"/>
+        <text class="d7t" x="130" y="362" font-size="22" text-anchor="middle">User + UI</text>
+        <text class="d7s" x="130" y="382" font-size="15" text-anchor="middle">Chainlit</text>
+      </g>
+      <rect x="410" y="336" width="180" height="56" rx="8" fill="#473a7d"/>
+      <text x="500" y="362" font-size="22" font-family="Space Grotesk,system-ui,sans-serif" font-weight="600" fill="#ffffff" text-anchor="middle">FastAPI</text>
+      <text x="500" y="382" font-size="15" font-family="Space Grotesk,system-ui,sans-serif" font-weight="500" fill="#cdd0e0" text-anchor="middle">orchestrator</text>
+      <g>
+        <rect x="780" y="336" width="180" height="56" rx="8" fill="#ffffff" stroke="#5a4e9a" stroke-width="1.6"/>
+        <text class="d7t" x="870" y="362" font-size="22" text-anchor="middle">GPT</text>
+        <text class="d7s" x="870" y="382" font-size="15" text-anchor="middle">gpt-4o-mini</text>
+      </g>
+
+      <text class="d7a" x="315" y="350" font-size="15" text-anchor="middle">question</text>
+      <text class="d7a" x="315" y="384" font-size="15" text-anchor="middle">answer + sources</text>
+      <line x1="220" y1="364" x2="410" y2="364" stroke="#3f6fd6" stroke-width="2" marker-start="url(#d7a)" marker-end="url(#d7a)"/>
+
+      <text class="d7a" x="685" y="350" font-size="15" text-anchor="middle">prompt</text>
+      <text class="d7a" x="685" y="384" font-size="15" text-anchor="middle">answer</text>
+      <line x1="590" y1="364" x2="780" y2="364" stroke="#3f6fd6" stroke-width="2" marker-start="url(#d7a)" marker-end="url(#d7a)"/>
+
+      <text x="500" y="424" font-size="21" font-family="Space Grotesk,system-ui,sans-serif" font-weight="600" fill="#473a7d" text-anchor="middle">GPT answers only from the retrieved text — every answer cites its source (page, file)</text>
+    </svg>
   </div>
-  <div class="flowlab">Inference: online, for each question</div>
-  <div class="flow">
-    <div class="node">User</div><div class="fa">→</div>
-    <div class="node">UI</div><div class="fa">→</div>
-    <div class="node">FastAPI</div><div class="fa">→</div>
-    <div class="node">Retriever</div><div class="fa">→</div>
-    <div class="node">GPT</div><div class="fa">→</div>
-    <div class="node">Answer</div>
-  </div>
-  <p class="flownote">The retriever searches the same vector database that ingestion fills. Each answer carries its sources.</p>
   <div class="foot">FACT, prototype presentation</div>
 </div></section></div>
 
