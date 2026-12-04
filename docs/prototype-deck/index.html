@@ -165,14 +165,20 @@
   ol.aq li{ font-size:.73em; line-height:1.28; margin:0 0 .42em; color:var(--body); break-inside:avoid; }
 
   /* slide numbers: title is unnumbered, content starts at 1 */
-  body{ counter-reset:slide -1; }
-  .frame{ counter-increment:slide; }
-  .frame + .frame .slide::after{ content:counter(slide); position:absolute; right:3.2em; bottom:2.2em; font-family:var(--sans); font-weight:600; font-size:.6em; letter-spacing:.1em; color:var(--foot); }
+  .slide[data-n]::after{ content:attr(data-n); position:absolute; right:3.2em; bottom:2.2em; font-family:var(--sans); font-weight:600; font-size:.6em; letter-spacing:.1em; color:var(--foot); }
 
   /* use case box */
   .usecase{ margin-top:1.0em; border-left:3px solid var(--teal); padding:.5em 0 .5em .9em; background:rgba(47,183,158,.06); }
   .usecase .k{ font-family:var(--sans); font-weight:600; font-size:.66em; letter-spacing:.12em; text-transform:uppercase; color:var(--eye); }
   .usecase p{ margin:.35em 0 0; font-size:.92em; color:var(--ink); }
+
+  /* ---- presenter mode: F = fullscreen, one slide per screen ---- */
+  .hint{ position:fixed; right:12px; bottom:10px; font-family:var(--sans); font-size:11px; letter-spacing:.06em; color:#8a8775; background:rgba(255,255,255,.7); padding:4px 8px; border-radius:4px; }
+  :root:fullscreen body{ padding:0; height:100vh; justify-content:center; background:#000; overflow:hidden; }
+  :root:fullscreen .frame{ display:none; margin:0; max-width:none; width:min(100vw, 177.78vh); }
+  :root:fullscreen .frame.current{ display:block; }
+  :root:fullscreen .slide{ border-radius:0; box-shadow:none; }
+  :root:fullscreen .hint{ display:none; }
 
   @media (max-width:640px){
     body{ padding:10px 10px 40px; }
@@ -611,5 +617,31 @@ out: {answer, sources[]}</div>
   <div class="foot">File: tests/eval/ntap_2022_questions.json</div>
 </div></section></div>
 
+<div class="hint">← → to move · F for fullscreen</div>
+<script>
+  // Keyboard navigation; F toggles fullscreen (one slide per screen).
+  const frames=[...document.querySelectorAll('.frame')]; let cur=0;
+  frames.forEach((f,k)=>{ if(k) f.querySelector('.slide').dataset.n=k; });
+  const nearest=()=>{ const mid=innerHeight/2; let best=0,d=1e9;
+    frames.forEach((f,k)=>{ const r=f.getBoundingClientRect(), dd=Math.abs((r.top+r.bottom)/2-mid); if(dd<d){d=dd;best=k;} }); return best; };
+  function go(n){ cur=Math.max(0,Math.min(frames.length-1,n));
+    frames.forEach((f,k)=>f.classList.toggle('current',k===cur));
+    if(!document.fullscreenElement) frames[cur].scrollIntoView({block:'center'}); }
+  document.addEventListener('keydown',e=>{
+    if(e.metaKey||e.ctrlKey||e.altKey) return;
+    const base=cur;
+    if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(e.key)) go(base+1);
+    else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(e.key)) go(base-1);
+    else if(e.key==='Home') go(0);
+    else if(e.key==='End') go(frames.length-1);
+    else if(e.key==='f'||e.key==='F'){ if(document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); }
+    else return;
+    e.preventDefault();
+  });
+  document.addEventListener('fullscreenchange',()=>go(cur));
+  // after manual scrolling settles, sync cur to the slide in view
+  let t; addEventListener('scroll',()=>{ clearTimeout(t); t=setTimeout(()=>{ if(!document.fullscreenElement) cur=nearest(); },150); });
+  go(0);
+</script>
 </body>
 </html>
