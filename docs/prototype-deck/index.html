@@ -6,7 +6,7 @@
 <title>FACT — Prototype deck</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Spectral:ital,wght@0,400;0,500;0,600;1,400&family=Archivo:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Michroma&family=Space+Grotesk:wght@400;500;600;700&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
 <style>
   /* Single-theme slide deck (fixed design, mirrors the team's prototype PDF).
      Layout: one vertical, snap-scrolled column of 16:9 slides. Each slide is a
@@ -16,22 +16,24 @@
   :root{
     --indigo:#473a7d; --indigo-d:#3a2f68;
     --ink:#242a45; --body:#2c3048;
-    --cream:#f4f9d3; --paper:#fcfdf6;
+    --cream:#f4f5f9; --paper:#ffffff;
     --teal:#2fb79e; --green:#49b487; --blue:#3f6fd6;
     --eye:#5a4e9a; --foot:#9499ad; --muted:#6c7187;
-    --line:#d7dcc0; --line2:#e4e6ee; --card:#ffffff;
+    --line:#dcdfe8; --line2:#e4e6ee; --card:#ffffff;
     --d-bg:#13141f; --d-panel:#1b1d2b; --d-line:#2b2d3f;
     --d-text:#e8e9f1; --d-mut:#9a9db2; --d-green:#5bd0a8; --d-blue:#6f8cff;
-    --display:"Playfair Display", Georgia, serif;
-    --serif:"Spectral", Georgia, serif;
-    --sans:"Archivo", system-ui, sans-serif;
+    /* Michroma: FACT name only. Space Grotesk: headings and labels. Plus Jakarta Sans: body text */
+    --brand:"Michroma", system-ui, sans-serif;
+    --display:"Space Grotesk", system-ui, sans-serif;
+    --serif:"Plus Jakarta Sans", system-ui, sans-serif;
+    --sans:"Space Grotesk", system-ui, sans-serif;
     color-scheme: light;
   }
   *{ box-sizing:border-box; }
   html{ scroll-snap-type:y proximity; scroll-behavior:smooth; -webkit-text-size-adjust:100%; }
   @media (prefers-reduced-motion: reduce){ html{ scroll-behavior:auto; } }
   body{
-    margin:0; background:#e8e6d9; color:var(--body);
+    margin:0; background:#e6e7ec; color:var(--body);
     font-family:var(--serif); padding:16px 16px 60px;
     display:flex; flex-direction:column; align-items:center;
   }
@@ -56,9 +58,8 @@
   /* ---- title slide ---- */
   .s-title .pad{ justify-content:center; }
   .s-title .eyebrow{ color:#77c8a2; }
-  .s-title .big{ font-family:var(--display); font-weight:600; color:#f3f6df; font-size:4.7em; line-height:1.0; letter-spacing:-.01em; margin:.3em 0 0; }
+  .s-title .big{ font-family:var(--brand); font-weight:400; color:#f3f6df; font-size:4.7em; line-height:1.0; letter-spacing:.04em; margin:.3em 0 0; }
   .s-title .sub{ font-family:var(--serif); color:#ece9f6; font-size:1.5em; line-height:1.3; margin:.95em 0 0; max-width:16em; }
-  .s-title .acr{ font-family:var(--sans); font-weight:600; color:#77c8a2; font-size:.95em; letter-spacing:.14em; text-transform:uppercase; margin:.6em 0 0; }
   .s-title .credit{ position:absolute; left:3.4em; bottom:2.3em; font-family:var(--sans); font-weight:600; font-size:.72em; letter-spacing:.12em; text-transform:uppercase; color:#bbb6db; }
   .cover-bars{ position:absolute; right:3.2em; bottom:2.4em; display:flex; align-items:flex-end; gap:.85em; height:72%; pointer-events:none; }
   .cover-bars i{ display:block; width:2.3em; border-radius:.1em; }
@@ -192,7 +193,6 @@
 <!-- 1 · TITLE -->
 <div class="frame"><section class="slide bg-indigo s-title"><div class="pad">
   <div class="big">FACT</div>
-  <div class="acr">Financial Advisor Chatbot Tool</div>
   <div class="sub">Answers questions about NASDAQ companies with sources tied to their annual reports.</div>
 </div>
   <div class="credit">AnyoneAI ML Developer Career, Final Project, December 4, 2026</div>
