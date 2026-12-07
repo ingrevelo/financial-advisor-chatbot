@@ -4,48 +4,199 @@
   "period": 2022,
   "questions": [
     {
+      "id": "ntap_2022_q1",
       "question": "What were NetApp's net revenues in fiscal 2022, and how much did they grow compared to fiscal 2021?",
       "expected_answer": "Net revenues were $6,318 million in fiscal 2022, up about 10% from $5,744 million in fiscal 2021. Product revenues were $3,284 million and services revenues $3,034 million. Fiscal 2022 ended on April 29, 2022.",
+      "difficulty": "simple",
+      "answer_type": "grounded",
+      "evidence_pages": [
+        35,
+        55
+      ],
+      "key_figures": [
+        {
+          "label": "net revenues FY2022",
+          "value": 6318,
+          "unit": "USD_millions",
+          "tolerance": 0
+        },
+        {
+          "label": "net revenues FY2021",
+          "value": 5744,
+          "unit": "USD_millions",
+          "tolerance": 0
+        },
+        {
+          "label": "net revenues growth",
+          "value": 10,
+          "unit": "percent",
+          "tolerance": 1
+        },
+        {
+          "label": "product revenues FY2022",
+          "value": 3284,
+          "unit": "USD_millions",
+          "tolerance": 0
+        },
+        {
+          "label": "services revenues FY2022",
+          "value": 3034,
+          "unit": "USD_millions",
+          "tolerance": 0
+        }
+      ],
       "source": {
         "section": "Item 7, Management's Discussion and Analysis, and consolidated statements of income (pages 35 and 55)",
         "page": 35
       }
     },
     {
+      "id": "ntap_2022_q2",
       "question": "How much free cash flow did NetApp generate in fiscal 2022 and 2021, what share of it was returned to shareholders, and why did it change?",
       "expected_answer": "Free cash flow fell about 16%, from $1,171 million to $985 million, and buybacks plus dividends were larger than it in fiscal 2022. The report does not define free cash flow; we use operating cash flow minus purchases of property and equipment: 1,211 - 226 = 985 in fiscal 2022 and 1,333 - 162 = 1,171 in fiscal 2021. Buybacks plus dividends were 600 + 446 = $1,046 million in fiscal 2022 (about 106% of free cash flow) and 125 + 427 = $552 million in fiscal 2021 (about 47%). Operating cash flow fell 8%, mainly because of the timing of receivables billings and collections and employee compensation payments, partly offset by higher net income. Capital expenditures also rose, from $162 million to $226 million. Free cash flow and the percentages are our calculation.",
+      "difficulty": "medium",
+      "answer_type": "grounded",
+      "evidence_pages": [
+        35,
+        57
+      ],
+      "key_figures": [
+        {
+          "label": "free cash flow FY2022",
+          "value": 985,
+          "unit": "USD_millions",
+          "tolerance": 0
+        },
+        {
+          "label": "free cash flow FY2021",
+          "value": 1171,
+          "unit": "USD_millions",
+          "tolerance": 0
+        },
+        {
+          "label": "buybacks plus dividends FY2022",
+          "value": 1046,
+          "unit": "USD_millions",
+          "tolerance": 0
+        },
+        {
+          "label": "buybacks plus dividends FY2021",
+          "value": 552,
+          "unit": "USD_millions",
+          "tolerance": 0
+        },
+        {
+          "label": "buybacks plus dividends as share of free cash flow FY2022",
+          "value": 106,
+          "unit": "percent",
+          "tolerance": 1
+        }
+      ],
       "source": {
         "section": "Item 7, Liquidity and Capital Resources, and consolidated statements of cash flows (pages 35 and 57)",
         "page": 57
       }
     },
     {
+      "id": "ntap_2022_q3",
       "question": "Is NetApp's fiscal 2022 profit growth sustainable? Separate one-off effects from operating performance, assess the contribution of Public Cloud, and name the main risks for fiscal 2023.",
       "expected_answer": "Only partly: operating growth is real but smaller than the headline. Net income grew about 28% (730 to 937) and operating income about 12% (1,031 to 1,157). The effective tax rate fell from 24% to 14% because of one-time benefits from prepaying certain intercompany expenses; at the fiscal 2021 rate, net income would have grown about 14% (our estimate). Fiscal 2021 included a $156 million gain on the sale of properties and a 53rd week (about $40 million of extra support revenue); without the gain, operating income grew about 32% and the operating margin went from about 15% to 18%. Public Cloud revenue almost doubled, from $199 million to $396 million, about one third of the total revenue increase, with segment gross margin rising from 67.3% to 70.2%. It is only about 6% of revenue and includes acquisitions; organic growth is not disclosed. Hybrid Cloud grew about 7% with a flat 67.4% margin. Risks for fiscal 2023: component and freight costs are expected to keep pressing gross margins; two distributors, Arrow (24%) and Tech Data (21%), account for 45% of revenues; $250 million of notes are due in December 2022. Support helps: deferred revenue is $4,232 million, about 51% of it to be recognized within 12 months.",
+      "difficulty": "complex",
+      "answer_type": "grounded",
+      "evidence_pages": [
+        37,
+        38,
+        39,
+        40,
+        44,
+        46,
+        55,
+        71,
+        84
+      ],
       "source": {
         "section": "Item 7, Item 1A and notes to the consolidated financial statements (pages 37 to 40, 44, 46, 55, 71 and 84)",
         "page": 38
       }
     },
     {
+      "id": "ntap_2022_q4",
       "question": "In which years was NetApp's return higher and lower than the return of the S&P 500 and the S&P 500 Information Technology indexes?",
       "expected_answer": "NetApp beat the S&P 500 in three of five years (fiscal 2018, 2021 and 2022) and the S&P 500 Information Technology index in two (2018 and 2021). Yearly change, NetApp / S&P 500 / S&P 500 IT: 2018 +71.9% / +14.2% / +25.3%; 2019 +9.1% / +12.3% / +21.9%; 2020 -37.9% / -1.6% / +14.6%; 2021 +79.7% / +49.9% / +59.1%; 2022 +0.4% / +0.2% / +1.9%; five years +110.1% / +89.7% / +183.7%. The report gives the value of $100 invested on April 28, 2017, with dividends reinvested: NetApp 100, 171.89, 187.52, 116.49, 209.35 and 210.14; S&P 500 100, 114.20, 128.28, 126.28, 189.28 and 189.68; S&P 500 Information Technology 100, 125.28, 152.70, 175.04, 278.43 and 283.70. The yearly changes are our calculation from the reported values.",
+      "difficulty": "medium",
+      "answer_type": "grounded",
+      "evidence_pages": [
+        31
+      ],
+      "key_figures": [
+        {
+          "label": "five-year return NetApp",
+          "value": 110.1,
+          "unit": "percent",
+          "tolerance": 0.1
+        },
+        {
+          "label": "five-year return S&P 500",
+          "value": 89.7,
+          "unit": "percent",
+          "tolerance": 0.1
+        },
+        {
+          "label": "five-year return S&P 500 Information Technology",
+          "value": 183.7,
+          "unit": "percent",
+          "tolerance": 0.1
+        }
+      ],
       "source": {
         "section": "Item 5, Performance Graph",
         "page": 31
       }
     },
     {
+      "id": "ntap_2022_q5",
       "question": "Between sales and marketing, research and development, and general and administrative expenses, which was the highest in fiscal 2020, 2021 and 2022?",
       "expected_answer": "Sales and marketing was the highest in all three years: $1,585 million, $1,744 million and $1,857 million, against research and development of $847 million, $881 million and $881 million, and general and administrative of $263 million, $257 million and $279 million. Sales and marketing was 29.3%, 30.4% and 29.4% of net revenues, and 1.9, 2.0 and 2.1 times research and development (our calculation). General and administrative was the smallest of the three in every year. Fiscal 2020 ended on April 24, 2020.",
+      "difficulty": "simple",
+      "answer_type": "grounded",
+      "evidence_pages": [
+        55
+      ],
+      "key_figures": [
+        {
+          "label": "sales and marketing FY2020",
+          "value": 1585,
+          "unit": "USD_millions",
+          "tolerance": 0
+        },
+        {
+          "label": "sales and marketing FY2021",
+          "value": 1744,
+          "unit": "USD_millions",
+          "tolerance": 0
+        },
+        {
+          "label": "sales and marketing FY2022",
+          "value": 1857,
+          "unit": "USD_millions",
+          "tolerance": 0
+        }
+      ],
       "source": {
         "section": "Consolidated statements of income",
         "page": 55
       }
     },
     {
+      "id": "ntap_2022_q6",
       "question": "What does it mean when an asset or a liability is Level 1 or Level 2? Which of NetApp's financial instruments are of each level, and how did each evolve from fiscal 2021 to fiscal 2022?",
       "expected_answer": "The level shows how directly the value comes from market prices. Level 1 uses quoted prices, unadjusted, for identical assets or liabilities in active markets. Level 2 uses observable inputs other than those prices: quoted prices in less active markets, quoted prices for similar items, benchmark yields, reported trades and broker quotes. Level 3 (unobservable inputs) does not appear: the fair value table has only Level 1 and Level 2 columns. In USD millions, April 30, 2021 to April 29, 2022: cash (Level 1) 4,468 to 4,041; U.S. Treasury and government debt (Level 1) 8 to 13; mutual funds (Level 1) 40 to 36; corporate bonds (Level 2) 59 to 9; certificates of deposit (Level 2) 61 to 71; currency contracts, assets (Level 2) 9 to 2; currency contracts, liabilities (Level 2) (1) to (29). In fiscal 2021, $4 million of the Treasuries was Level 2; in fiscal 2022 all of it is Level 1. Currency contracts went from a net asset of $8 million to a net liability of $27 million. Long-term debt is not given a level in the report; its fair value was $2,736 million and then $2,491 million, based on observable prices in a less active market, which matches the Level 2 definition. The changes are our calculation.",
+      "difficulty": "complex",
+      "answer_type": "grounded",
+      "evidence_pages": [
+        72,
+        73
+      ],
       "source": {
         "section": "Note 7, Fair Value Measurements (pages 72 and 73)",
         "page": 72
