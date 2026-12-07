@@ -18,6 +18,18 @@ CHAT_TIMEOUT_SECONDS = 60.0
 HEALTH_TIMEOUT_SECONDS = 2.0
 
 
+# Wording for each error code the API sends as {"error": {"code", "message"}} (ticket API-3).
+ERROR_MESSAGES = {
+    "invalid_request": "The question is not valid. Check that it is not empty or too long.",
+    "pipeline_unavailable": "The assistant is not ready yet. Wait a minute and try again.",
+    "upstream_rate_limited": "The language model is getting too many requests. Wait a few seconds and try again.",
+    "llm_error": "The language model returned an error. Try again.",
+    "retrieval_error": "The search over the reports failed. Try again.",
+    "upstream_timeout": "The answer took too long. Try a narrower question.",
+    "internal_error": "Something failed inside the API. Try again, and tell the team if it keeps happening.",
+}
+
+
 @dataclass(frozen=True)
 class ChatResult:
     answer: str
@@ -43,10 +55,7 @@ def ask(question: str, session_id: str, api_url: str) -> ChatResult:
             "The API took too long to answer. Please try again or ask a narrower question."
         ) from error
     except httpx.HTTPStatusError as error:
-        raise ChatError(
-            f"The API returned an error (HTTP {error.response.status_code}). "
-            "Check the API logs."
-        ) from error
+        raise ChatError(error_text(error.response)) from error
     except httpx.HTTPError as error:
         raise ChatError(
             f"Cannot reach the API at {api_url}. Is it running?"
@@ -55,6 +64,21 @@ def ask(question: str, session_id: str, api_url: str) -> ChatResult:
         raise ChatError("The API sent a response that is not valid JSON.") from error
 
     return parse_response(payload)
+
+
+def error_text(response: httpx.Response) -> str:
+    """Wording for an error response: ours for a known code, the API's message for another code."""
+    generic = f"The API returned an error (HTTP {response.status_code}). Check the API logs."
+    try:
+        error = response.json().get("error")
+    except (ValueError, AttributeError):  # not JSON, or JSON that is not an object
+        return generic
+    if not isinstance(error, dict):
+        return generic
+    code, message = error.get("code"), error.get("message")
+    if isinstance(code, str) and code in ERROR_MESSAGES:
+        return ERROR_MESSAGES[code]
+    return message if isinstance(message, str) and message else generic
 
 
 def parse_response(payload: object) -> ChatResult:
