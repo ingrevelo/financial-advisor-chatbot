@@ -4,9 +4,11 @@ Guía para agentes (y personas) que trabajan en este repo.
 
 ## Proyecto
 
-Chatbot RAG sobre reportes anuales de empresas de NASDAQ. Ver `README.md` para la arquitectura y el reparto de roles, y `docs/` para el contexto y las decisiones.
+Este archivo cubre solo lo específico de agentes y el formato de tickets. Para el resto, la fuente de verdad es:
 
-Roles: 1 Lead / integración · 2 Ingesta: extracción y EDA · 3 Ingesta: limpieza y chunking · 4 Indexado y retriever · 5 Pipeline RAG · 6 API · 7 UI y demo.
+- [`README.md`](README.md): arquitectura y [reparto de roles](README.md#-role-split-task-assignment) (los números de rol 1–7 que usan los labels de abajo).
+- [`CONTRIBUTING.md`](CONTRIBUTING.md): flujo de Git, nombres de ramas, formato de commits y PRs.
+- `docs/`: contexto y decisiones.
 
 ## Tickets (Jira)
 
