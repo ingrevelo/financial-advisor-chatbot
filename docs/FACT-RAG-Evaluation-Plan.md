@@ -2,7 +2,7 @@
 
 > **Estado:** borrador para conversar con el equipo (documento de trabajo, aún no es decisión final). Compartido en el repo: `docs/FACT-RAG-Evaluation-Plan.md`.
 > **Autor:** ingrevelo · **Fecha:** 2026-12-04 · *(ampliado: §3.4 Refusal Correctness — set adversarial + scorer)*
-> Relacionado: `FACT-API-Contract-Proposal.md` (el contrato define `answer_type` y `sources[]`, que esta evaluación mide).
+> Relacionado: `docs/FACT-API-Contract-Proposal.md` (el contrato define `answer_type` y `sources[]`, que esta evaluación mide).
 
 ---
 
