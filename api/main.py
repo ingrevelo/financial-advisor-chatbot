@@ -12,6 +12,11 @@ Owner: API role (see README "Role split").
 from fastapi import FastAPI
 
 from app.router import router
+from app.settings import get_settings
+
+# Validate the configuration on import: a missing or invalid variable stops
+# the API here, with an error that names it.
+get_settings()
 
 # The FastAPI() object is the application; it holds all routes/config.
 app = FastAPI(

@@ -2,8 +2,8 @@
 fastapi
 uvicorn[standard]
 pydantic
+pydantic-settings
 python-dotenv
 # --- RAG stack (uncomment/pin as the pipeline is built) ---
 # haystack-ai
-# pinecone-client
 # openai

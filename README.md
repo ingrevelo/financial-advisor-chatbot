@@ -166,7 +166,7 @@ cd financial-advisor-chatbot
 
 # 2. Create your local secrets file (never committed)
 cp .env.example .env
-#   -> fill in AWS, OpenAI and Pinecone keys
+#   -> fill in AWS and OpenAI keys; DATABASE_URL is required or the API won't start
 
 # 3a. Run the whole system with Docker (once the services are implemented)
 docker compose up

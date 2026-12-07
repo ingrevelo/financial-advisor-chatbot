@@ -1,33 +1,60 @@
 """
 Centralized configuration.
 
-Reads all tunables from environment variables (loaded from `.env`) so that
-no secret or hard-coded value ever lives in the source code.
+Every tunable comes from environment variables (or the repo-root `.env`),
+validated by pydantic-settings. A missing required variable or a value of
+the wrong type stops the API at startup with a message naming the variable.
 
 Owner: API role (shared with Ingestion role for the shared keys).
 """
 
-import os
+from functools import lru_cache
+from pathlib import Path
+from typing import Literal
 
-from dotenv import load_dotenv
+from pydantic import NonNegativeInt, PositiveInt, model_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
-# Load variables from a local .env file into the process environment.
-load_dotenv()
+# Repo root (.env lives there). Inside Docker the file is absent and the
+# variables come from docker-compose's `env_file` instead.
+ENV_FILE = Path(__file__).resolve().parents[2] / ".env"
 
-# ---- OpenAI ----
-OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
-OPENAI_EMBEDDING_MODEL = os.getenv("OPENAI_EMBEDDING_MODEL", "text-embedding-3-small")
-OPENAI_EMBEDDING_DIMENSIONS = int(os.getenv("OPENAI_EMBEDDING_DIMENSIONS", "1536"))
-OPENAI_CHAT_MODEL = os.getenv("OPENAI_CHAT_MODEL", "gpt-4o-mini")
 
-# ---- Pinecone ----
-PINECONE_API_KEY = os.getenv("PINECONE_API_KEY", "")
-PINECONE_ENVIRONMENT = os.getenv("PINECONE_ENVIRONMENT", "")
-PINECONE_INDEX = os.getenv("PINECONE_INDEX", "financial-advisor")
+class Settings(BaseSettings):
+    # The shared .env also holds UI and ingestion variables: ignore them.
+    model_config = SettingsConfigDict(env_file=ENV_FILE, extra="ignore")
 
-# ---- AWS S3 ----
-AWS_S3_BUCKET = os.getenv("AWS_S3_BUCKET", "anyoneai-datasets")
-AWS_S3_PREFIX = os.getenv("AWS_S3_PREFIX", "nasdaq_annual_reports/")
+    # ---- Required ----
+    database_url: str
 
-# ---- Retrieval ----
-TOP_K = int(os.getenv("TOP_K", "5"))
+    # ---- API behaviour ----
+    pipeline_mode: Literal["mock", "real"] = "mock"
+    max_question_chars: PositiveInt = 4000
+    max_output_tokens: PositiveInt = 1000
+    request_timeout_s: PositiveInt = 60
+    history_turns: NonNegativeInt = 5  # 0 = no history
+
+    # ---- OpenAI ----
+    openai_api_key: str = ""
+    openai_embedding_model: str = "text-embedding-3-small"
+    openai_embedding_dimensions: PositiveInt = 1536
+    openai_chat_model: str = "gpt-4o-mini"
+
+    # ---- AWS S3 ----
+    aws_s3_bucket: str = "anyoneai-datasets"
+    aws_s3_prefix: str = "nasdaq_annual_reports/"
+
+    # ---- Retrieval ----
+    top_k: PositiveInt = 5
+
+    @model_validator(mode="after")
+    def _real_mode_needs_openai(self) -> "Settings":
+        if self.pipeline_mode == "real" and not self.openai_api_key:
+            raise ValueError("OPENAI_API_KEY is required when PIPELINE_MODE=real")
+        return self
+
+
+@lru_cache
+def get_settings() -> Settings:
+    """The process-wide settings, loaded once on first use."""
+    return Settings()
