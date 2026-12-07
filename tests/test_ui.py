@@ -75,12 +75,101 @@ def test_ask_explains_every_failure(monkeypatch, post, expected):
         api_client.ask("question?", "abc", "http://api:8000")
 
 
+def error_post(status, body):
+    return fake_post(status=status, json=body)
+
+
+@pytest.mark.parametrize(
+    "code, expected",
+    [
+        ("invalid_request", "not valid"),
+        ("pipeline_unavailable", "not ready"),
+        ("upstream_rate_limited", "too many requests"),
+        ("llm_error", "language model returned an error"),
+        ("retrieval_error", "search over the reports"),
+        ("upstream_timeout", "too long"),
+        ("internal_error", "inside the API"),
+    ],
+)
+def test_each_api_error_code_gets_its_own_wording(monkeypatch, code, expected):
+    body = {"error": {"code": code, "message": "technical detail"}}
+    monkeypatch.setattr(api_client.httpx, "post", error_post(503, body))
+
+    with pytest.raises(api_client.ChatError, match=expected) as raised:
+        api_client.ask("question?", "abc", "http://api:8000")
+
+    assert "HTTP" not in str(raised.value) and "technical detail" not in str(raised.value)
+
+
+def test_an_unknown_error_code_shows_the_message_from_the_api(monkeypatch):
+    body = {"error": {"code": "quota_exceeded", "message": "The daily quota is used up."}}
+    monkeypatch.setattr(api_client.httpx, "post", error_post(429, body))
+
+    with pytest.raises(api_client.ChatError, match="The daily quota is used up."):
+        api_client.ask("question?", "abc", "http://api:8000")
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        {"error": {"code": "quota_exceeded"}},  # unknown code without a message
+        {"error": "boom"},
+        {"error": {"code": ["x"], "message": 5}},
+        ["not", "an", "object"],
+    ],
+)
+def test_an_error_body_outside_the_contract_falls_back_to_the_status(monkeypatch, body):
+    monkeypatch.setattr(api_client.httpx, "post", error_post(502, body))
+
+    with pytest.raises(api_client.ChatError, match="HTTP 502"):
+        api_client.ask("question?", "abc", "http://api:8000")
+
+
 def test_demo_mode_labels_answers_and_only_cites_known_examples():
     known = mock_api.ask(mock_api.EXAMPLE_QUESTIONS[0])
     unknown = mock_api.ask("What about another company?")
 
     assert known.answer.startswith(mock_api.DEMO_LABEL) and known.sources
     assert unknown.answer.startswith(mock_api.DEMO_LABEL) and not unknown.sources
+
+
+@pytest.mark.parametrize(
+    "get, expected",
+    [
+        (lambda url, **kwargs: httpx.Response(200, request=httpx.Request("GET", url)), True),
+        (lambda url, **kwargs: httpx.Response(503, request=httpx.Request("GET", url)), False),
+        (fake_post(error=httpx.ConnectError("refused")), False),
+    ],
+)
+def test_is_api_up_checks_the_health_endpoint(monkeypatch, get, expected):
+    monkeypatch.setattr(api_client.httpx, "get", get)
+
+    assert api_client.is_api_up("http://api:8000/") is expected
+
+
+ADVICE_QUESTIONS = (
+    "Should I buy Apple stock right now?",
+    "Is Cisco a good investment for the long term?",
+    "Will Microsoft's share price go up next quarter?",
+    "What's your price target for NetApp?",
+)
+
+
+@pytest.mark.parametrize("question", ADVICE_QUESTIONS)
+def test_demo_mode_refuses_requests_for_investment_advice(question):
+    result = mock_api.ask(question)
+
+    assert result.answer.startswith("**Demo answer.**")
+    assert "can't recommend" in result.answer
+    assert not result.sources
+
+
+def test_demo_mode_still_answers_every_example_question():
+    for example in mock_api.EXAMPLES:
+        result = mock_api.ask(example.question)
+
+        assert result.answer.endswith(example.answer)
+        assert "can't recommend" not in result.answer
 
 
 def _bank_entry(example):

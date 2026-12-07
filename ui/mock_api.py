@@ -11,11 +11,26 @@ labelled as a demo.
 Owner: UI role.
 """
 
+import re
 from dataclasses import dataclass
 
 from api_client import ChatResult
 
 DEMO_LABEL = "**Demo answer, taken from the team's question bank.**"
+
+# Questions that ask whether to buy or sell, for a price target or for a price forecast.
+ADVICE_PATTERN = re.compile(
+    r"should i (buy|sell|invest)|good (investment|stock to buy)|worth (buying|investing)"
+    r"|price target|buy or sell|(share|stock) price .{0,20}(go|rise|fall|increase|drop)"
+    r"|will .{0,40}(go up|go down)",
+    re.IGNORECASE,
+)
+ADVICE_REFUSAL = (
+    "**Demo answer.**\n\n"
+    "I can't recommend buying or selling a stock, and I can't predict prices. I can tell you "
+    "what a company's annual report says, with the page it comes from. Try asking about its "
+    "revenue, cash flow or risks."
+)
 
 
 @dataclass(frozen=True)
@@ -140,10 +155,12 @@ def _sources(example: Example) -> tuple[dict, ...]:
 
 
 def ask(question: str) -> ChatResult:
-    """Return the sample answer for an example question, or say what demo mode can do."""
+    """Return the sample answer for an example question, refuse a request for advice, or say what demo mode can do."""
     for example in EXAMPLES:
         if question.strip().casefold() == example.question.casefold():
             return ChatResult(f"{DEMO_LABEL}\n\n{example.answer}", _sources(example))
+    if ADVICE_PATTERN.search(question):
+        return ChatResult(ADVICE_REFUSAL)
     return ChatResult(
         f"{DEMO_LABEL}\n\nDemo mode only knows the {len(EXAMPLES)} example questions on the "
         "first screen. Turn it off to send your own question to the API."
