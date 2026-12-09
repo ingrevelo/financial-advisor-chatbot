@@ -1,12 +1,16 @@
-name: Deploy prototype deck to Pages
+name: Deploy prototype deck and API docs to Pages
 
-# Publishes docs/prototype-deck/ (the self-contained FACT deck) to GitHub Pages.
-# Runs on pushes to main that touch the deck, and can be triggered manually.
+# Publishes to GitHub Pages:
+#   /      docs/prototype-deck/ (the self-contained FACT deck)
+#   /api/  Swagger UI (docs/swagger/index.html) over docs/openapi.json
+# Runs on pushes to main that touch either, and can be triggered manually.
 on:
   push:
     branches: [main]
     paths:
       - "docs/prototype-deck/**"
+      - "docs/swagger/**"
+      - "docs/openapi.json"
       - ".github/workflows/deploy-deck.yml"
   workflow_dispatch:
 
@@ -34,11 +38,17 @@ jobs:
       - name: Configure Pages
         uses: actions/configure-pages@v5
 
-      # Upload only the deck folder; its index.html becomes the site root.
-      - name: Upload deck as Pages artifact
+      # The deck is the site root; the API docs live under /api/.
+      - name: Assemble site
+        run: |
+          mkdir -p _site/api
+          cp -r docs/prototype-deck/. _site/
+          cp docs/swagger/index.html docs/openapi.json _site/api/
+
+      - name: Upload site as Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: docs/prototype-deck
+          path: _site
 
       - name: Deploy to GitHub Pages
         id: deployment

@@ -1,41 +1,36 @@
 """
 HTTP routes for the API.
 
-Defines the contract the UI depends on. Agreeing on this contract early lets
-the UI and the RAG pipeline be developed in parallel (see README "Role split").
+Defines the contract the UI depends on (contract A, see app/schemas.py and
+docs/api.md).
 
 Owner: API role.
 """
 
 from fastapi import APIRouter
-from pydantic import BaseModel
+from fastapi.responses import StreamingResponse
+
+from app.schemas import CHAT_RESPONSES, ChatRequest
 
 router = APIRouter()
 
 
-# ---- Request/response schemas (Pydantic validates the JSON automatically) ----
-class ChatRequest(BaseModel):
-    question: str
-    session_id: str | None = None
+class EventStreamResponse(StreamingResponse):
+    """A StreamingResponse that declares text/event-stream, also in the OpenAPI spec."""
+
+    media_type = "text/event-stream"
 
 
-class Source(BaseModel):
-    company: str | None = None
-    ticker: str | None = None
-    year: int | None = None
-    page: int | None = None
-    source_file: str | None = None
+@router.post(
+    "/chat",
+    response_class=EventStreamResponse,
+    responses=CHAT_RESPONSES,
+    summary="Ask a question and stream the answer",
+)
+async def chat(request: ChatRequest):
+    """Main endpoint: a question in, a stream of sources and answer tokens out.
 
-
-class ChatResponse(BaseModel):
-    answer: str
-    sources: list[Source] = []
-
-
-@router.post("/chat", response_model=ChatResponse)
-def chat(request: ChatRequest) -> ChatResponse:
-    """Main endpoint: a question in, an answer + sources out.
-
-    NOTE: Placeholder. Call app.pipeline.answer_question() here (Milestone 6).
+    NOTE: Placeholder. The SSE stream is built in API-5, on top of the mock
+    pipeline (API-4). The request validation of contract A already applies.
     """
-    raise NotImplementedError("/chat not wired to the RAG pipeline yet (Milestone 6).")
+    raise NotImplementedError("/chat streaming is not implemented yet (API-5).")
