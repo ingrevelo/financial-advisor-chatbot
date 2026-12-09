@@ -12,13 +12,13 @@ El dataset de evaluación ya existe en el repo, en `tests/eval/`:
 
 | Set | Archivo | Preguntas | Autor |
 |---|---|---|---|
-| Apple 2022 | `aapl_2022_questions.json` | 12 | Manuel |
-| Cisco 2020 | `csco_2020_questions.json` | 10 | Francesco |
-| Microsoft 2021 | `msft_2021_questions.json` | 12 | Cesar |
-| Pegasystems 2020 | `pega_2020_questions.json` | 8 | Leo |
-| Allscripts 2021 | `mdrx_2021_questions.json` | 6 | Albano |
-| NetApp 2022 | `ntap_2022_questions.json` | 6 | Dario |
-| 1-800-Flowers | *(solo en consolidado)* | 7 | Juan Pablo |
+| Apple 2022 | `aapl_2022_questions.json` | 12 | Manuel ([@mfigueroa-dev](https://github.com/mfigueroa-dev)) |
+| Cisco 2020 | `csco_2020_questions.json` | 10 | Francesco ([@Franccesco1907](https://github.com/Franccesco1907)) |
+| Microsoft 2021 | `msft_2021_questions.json` | 12 | Cesar ([@ingrevelo](https://github.com/ingrevelo)) |
+| Pegasystems 2020 | `pega_2020_questions.json` | 8 | Leo ([@leomerlo](https://github.com/leomerlo)) |
+| Allscripts 2021 | `mdrx_2021_questions.json` | 6 | Albano ([@Albanog](https://github.com/Albanog)) |
+| NetApp 2022 | `ntap_2022_questions.json` | 6 | Dario ([@dariovillar1902](https://github.com/dariovillar1902)) |
+| 1-800-Flowers | *(solo en consolidado)* | 7 | Juan Pablo ([@JuanPabloS1610](https://github.com/JuanPabloS1610)) |
 | **Total** | **`all_questions.json`** | **61** | — |
 
 **Esquema actual de cada pregunta** (ejemplo real de NetApp):
