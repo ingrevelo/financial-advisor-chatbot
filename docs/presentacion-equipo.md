@@ -120,13 +120,13 @@ Las propuestas de las siguientes secciones son una **base para comparar**, no al
 
 | # | Rol | Responsable | Área |
 |---|---|---|---|
-| 1 | Lead / Integración & DevOps | **Manuel** | docker-compose, CI, revisión de PRs, contrato de interfaz |
+| 1 | Lead / Integración & DevOps | **Manuel** ([@mfigueroa-dev](https://github.com/mfigueroa-dev)) | docker-compose, CI, revisión de PRs, contrato de interfaz |
 | 2 | Ingesta — Extracción & EDA | **Todos** | descarga de S3, extracción · camino crítico |
-| 3 | Ingesta — Limpieza & Chunking | **Juan Pablo** | limpieza y fragmentación · camino crítico |
-| 4 | Indexado & Vector DB | **Albano** | embeddings, carga al vector store, retriever |
-| 5 | Pipeline RAG & Prompting | **Franccesco y César** | retriever + GPT, diseño del prompt, citas |
-| 6 | API (FastAPI) | **Leo** | endpoints, sesión, validación |
-| 7 | UI & Demo | **Darío** | interfaz de chat, panel de fuentes, demo |
+| 3 | Ingesta — Limpieza & Chunking | **Juan Pablo** ([@JuanPabloS1610](https://github.com/JuanPabloS1610)) | limpieza y fragmentación · camino crítico |
+| 4 | Indexado & Vector DB | **Albano** ([@Albanog](https://github.com/Albanog)) | embeddings, carga al vector store, retriever |
+| 5 | Pipeline RAG & Prompting | **Franccesco** ([@Franccesco1907](https://github.com/Franccesco1907)) **y César** ([@ingrevelo](https://github.com/ingrevelo)) | retriever + GPT, diseño del prompt, citas |
+| 6 | API (FastAPI) | **Leo** ([@leomerlo](https://github.com/leomerlo)) | endpoints, sesión, validación |
+| 7 | UI & Demo | **Darío** ([@dariovillar1902](https://github.com/dariovillar1902)) | interfaz de chat, panel de fuentes, demo |
 
 **Evaluación en base a métricas y documentación — Todos.** La ingesta es el camino crítico y arranca primero.
 
