@@ -2,8 +2,7 @@
 HTTP routes for the API.
 
 Defines the contract the UI depends on (contract A, see app/schemas.py and
-docs/api.md). Agreeing on this contract early lets the UI and the RAG
-pipeline be developed in parallel (see README "Role split").
+docs/api.md).
 
 Owner: API role.
 """
