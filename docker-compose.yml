@@ -1,45 +1,106 @@
 # =====================================================================
-# Docker Compose — orchestrates the whole system with a single command:
-#   docker compose up
+# Docker Compose: runs the whole system.
 #
-# A "service" is one container. Services talk to each other over the
-# internal Docker network using their service name as the hostname
-# (e.g. the UI reaches the API at http://api:8000).
+#   docker compose up                                   # db + api + ui
+#   docker compose --profile ingestion run --rm ingestion   # batch job, on demand
 #
-# NOTE: This is a SKELETON for Milestone 0/8. Dockerfiles and the API/UI
-# code must be completed before `docker compose up` works end to end.
+# A "service" is one container. Services reach each other over the
+# internal Docker network using the service name as hostname
+# (e.g. the UI calls http://api:8000, the API connects to db:5432).
+#
+# Services:
+#   ui         Chainlit chat front end.
+#   api        FastAPI. The RAG pipeline is a module inside it (api/app/).
+#   db         Postgres + pgvector. Data persists in the "db-data" volume.
+#   ingestion  One-off job: S3 PDFs -> chunks + embeddings -> db.
+#              Never starts on a plain `up` (it belongs to a profile).
+#
+# External services (AWS S3, OpenAI) are not containers: their keys reach
+# the containers only as environment variables from .env (see .env.example).
+# A missing .env is fine; the defaults below are enough to start the stack.
+#
+# Local-only conveniences (e.g. publishing the DB port) live in
+# docker-compose.override.yml, which Compose loads automatically.
 # =====================================================================
-version: "3.9"
 
 services:
+  # ---- Vector database: official pgvector image (Postgres + extension) ----
+  db:
+    image: pgvector/pgvector:0.8.1-pg17
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-fact}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-fact}   # local default; override in .env
+      POSTGRES_DB: ${POSTGRES_DB:-fact}
+    volumes:
+      - db-data:/var/lib/postgresql/data         # survives `docker compose down`
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
   # ---- FastAPI service: exposes the RAG pipeline over HTTP ----
   api:
     build: ./api                 # builds the image from api/Dockerfile
-    container_name: fa-api
-    env_file: .env               # loads secrets/config from the local .env
+    env_file:
+      - path: .env               # OpenAI key, model names, TOP_K, ...
+        required: false          # a fresh clone without .env still works
+    environment:                 # required by api/app/settings.py at startup
+      # Built here so it always points at the db service, whatever
+      # DATABASE_URL a local .env holds for running outside Docker.
+      DATABASE_URL: postgresql://${POSTGRES_USER:-fact}:${POSTGRES_PASSWORD:-fact}@db:5432/${POSTGRES_DB:-fact}
     ports:
-      - "8000:8000"              # host:container — API reachable at localhost:8000
-    # depends_on:                # uncomment if running a local ElasticSearch
-    #   - elasticsearch
+      - "8000:8000"              # host:container, API at localhost:8000
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:                 # the image has no curl, so use Python
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
 
-  # ---- UI service: ChatGPT-like front end ----
-  # NOTE: Chainlit is the PROPOSED UI framework; the choice (Chainlit /
-  # Streamlit / Azure demo) is still an open team decision.
+  # ---- UI service: ChatGPT-like front end (Chainlit) ----
   ui:
     build: ./ui                  # builds the image from ui/Dockerfile
-    container_name: fa-ui
-    env_file: .env
+    environment:                 # only what the UI reads; no API keys in here
+      API_URL: http://api:8000
+      UI_MOCK: ${UI_MOCK:-false}   # set UI_MOCK=true in .env for demo mode
     ports:
-      - "8501:8501"              # UI reachable at localhost:8501
+      - "8501:8501"              # UI at localhost:8501
     depends_on:
-      - api                      # UI starts after the API is up
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8501/', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    restart: unless-stopped
 
-  # ---- OPTIONAL local vector DB (only if NOT using Pinecone) ----
-  # elasticsearch:
-  #   image: docker.elastic.co/elasticsearch/elasticsearch:8.13.0
-  #   container_name: fa-elasticsearch
-  #   environment:
-  #     - discovery.type=single-node
-  #     - xpack.security.enabled=false
-  #   ports:
-  #     - "9200:9200"
+  # ---- Ingestion job: runs only when asked ----
+  #   docker compose --profile ingestion run --rm ingestion [command]
+  ingestion:
+    profiles: ["ingestion"]      # excluded from a plain `docker compose up`
+    build:
+      context: .                 # repo root, because the image packages scripts/
+      dockerfile: ingestion/Dockerfile
+    env_file:
+      - path: .env               # AWS and OpenAI credentials
+        required: false
+    environment:
+      # Built here so it always points at the db service, whatever
+      # DATABASE_URL a local .env holds for running outside Docker.
+      DATABASE_URL: postgresql://${POSTGRES_USER:-fact}:${POSTGRES_PASSWORD:-fact}@db:5432/${POSTGRES_DB:-fact}
+    volumes:
+      - ./data:/app/data         # local PDFs in, manifests/outputs out
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db-data:

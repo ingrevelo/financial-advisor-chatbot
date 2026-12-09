@@ -1,0 +1,13 @@
+# =====================================================================
+# Local developer conveniences. Compose merges this file automatically
+# on top of docker-compose.yml. To ignore it (e.g. in CI or a deploy):
+#   docker compose -f docker-compose.yml up
+# =====================================================================
+
+services:
+  db:
+    ports:
+      # Lets you connect from the host (psql, DBeaver). Bound to 127.0.0.1
+      # so the database is not reachable from the rest of the network.
+      # Set DB_PORT in .env if you already run Postgres on 5432.
+      - "127.0.0.1:${DB_PORT:-5432}:5432"

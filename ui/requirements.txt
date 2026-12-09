@@ -1,3 +1,12 @@
 # UI dependencies (Chainlit front end).
 chainlit==2.12.0
 httpx==0.29.0
+
+# Transitive pin. chainlit imports literalai, which imports traceloop-sdk,
+# which imports `LogExporter` from opentelemetry-sdk. opentelemetry-sdk 1.46
+# removed that name, so `import chainlit` fails with an unpinned install.
+# 1.45.0 is the last release that still has it and it satisfies traceloop-sdk
+# (>=1.38). pip aligns opentelemetry-api, the exporters, instrumentation and
+# semantic-conventions to it. Remove this pin once chainlit/traceloop-sdk
+# support the newer opentelemetry-sdk.
+opentelemetry-sdk==1.45.0
