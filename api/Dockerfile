@@ -5,14 +5,23 @@
 # =====================================================================
 FROM python:3.11-slim
 
+# No .pyc files, and logs appear immediately in `docker compose logs`.
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
 WORKDIR /app
 
 # Install dependencies first (better layer caching: deps change less often).
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
+# Run as an unprivileged user instead of root.
+RUN useradd --create-home --uid 1000 app
+
 # Copy the application code into the image.
-COPY . .
+COPY --chown=app:app . .
+
+USER app
 
 EXPOSE 8000
 

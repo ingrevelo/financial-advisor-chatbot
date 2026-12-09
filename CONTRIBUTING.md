@@ -48,7 +48,7 @@ Two different things that are easy to confuse:
 | 1 | Lead / Integration & DevOps | `docker-compose.yml`, Dockerfiles, CI, PR reviews, `/chat` contract | `feature/docker-compose`, `feature/ci-setup` |
 | 2 | 🔴 Ingestion – Extraction & EDA | `scripts/download_sample.py`, `scripts/extract_text.py`, `notebooks/` | `feature/eda-dataset`, `feature/pdf-extraction` |
 | 3 | 🔴 Ingestion – Cleaning & Chunking | `scripts/preprocess.py` | `feature/text-cleaning`, `feature/chunking` |
-| 4 | Indexing & Vector DB / Retriever | `scripts/index_documents.py`, vector store config | `feature/embeddings`, `feature/pinecone-indexing` |
+| 4 | Indexing & Vector DB / Retriever | `scripts/index_documents.py`, vector store config | `feature/embeddings`, `feature/pgvector-indexing` |
 | 5 | RAG pipeline & prompting | `api/app/pipeline.py` | `feature/rag-pipeline`, `feature/prompt-design` |
 | 6 | API (FastAPI) | `api/` (`router.py`, `main.py`, `settings.py`) | `feature/fastapi-chat`, `feature/session-history` |
 | 7 | UI & Demo | `ui/`, demo prep | `feature/chainlit-ui`, `feature/demo-prep` |

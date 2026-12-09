@@ -1,0 +1,5 @@
+# Dependencies actually imported by scripts/*.py today.
+# Add the chunking / embedding / pgvector libraries here as they are needed.
+boto3
+python-dotenv
+pymupdf

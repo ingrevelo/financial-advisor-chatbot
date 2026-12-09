@@ -1,0 +1,7 @@
+# Used automatically by BuildKit for ingestion/Dockerfile (context = repo root).
+# Send only what the image needs; everything else is excluded.
+*
+!scripts/
+!ingestion/requirements.txt
+**/__pycache__
+**/*.pyc

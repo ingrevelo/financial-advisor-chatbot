@@ -33,7 +33,7 @@ User question
  [ FastAPI ]
       │
       ▼
- [ Retriever ] ──► Vector DB (Pinecone / ElasticSearch)
+ [ Retriever ] ──► Vector DB (Postgres + pgvector)
       │                 ▲
       │                 │ (indexed once at ingestion time)
       ▼            [ PDF documents in S3 ]
@@ -58,7 +58,7 @@ User question
 |---|---|
 | PDF extraction | PyMuPDF / pdfplumber |
 | RAG framework | Haystack **2.x** |
-| Vector store | Pinecone / ElasticSearch *(pending EDA)* |
+| Vector store | Postgres + pgvector (runs as the `db` container) |
 | Embeddings | OpenAI `text-embedding-3-small` |
 | Generator | OpenAI `gpt-4o-mini` (dev) / `gpt-4o` (demo) |
 | API | FastAPI |
@@ -67,8 +67,8 @@ User question
 | Data access | boto3 (AWS S3) |
 
 > ⚠️ **Not all choices are final.** The **UI** uses **Chainlit** (built for LLM chat:
-> streaming, message history and a sources panel come with it). The **vector store** (Pinecone / ElasticSearch), **chunking
-> strategy** and **embedding dimensions** are **pending the EDA (Milestone 2)**.
+> streaming, message history and a sources panel come with it) and the **vector store** is **pgvector**. The **chunking
+> strategy** and **embedding dimensions** are still **pending the EDA (Milestone 2)**.
 > See [`docs/`](docs/) for the full rationale.
 
 ---
@@ -104,6 +104,10 @@ financial-advisor-chatbot/
 │   ├── preprocess.py           # M3 · clean + chunk text
 │   └── index_documents.py      # M4 · embed chunks -> vector DB
 │
+├── ingestion/                  # Container for the ingestion job (packages scripts/)
+│   ├── Dockerfile
+│   └── requirements.txt
+│
 ├── notebooks/                  # Exploration & analysis
 │   ├── 01_eda_netapp_fy2022.ipynb      # M2 · EDA of one report + analyst questions
 │   └── golden_questions_ntap_2022.json # Questions, expected answers and evidence
@@ -119,7 +123,8 @@ financial-advisor-chatbot/
 │   ├── FinalProject-FinancialAdvisor-Decisions.md     # decision support (EN)
 │   └── FinalProject-FinancialAdvisor-Decisions-ES.md  # decision support (ES)
 │
-├── docker-compose.yml          # Orchestrates api + ui (+ optional vector DB)
+├── docker-compose.yml          # Orchestrates ui + api + db (+ ingestion job on demand)
+├── docker-compose.override.yml # Local-only extras (publishes the database port)
 ├── .env.example                # Template for secrets/config (copy to .env)
 ├── .gitignore
 └── README.md
@@ -159,6 +164,10 @@ early lets the UI and the RAG pipeline be built against mocks independently.
 
 ## 🚀 Getting started
 
+### Run everything locally with Docker
+
+You need Docker with Compose v2.24 or newer (`docker compose version`).
+
 ```bash
 # 1. Clone the repo
 git clone https://github.com/ingrevelo/financial-advisor-chatbot.git
@@ -166,15 +175,71 @@ cd financial-advisor-chatbot
 
 # 2. Create your local secrets file (never committed)
 cp .env.example .env
-#   -> fill in AWS and OpenAI keys; DATABASE_URL is required or the API won't start
+#   -> fill in AWS and OpenAI keys when you need them (see the note below)
 
-# 3a. Run the whole system with Docker (once the services are implemented)
-docker compose up
+# 3. Build and start the stack
+docker compose up -d --build
 
-# 3b. Or run a single service locally for development
-#   API:  cd api && pip install -r requirements.txt && uvicorn main:app --reload
-#   UI:   cd ui  && pip install -r requirements.txt && chainlit run app.py
-#         (UI_MOCK=true starts in demo mode, without the API)
+# 4. Check that the three services report "(healthy)"
+docker compose ps
+```
+
+| Service | What it is | Open it at |
+|---|---|---|
+| `ui` | Chainlit chat front end | http://localhost:8501 |
+| `api` | FastAPI, with the RAG pipeline inside | http://localhost:8000/health |
+| `db` | Postgres + pgvector, data kept in a Docker volume | `localhost:5432` (local only) |
+
+The stack starts without any keys: Compose gives the API its `DATABASE_URL`,
+and `PIPELINE_MODE` defaults to `mock`. OpenAI and AWS keys are only needed
+for `PIPELINE_MODE=real` and for the ingestion job.
+
+> **Current status:** the containers start and answer health checks, but
+> `POST /chat` is not implemented yet, so a real question returns an error.
+> Until it is, use demo mode: add `UI_MOCK=true` to `.env` and run
+> `docker compose up -d` again, or turn on the demo switch in the chat settings.
+> In `scripts/`, the S3 download and EDA scripts work; text extraction, chunking
+> and indexing are still stubs.
+
+Optional settings in `.env` for the Docker stack (the defaults work as they are):
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `UI_MOCK` | `false` | `true` starts the UI in demo mode |
+| `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | `fact` | Database credentials and name; avoid `@`, `/` and `:` in the password, it is placed inside a URL |
+| `DB_PORT` | `5432` | Port where the database is published on your machine |
+
+### Everyday commands
+
+```bash
+docker compose logs -f api        # follow one service's logs
+docker compose up -d --build api  # rebuild one service after a code change
+docker compose down               # stop everything (the database volume is kept)
+
+# Ingestion is a one-off job: it never starts with `up`
+docker compose --profile ingestion run --rm ingestion
+docker compose --profile ingestion run --rm ingestion python scripts/<script>.py
+```
+
+### If something does not start
+
+| Symptom | Fix |
+|---|---|
+| `db` fails with "port is already allocated" | You already run Postgres on 5432: set `DB_PORT=5433` in `.env` |
+| Port 8000 or 8501 is taken | Stop the other program using it, then `docker compose up -d` again |
+| A service stays "unhealthy" or keeps restarting | `docker compose logs --tail 50 <service>` shows the error |
+| You want an empty database | `docker compose down -v` deletes the volume; everything indexed is lost |
+
+### Run a single service without Docker
+
+Each command starts from the repo root, in its own terminal:
+
+```bash
+# API (needs DATABASE_URL in .env or the environment, or it will not start)
+(cd api && pip install -r requirements.txt && uvicorn main:app --reload)
+
+# UI (UI_MOCK=true starts in demo mode, without the API)
+(cd ui && pip install -r requirements.txt && chainlit run app.py)
 ```
 
 > ⚠️ **Never commit the real `.env` file.** It holds API keys; it is listed in
