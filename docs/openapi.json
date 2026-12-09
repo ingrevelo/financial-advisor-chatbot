@@ -1,0 +1,334 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Financial Advisor Chatbot API",
+    "description": "RAG API that answers questions about NASDAQ companies. POST /chat streams the answer as Server-Sent Events; see docs/api.md.",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/chat": {
+      "post": {
+        "summary": "Ask a question and stream the answer",
+        "description": "Main endpoint: a question in, a stream of sources and answer tokens out.\n\nNOTE: Placeholder. The SSE stream is built in API-5, on top of the mock\npipeline (API-4). The request validation of contract A already applies.",
+        "operationId": "chat_chat_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Server-Sent Events, in this order: one `sources` event, one `token` event per piece of the answer, then `done`. A failure after the stream has started ends it with an `error` event instead of `done`. Each event's `data:` line is JSON in the schema of the same name below.",
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "type": "string",
+                  "x-sse-events": {
+                    "sources": {
+                      "$ref": "#/components/schemas/SourcesEvent"
+                    },
+                    "token": {
+                      "$ref": "#/components/schemas/TokenEvent"
+                    },
+                    "done": {
+                      "$ref": "#/components/schemas/DoneEvent"
+                    },
+                    "error": {
+                      "$ref": "#/components/schemas/ErrorEvent"
+                    }
+                  }
+                },
+                "example": "event: sources\ndata: [{\"company\": \"Apple Inc.\", \"ticker\": \"AAPL\", \"year\": 2022, \"page\": 24, \"source_file\": \"NASDAQ_AAPL_2022.pdf\", \"score\": 0.83}]\n\nevent: token\ndata: {\"text\": \"Total net sales were\"}\n\nevent: token\ndata: {\"text\": \" $394,328 million.\"}\n\nevent: done\ndata: {}\n\n"
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request: empty or too long question, or a missing field. Code `invalid_request`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "summary": "Health",
+        "description": "Liveness probe — returns 200 so Docker/monitoring knows the API is up.",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Health Health Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ChatFilters": {
+        "properties": {
+          "ticker": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ticker",
+            "examples": [
+              "AAPL"
+            ]
+          },
+          "year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year",
+            "examples": [
+              2022
+            ]
+          }
+        },
+        "type": "object",
+        "title": "ChatFilters",
+        "description": "Optional retrieval filters. Part of the contract, ignored in the MVP."
+      },
+      "ChatRequest": {
+        "properties": {
+          "question": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Question",
+            "description": "The user's question, from 1 to MAX_QUESTION_CHARS characters (4000 by default). Leading and trailing spaces are removed, so a question made only of spaces counts as empty.",
+            "examples": [
+              "What was Apple's total net sales in fiscal year 2022?"
+            ]
+          },
+          "session_id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Session Id",
+            "description": "Any non-empty string that identifies the conversation. The UI sends Chainlit's thread_id. The API keys the chat history on it.",
+            "examples": [
+              "3f1c2a9e-7d4b-4e0a-9b51-2c6f8d0e4a17"
+            ]
+          },
+          "filters": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChatFilters"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional. Accepted and ignored in the MVP."
+          }
+        },
+        "type": "object",
+        "required": [
+          "question",
+          "session_id"
+        ],
+        "title": "ChatRequest",
+        "description": "Body of POST /chat.",
+        "examples": [
+          {
+            "filters": {
+              "ticker": "AAPL",
+              "year": 2022
+            },
+            "question": "What was Apple's total net sales in fiscal year 2022?",
+            "session_id": "3f1c2a9e-7d4b-4e0a-9b51-2c6f8d0e4a17"
+          }
+        ]
+      },
+      "Source": {
+        "description": "One citation: a page of an annual report that the answer is based on.",
+        "properties": {
+          "company": {
+            "examples": [
+              "Apple Inc."
+            ],
+            "title": "Company",
+            "type": "string"
+          },
+          "ticker": {
+            "examples": [
+              "AAPL"
+            ],
+            "title": "Ticker",
+            "type": "string"
+          },
+          "year": {
+            "examples": [
+              2022
+            ],
+            "title": "Year",
+            "type": "integer"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Page number in the PDF, null when unknown.",
+            "examples": [
+              24
+            ],
+            "title": "Page"
+          },
+          "source_file": {
+            "examples": [
+              "NASDAQ_AAPL_2022.pdf"
+            ],
+            "title": "Source File",
+            "type": "string"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Retriever similarity, higher is more relevant. Null in mock mode.",
+            "examples": [
+              0.83
+            ],
+            "title": "Score"
+          }
+        },
+        "required": [
+          "company",
+          "ticker",
+          "year",
+          "source_file"
+        ],
+        "title": "Source",
+        "type": "object"
+      },
+      "SourcesEvent": {
+        "description": "`event: sources`. Sent once, first. The list can be empty.",
+        "items": {
+          "$ref": "#/components/schemas/Source"
+        },
+        "title": "SourcesEvent",
+        "type": "array"
+      },
+      "TokenEvent": {
+        "description": "`event: token`. One piece of the answer, to append to what came before.",
+        "properties": {
+          "text": {
+            "examples": [
+              "Apple"
+            ],
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "TokenEvent",
+        "type": "object"
+      },
+      "DoneEvent": {
+        "additionalProperties": false,
+        "description": "`event: done`. Sent once, last, when the answer is complete. Empty body.",
+        "properties": {},
+        "title": "DoneEvent",
+        "type": "object"
+      },
+      "ErrorEvent": {
+        "description": "`event: error`. Ends the stream when something fails after it started.",
+        "properties": {
+          "code": {
+            "enum": [
+              "invalid_request",
+              "pipeline_unavailable",
+              "upstream_rate_limited",
+              "llm_error",
+              "retrieval_error",
+              "upstream_timeout",
+              "internal_error"
+            ],
+            "examples": [
+              "upstream_timeout"
+            ],
+            "title": "Code",
+            "type": "string"
+          },
+          "message": {
+            "examples": [
+              "The answer took longer than 60 seconds."
+            ],
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ErrorEvent",
+        "type": "object"
+      },
+      "ErrorResponse": {
+        "description": "Body of every non-200 response: {\"error\": {\"code\", \"message\"}}.",
+        "examples": [
+          {
+            "error": {
+              "code": "invalid_request",
+              "message": "question: Value error, question must not be empty"
+            }
+          }
+        ],
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ErrorEvent"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "title": "ErrorResponse",
+        "type": "object"
+      }
+    }
+  }
+}

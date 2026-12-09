@@ -1,0 +1,154 @@
+# API reference
+
+How the UI talks to the API. The source of truth is the code: the models live in
+[`api/app/schemas.py`](../api/app/schemas.py), and FastAPI publishes them at
+`/docs` (Swagger UI) and `/openapi.json` while the API runs. A copy of the spec is
+committed in [`openapi.json`](openapi.json) so it can be read without running
+anything.
+
+After changing a model, regenerate the copy and commit it. `tests/test_contract.py`
+fails while the committed file is out of date.
+
+```bash
+python scripts/export_openapi.py
+```
+
+---
+
+## Contract A: `POST /chat`
+
+The UI sends a question as JSON. The API answers with a stream of
+[Server-Sent Events](https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events)
+(`Content-Type: text/event-stream`).
+
+> **Status:** the request validation is live. The stream itself arrives with
+> API-4 (mock pipeline) and API-5 (streaming); until then a valid request ends in
+> a 500.
+
+### Request
+
+```http
+POST /chat
+Content-Type: application/json
+Accept: text/event-stream
+```
+
+```json
+{
+  "question": "What was Apple's total net sales in fiscal year 2022?",
+  "session_id": "3f1c2a9e-7d4b-4e0a-9b51-2c6f8d0e4a17",
+  "filters": { "ticker": "AAPL", "year": 2022 }
+}
+```
+
+| Field | Type | Required | Rules |
+|---|---|---|---|
+| `question` | string | yes | 1 to `MAX_QUESTION_CHARS` characters (4000 by default). Leading and trailing spaces are removed first, so a question of only spaces is empty. |
+| `session_id` | string | yes | Any non-empty string. The UI sends Chainlit's `thread_id`. The API keys the chat history on it. |
+| `filters` | object | no | `{"ticker": string, "year": int}`, both optional. Accepted and **ignored in the MVP**. |
+
+The smallest valid request:
+
+```json
+{ "question": "Does Allscripts depend heavily on any single customer?", "session_id": "abc" }
+```
+
+### Stream events
+
+Each event is an `event:` line, a `data:` line with JSON, and a blank line. They
+come in this order:
+
+| Event | When | `data` | Model |
+|---|---|---|---|
+| `sources` | Once, first | A list of sources, possibly empty | `SourcesEvent` (list of `Source`) |
+| `token` | Once per piece of the answer | `{"text": string}`, to append to the text so far | `TokenEvent` |
+| `done` | Once, last, when the answer is complete | `{}` | `DoneEvent` |
+| `error` | Instead of `done`, if something fails after the stream started | `{"code": string, "message": string}` | `ErrorEvent` |
+
+`Source`:
+
+| Field | Type | Notes |
+|---|---|---|
+| `company` | string | `"Apple Inc."` |
+| `ticker` | string | `"AAPL"` |
+| `year` | int | Fiscal year of the report |
+| `page` | int or null | Page number in the PDF; null when unknown |
+| `source_file` | string | `"NASDAQ_AAPL_2022.pdf"` |
+| `score` | float or null | Retriever similarity, higher is more relevant; null in mock mode |
+
+A complete answer:
+
+```text
+event: sources
+data: [{"company": "Apple Inc.", "ticker": "AAPL", "year": 2022, "page": 24, "source_file": "NASDAQ_AAPL_2022.pdf", "score": 0.83}]
+
+event: token
+data: {"text": "Total net sales were"}
+
+event: token
+data: {"text": " $394,328 million in fiscal year 2022,"}
+
+event: token
+data: {"text": " up 8% from fiscal year 2021."}
+
+event: done
+data: {}
+
+```
+
+An answer that fails halfway (the status is already 200, so the error travels as
+an event and the stream ends there):
+
+```text
+event: sources
+data: [{"company": "Apple Inc.", "ticker": "AAPL", "year": 2022, "page": 24, "source_file": "NASDAQ_AAPL_2022.pdf", "score": 0.83}]
+
+event: token
+data: {"text": "Total net sales were"}
+
+event: error
+data: {"code": "upstream_timeout", "message": "The answer took longer than 60 seconds."}
+
+```
+
+### Invalid requests: `422 invalid_request`
+
+A request that breaks the rules above never opens a stream. It answers 422 with
+the API's error body, `{"error": {"code", "message"}}`. The message names the
+field.
+
+| Case | Body sent | `message` |
+|---|---|---|
+| Empty question | `{"question": "", "session_id": "abc"}` | `question: String should have at least 1 character` |
+| Only spaces | `{"question": "   ", "session_id": "abc"}` | `question: Value error, question must not be empty` |
+| Too long | `{"question": "<4001 characters>", "session_id": "abc"}` | `question: Value error, question must be at most 4000 characters` |
+| No `session_id` | `{"question": "Revenue?"}` | `session_id: Field required` |
+| Not JSON | `hello` | `0: JSON decode error` |
+
+```json
+{
+  "error": {
+    "code": "invalid_request",
+    "message": "session_id: Field required"
+  }
+}
+```
+
+The error codes, shared by the 4xx/5xx body and the `error` event, are
+`invalid_request`, `pipeline_unavailable`, `upstream_rate_limited`, `llm_error`,
+`retrieval_error`, `upstream_timeout` and `internal_error`. When each one is
+sent is defined in API-3. The UI's wording for each code is in
+[`ui/api_client.py`](../ui/api_client.py), and a test checks that both lists
+match.
+
+### Try it
+
+```bash
+uvicorn main:app --reload --port 8000     # from api/
+curl -i -X POST localhost:8000/chat \
+  -H 'Content-Type: application/json' \
+  -d '{"question": "", "session_id": "abc"}'
+```
+
+Then open <http://localhost:8000/docs>: `ChatRequest`, `Source` and the four
+events are listed under **Schemas**.
