@@ -5,6 +5,7 @@ Tests for the Chainlit UI (no API or network needed).
     pytest tests/test_ui.py
 """
 
+import importlib.util
 import json
 import os
 import re
@@ -17,12 +18,32 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 UI_DIR = ROOT / "ui"
 EVAL_DIR = ROOT / "tests" / "eval"
-sys.path.insert(0, str(UI_DIR))
 os.environ.setdefault("CHAINLIT_APP_ROOT", str(UI_DIR))  # keep Chainlit from writing files in the cwd
 
-import api_client  # noqa: E402
-import app  # noqa: E402
-import mock_api  # noqa: E402
+
+def _load_ui_module(name, filename):
+    """Import a file from ui/ under an explicit module name.
+
+    ui/ is a flat folder of modules (app.py, api_client.py, mock_api.py) and the
+    API is an app/ package, so both expose the bare name "app". Putting ui/ on
+    sys.path and doing `import app` lets whichever suite a shared pytest run
+    collects first win that name: with the api tests first (api/ sorts before
+    tests/), `import app` returns the api package and every app.* lookup here
+    raises AttributeError. Loading each file by path, without touching sys.path,
+    keeps these tests independent of collection order and stops them from
+    shadowing the api package's "app".
+    """
+    spec = importlib.util.spec_from_file_location(name, UI_DIR / filename)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module  # register first so the UI modules can import each other by name
+    spec.loader.exec_module(module)
+    return module
+
+
+# api_client first (mock_api and app import it), then mock_api, then app.
+api_client = _load_ui_module("api_client", "api_client.py")
+mock_api = _load_ui_module("mock_api", "mock_api.py")
+app = _load_ui_module("ui_app", "app.py")
 
 
 def fake_post(status=200, json=None, content=None, error=None):
