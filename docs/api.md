@@ -6,6 +6,16 @@ How the UI talks to the API. The source of truth is the code: the models live in
 committed in [`openapi.json`](openapi.json) so it can be read without running
 anything.
 
+**Browse it online:** [https://ingrevelo.github.io/financial-advisor-chatbot/api/](https://ingrevelo.github.io/financial-advisor-chatbot/api/) (Swagger UI on GitHub Pages, built from
+`docs/openapi.json` on `main`). The page is read-only: it documents the API but
+cannot send requests, because there is no API behind it. To try requests, run
+the API and open `http://localhost:8000/docs`.
+
+The Pages site is published by `.github/workflows/deploy-deck.yml`: the deck at
+the root and the API docs under `/api/` (page source:
+[`swagger/index.html`](swagger/index.html)). It redeploys when either changes on
+`main`.
+
 After changing a model, regenerate the copy and commit it. `api/tests/test_contract.py`
 fails while the committed file is out of date.
 

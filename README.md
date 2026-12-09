@@ -220,7 +220,7 @@ Full details in [`docs/FinalProject-FinancialAdvisor-Context.md`](docs/FinalProj
 ## 📚 Documentation
 
 - **Work route (10 milestones):** [`docs/FinalProject-FinancialAdvisor-Context.md`](docs/FinalProject-FinancialAdvisor-Context.md)
-- **API reference (`/chat` contract, stream events, errors):** [`docs/api.md`](docs/api.md) · OpenAPI spec: [`docs/openapi.json`](docs/openapi.json)
+- **API reference (`/chat` contract, stream events, errors):** [`docs/api.md`](docs/api.md) · OpenAPI spec: [`docs/openapi.json`](docs/openapi.json) · [Swagger UI online](https://ingrevelo.github.io/financial-advisor-chatbot/api/)
 - **Decision support + theory (EN):** [`docs/FinalProject-FinancialAdvisor-Decisions.md`](docs/FinalProject-FinancialAdvisor-Decisions.md)
 - **Decision support + theory (ES):** [`docs/FinalProject-FinancialAdvisor-Decisions-ES.md`](docs/FinalProject-FinancialAdvisor-Decisions-ES.md)
 - **Meeting notes:** [Google Drive folder](https://drive.google.com/drive/folders/1_5atkVYcP6tmHolvVYcss5c03Uc1onPB?usp=drive_link)
