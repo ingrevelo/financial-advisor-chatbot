@@ -1,0 +1,4 @@
+# Keep tests and caches out of the API image.
+tests/
+__pycache__/
+.pytest_cache/

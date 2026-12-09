@@ -6,7 +6,7 @@ How the UI talks to the API. The source of truth is the code: the models live in
 committed in [`openapi.json`](openapi.json) so it can be read without running
 anything.
 
-After changing a model, regenerate the copy and commit it. `tests/test_contract.py`
+After changing a model, regenerate the copy and commit it. `api/tests/test_contract.py`
 fails while the committed file is out of date.
 
 ```bash

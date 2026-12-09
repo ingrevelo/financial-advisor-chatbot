@@ -2,20 +2,17 @@
 Tests for the API configuration (api/app/settings.py).
 
     pip install -r api/requirements.txt pytest
-    pytest tests/test_settings.py
+    pytest api/tests
 """
 
-import sys
 from pathlib import Path
 
 import pytest
 from pydantic import ValidationError
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "api"))
+from app.settings import ENV_FILE, Settings
 
-from app.settings import ENV_FILE, Settings  # noqa: E402
-
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 
 DB_URL = "postgresql://user:pass@db:5432/app"
 

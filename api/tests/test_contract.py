@@ -3,21 +3,18 @@ Tests for contract A: the /chat request, its stream events and the OpenAPI spec
 (api/app/schemas.py, api/main.py, docs/openapi.json).
 
     pip install -r api/requirements.txt pytest httpx
-    pytest tests/test_contract.py
+    pytest api/tests
 """
 
 import json
-import os
 import sys
 from pathlib import Path
 
 import pytest
 from pydantic import ValidationError
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "api"))
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
-os.environ.setdefault("DATABASE_URL", "postgresql://user:pass@db:5432/app")
 
 from fastapi.testclient import TestClient  # noqa: E402
 

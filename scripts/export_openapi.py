@@ -3,7 +3,7 @@ Write the API's OpenAPI spec to docs/openapi.json.
 
 The spec is generated from the Pydantic models in api/app/schemas.py, so the
 file never drifts from the code. Run it after changing the contract and commit
-the result; tests/test_contract.py fails while the file is out of date.
+the result; api/tests/test_contract.py fails while the file is out of date.
 
     pip install -r api/requirements.txt
     python scripts/export_openapi.py

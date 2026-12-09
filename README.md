@@ -81,8 +81,10 @@ financial-advisor-chatbot/
 │   ├── app/
 │   │   ├── __init__.py
 │   │   ├── pipeline.py         # RAG pipeline: retriever + generator
-│   │   ├── router.py           # HTTP routes + request/response schemas
+│   │   ├── router.py           # HTTP routes
+│   │   ├── schemas.py          # /chat contract: request, stream events, errors
 │   │   └── settings.py         # Config loaded from environment variables
+│   ├── tests/                  # API unit tests (pytest api/tests)
 │   ├── Dockerfile
 │   ├── main.py                 # App entry point (uvicorn)
 │   └── requirements.txt
