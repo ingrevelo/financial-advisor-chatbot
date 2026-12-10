@@ -20,9 +20,7 @@ import os
 import chainlit as cl
 from chainlit.input_widget import Switch
 
-import accounts
 import api_client
-import history
 import mock_api
 
 logger = logging.getLogger(__name__)
@@ -34,6 +32,10 @@ HISTORY_DATABASE_URL = os.getenv("HISTORY_DATABASE_URL", "").strip()
 
 if AUTH_URL:
     from chainlit.server import app as chainlit_app
+
+    import accounts
+
+    accounts.require_strong_secret(os.getenv("CHAINLIT_AUTH_SECRET", ""))
 
     @cl.password_auth_callback
     async def authenticate(username: str, password: str):
@@ -54,6 +56,7 @@ if AUTH_URL:
     chainlit_app.router.routes[0:0] = accounts.build_router(AUTH_URL).routes
 
 if HISTORY_DATABASE_URL:
+    import history  # only imported when used: it needs the database drivers
 
     @cl.on_app_startup
     async def create_history_tables():
@@ -178,20 +181,17 @@ async def on_message(message: cl.Message):
     except api_client.ChatError as failure:
         if answer.content:  # part of the answer is already on screen: keep it and say what happened
             answer.content += INTERRUPTED_NOTE + str(failure)
-            await answer.update()
+            await finish_answer(answer, sources)
         else:
             await cl.Message(content=f"**Could not get an answer**\n\n{failure}").send()
         return
     except asyncio.CancelledError:  # the Stop button: keep what was written, and save it in the history
         if answer.content:
             answer.content += STOPPED_NOTE
-            await answer.update()
+            await finish_answer(answer, sources)
         raise
     finally:
-        try:
-            events.close()  # lets the HTTP stream close
-        except ValueError:
-            pass  # Stop was pressed while a read is still waiting in its thread: the stream closes when that read returns
+        events.close()  # frees the worker thread and tells the API to stop, even mid-read
 
     if not answer.content:
         await cl.Message(content="The API sent no answer. Try asking again.").send()

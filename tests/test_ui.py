@@ -132,9 +132,11 @@ def test_parse_sse_follows_the_format_rules():
         "",
         "event: ping",  # an event kind we do not know is skipped
         "data: {}",
+        "id: 7",
+        "retry: 1000",
         "",
         "event: done",
-        "data: {}",
+        "data:{}",  # the space after the colon is optional
         "",
     ]
 
@@ -143,10 +145,41 @@ def test_parse_sse_follows_the_format_rules():
     assert [(e.kind, e.data) for e in events] == [("token", {"text": "joined"}), ("done", {})]
 
 
-def test_a_last_event_without_its_blank_line_is_still_delivered():
-    events = list(api_client.parse_sse(["event: done", "data: {}"]))
+def test_an_event_cut_off_before_its_blank_line_is_discarded():
+    events = list(api_client.parse_sse(["event: token", 'data: {"text": "par']))
 
-    assert [e.kind for e in events] == ["done"]
+    assert events == []
+
+
+@pytest.mark.parametrize(
+    "chunks, expected",
+    [
+        (["a\nb\r\nc\rd"], ["a", "b", "c", "d"]),
+        (["a\r", "\nb"], ["a", "b"]),  # CRLF split between two chunks is one break, not two
+        (["a", "b\n", "c"], ["ab", "c"]),
+        (["x y \x85 z\x0b\x0c\n"], ["x y \x85 z\x0b\x0c"]),  # only CR, LF and CRLF end a line
+        (["﻿event: done\n"], ["event: done"]),  # a leading byte order mark is dropped
+        ([], []),
+    ],
+)
+def test_sse_lines_break_only_on_cr_lf_and_crlf(chunks, expected):
+    assert list(api_client.iter_sse_lines(chunks)) == expected
+
+
+def test_a_token_with_a_unicode_line_separator_arrives_whole(monkeypatch):
+    raw = 'event: sources\ndata: []\n\nevent: token\ndata: {"text": "a b\u0085c"}\n\nevent: done\ndata: {}\n\n'
+
+    events = run_stream(monkeypatch, fake_stream(content=raw.encode("utf-8")))
+
+    assert events[1].data == {"text": "a b\u0085c"}
+
+
+def test_a_stream_with_crlf_line_endings_and_a_bom_parses(monkeypatch):
+    raw = "﻿event: sources\r\ndata: []\r\n\r\nevent: done\r\ndata: {}\r\n\r\n"
+
+    events = run_stream(monkeypatch, fake_stream(content=raw.encode("utf-8")))
+
+    assert [e.kind for e in events] == ["sources", "done"]
 
 
 @pytest.mark.parametrize(
@@ -165,6 +198,23 @@ def test_a_last_event_without_its_blank_line_is_still_delivered():
 def test_ask_stream_explains_every_failure(monkeypatch, stream, expected):
     with pytest.raises(api_client.ChatError, match=expected):
         run_stream(monkeypatch, stream)
+
+
+def test_losing_the_connection_mid_answer_is_not_reported_as_an_unreachable_api(monkeypatch):
+    import contextlib
+
+    @contextlib.contextmanager
+    def stream(method, url, **kwargs):
+        response = httpx.Response(200, content=b"", request=httpx.Request(method, url))
+        response.iter_text = lambda: (_ for _ in ()).throw(httpx.RemoteProtocolError("peer closed"))
+        yield response
+
+    monkeypatch.setattr(api_client.httpx, "stream", stream)
+
+    with pytest.raises(api_client.ChatError, match="connection to the API was lost") as raised:
+        list(api_client.ask_stream("q?", "abc", "http://api:8000"))
+
+    assert "http://api" not in str(raised.value)
 
 
 def test_an_error_event_in_the_middle_of_the_answer_uses_the_codes_wording(monkeypatch):
@@ -242,6 +292,63 @@ def test_the_demo_streams_its_answer_word_by_word_and_ends_with_done():
     text = "".join(e.data["text"] for e in events if e.kind == "token")
     assert text == mock_api.ask(mock_api.EXAMPLE_QUESTIONS[0]).answer
     assert events[0].data == list(mock_api.ask(mock_api.EXAMPLE_QUESTIONS[0]).sources)
+
+
+def test_closing_a_stream_from_another_thread_unblocks_a_waiting_read():
+    """The Stop button closes the stream while a worker thread is stuck waiting for the next word."""
+    import http.server
+    import threading
+    import time
+
+    started = threading.Event()
+
+    class Handler(http.server.BaseHTTPRequestHandler):
+        def do_POST(self):
+            self.rfile.read(int(self.headers["Content-Length"]))
+            self.send_response(200)
+            self.send_header("Content-Type", "text/event-stream")
+            self.end_headers()
+            self.wfile.write(sse(("sources", [])))
+            self.wfile.flush()
+            started.set()
+            time.sleep(5)  # the API is "thinking": nothing else arrives
+
+        def log_message(self, *args):
+            pass
+
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    server.daemon_threads = True
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    stream = api_client.ask_stream("q?", "abc", f"http://127.0.0.1:{server.server_port}")
+    outcome = {}
+
+    def reader():
+        try:
+            outcome["events"] = [event.kind for event in stream]
+        except api_client.ChatError as error:
+            outcome["error"] = str(error)
+
+    worker = threading.Thread(target=reader)
+    worker.start()
+    assert started.wait(5)
+    time.sleep(0.3)  # let the reader block on the next line
+    began = time.monotonic()
+    stream.close()
+    worker.join(3)
+    server.shutdown()
+
+    assert not worker.is_alive(), "close() did not free the waiting read"
+    assert time.monotonic() - began < 2
+    assert outcome == {"events": ["sources"]}  # a closed stream ends quietly, with no error to show
+
+
+def test_closing_the_demo_stream_stops_it_early():
+    stream = mock_api.ask_stream(mock_api.EXAMPLE_QUESTIONS[0], delay=0)
+    first = next(stream)
+
+    stream.close()
+
+    assert first.kind == "sources" and list(stream) == []
 
 
 def test_the_demo_streams_a_refusal_with_no_sources():
@@ -387,9 +494,23 @@ def test_css_keeps_text_at_12px_or_more_and_borders_on_all_sides():
 
 
 def test_ui_texts_do_not_use_the_middle_dot():
-    files = [UI_DIR / "app.py", UI_DIR / "mock_api.py", UI_DIR / "chainlit.md", UI_DIR / "public" / "custom.css"]
+    files = [
+        UI_DIR / "app.py",
+        UI_DIR / "mock_api.py",
+        UI_DIR / "accounts.py",
+        UI_DIR / "chainlit.md",
+        UI_DIR / "public" / "custom.css",
+        UI_DIR / "public" / "login-link.js",
+        UI_DIR / ".chainlit" / "translations" / "en-US.json",
+    ]
 
     assert not [f.name for f in files if "·" in f.read_text(encoding="utf-8")]
+
+
+def test_ui_texts_do_not_use_em_or_en_dashes():
+    files = [*UI_DIR.glob("*.py"), UI_DIR / "chainlit.md", UI_DIR / "public" / "login-link.js"]
+
+    assert not [f.name for f in files if re.search("[—–]", f.read_text(encoding="utf-8"))]
 
 
 def test_footer_note_says_the_text_is_not_investment_advice():

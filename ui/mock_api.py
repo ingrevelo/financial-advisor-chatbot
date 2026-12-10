@@ -12,6 +12,7 @@ Owner: UI role.
 """
 
 import re
+import threading
 import time
 from collections.abc import Iterator
 from dataclasses import dataclass
@@ -171,11 +172,33 @@ def ask(question: str) -> ChatResult:
     )
 
 
-def ask_stream(question: str, delay: float = WORD_DELAY_SECONDS) -> Iterator[StreamEvent]:
+class DemoStream:
+    """The demo's answer as a stream, with the same close() as the real one."""
+
+    def __init__(self, question: str, delay: float):
+        self._closed = threading.Event()
+        self._events = self._read(question, delay)
+
+    def __iter__(self) -> "DemoStream":
+        return self
+
+    def __next__(self) -> StreamEvent:
+        return next(self._events)
+
+    def close(self) -> None:
+        self._closed.set()
+
+    def _read(self, question: str, delay: float) -> Iterator[StreamEvent]:
+        result = ask(question)
+        yield StreamEvent("sources", list(result.sources))
+        for piece in re.findall(r"\S+\s*", result.answer):
+            time.sleep(delay)
+            if self._closed.is_set():
+                return
+            yield StreamEvent("token", {"text": piece})
+        yield StreamEvent("done", {})
+
+
+def ask_stream(question: str, delay: float = WORD_DELAY_SECONDS) -> DemoStream:
     """The same answer as ask(), delivered as the API's stream: sources, a few words at a time, done."""
-    result = ask(question)
-    yield StreamEvent("sources", list(result.sources))
-    for piece in re.findall(r"\S+\s*", result.answer):
-        time.sleep(delay)
-        yield StreamEvent("token", {"text": piece})
-    yield StreamEvent("done", {})
+    return DemoStream(question, delay)
