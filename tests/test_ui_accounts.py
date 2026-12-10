@@ -160,3 +160,16 @@ def test_what_the_person_typed_is_escaped_in_the_page():
     )
 
     assert "<script>" not in response.text
+
+
+# ---- the session secret -----------------------------------------------------------------
+
+
+@pytest.mark.parametrize("secret", ["", "short", "<another_random_string>" * 2, "changeme" * 5])
+def test_a_missing_short_or_placeholder_session_secret_stops_the_ui(secret):
+    with pytest.raises(RuntimeError, match="CHAINLIT_AUTH_SECRET"):
+        accounts.require_strong_secret(secret)
+
+
+def test_a_random_session_secret_is_accepted():
+    accounts.require_strong_secret("k3J" * 12)

@@ -15,6 +15,18 @@ TIMEOUT_SECONDS = 10
 UNREACHABLE = "The account service is not answering. Try again in a moment."
 
 
+MIN_SECRET_CHARS = 32
+
+
+def require_strong_secret(secret: str) -> None:
+    """Stop the UI at startup when the session cookie key is missing, short or copied from .env.example."""
+    if len(secret) < MIN_SECRET_CHARS or secret.startswith("<") or "changeme" in secret.lower():
+        raise RuntimeError(
+            f"CHAINLIT_AUTH_SECRET must be a random string of at least {MIN_SECRET_CHARS} characters. "
+            'Generate one with: python -c "import secrets; print(secrets.token_urlsafe(48))"'
+        )
+
+
 class AuthUnavailable(Exception):
     """The auth service could not be reached or sent back something unreadable."""
 
@@ -65,7 +77,7 @@ PAGE = """<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Create an account · Financial Advisor</title>
+<title>Create an account | Financial Advisor</title>
 <link rel="icon" href="/public/favicon.svg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Newsreader:opsz,wght@6..72,300;6..72,400&display=swap">
 <style>
@@ -95,7 +107,7 @@ PAGE = """<!doctype html>
 <header><img src="/public/logo_light.svg" alt="Financial Advisor"></header>
 <main>
   <h1>Create an account</h1>
-  <p class="lead">Your questions and answers are saved under this account, so you can come back to them later.</p>
+  <p class="lead">Your conversations are saved to this account, so you can pick them up later.</p>
   __ERROR__
   <form method="post" action="/register">
     <label for="username">Username</label>

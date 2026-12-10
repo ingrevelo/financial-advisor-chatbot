@@ -9,7 +9,6 @@ Errors use the same body as the chat API: {"error": {"code", "message"}}.
 """
 
 import logging
-import re
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Header, Request
@@ -18,15 +17,13 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, field_validator
 
 from auth_app.limiter import LoginLimiter
+from auth_app.rules import MAX_PASSWORD_CHARS, MIN_PASSWORD_CHARS, USERNAME_PATTERN
 from auth_app.security import DUMMY_HASH, create_token, decode_token, hash_password, verify_password
 from auth_app.settings import Settings
 from auth_app.store import User, UsernameTaken, UserStore
 
 logger = logging.getLogger("auth")
 
-USERNAME_PATTERN = re.compile(r"^[a-z0-9_.-]{3,32}$")
-MIN_PASSWORD_CHARS = 8
-MAX_PASSWORD_CHARS = 128  # argon2 cost grows with length, so cap what an anonymous caller can send
 
 
 class AuthError(Exception):
@@ -130,7 +127,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.post("/login", response_model=TokenOut)
     def login(body: LoginRequest):
-        wait = limiter.retry_after(body.username)
+        wait = limiter.begin_attempt(body.username)
         if wait:
             raise AuthError(
                 429, "too_many_attempts", "Too many failed attempts. Try again later.", {"Retry-After": str(wait)}
@@ -138,7 +135,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         user = store.get_by_username(body.username)
         password_ok = verify_password(user.password_hash if user else DUMMY_HASH, body.password)
         if not (user and password_ok):
-            limiter.record_failure(body.username)
             raise AuthError(401, "invalid_credentials", "Wrong username or password.")
         limiter.reset(body.username)
         token = create_token(user.id, user.username, settings.jwt_secret, settings.token_minutes)

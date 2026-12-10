@@ -15,6 +15,7 @@
 services:
   auth:
     build: ./auth
+    mem_limit: 512m           # each password hash needs about 64 MiB, and a few run at once
     environment:
       AUTH_JWT_SECRET: ${AUTH_JWT_SECRET:?set AUTH_JWT_SECRET in .env (32+ random characters)}
       AUTH_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-fact}:${POSTGRES_PASSWORD:-fact}@db:5432/${POSTGRES_DB:-fact}

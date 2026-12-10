@@ -1,6 +1,7 @@
 """Password hashing, tokens and the login lockout."""
 
 import time
+from types import SimpleNamespace
 
 import jwt
 import pytest
@@ -68,28 +69,84 @@ class FakeClock:
         return self.now
 
 
-def test_the_limiter_locks_a_key_after_too_many_failures():
-    limiter = LoginLimiter(max_failures=3, lockout_seconds=60, clock=FakeClock())
+def test_the_limiter_counts_an_attempt_before_the_password_is_checked_and_locks_at_the_limit():
+    limiter = LoginLimiter(max_attempts=3, lockout_seconds=60, clock=FakeClock())
 
-    for _ in range(2):
-        limiter.record_failure("ana")
-    assert limiter.retry_after("ana") == 0
+    assert [limiter.begin_attempt("ana") for _ in range(3)] == [0, 0, 0]  # the third still gets checked
+    assert limiter.begin_attempt("ana") == 60  # but it locked the key, so the fourth waits
+    assert limiter.begin_attempt("luis") == 0
 
-    limiter.record_failure("ana")
-    assert limiter.retry_after("ana") == 60
-    assert limiter.retry_after("luis") == 0
+
+def test_parallel_guesses_cannot_get_past_the_limit():
+    import threading
+
+    limiter = LoginLimiter(max_attempts=5, lockout_seconds=60, clock=FakeClock())
+    allowed = []
+
+    def guess():
+        allowed.append(limiter.begin_attempt("ana") == 0)
+
+    threads = [threading.Thread(target=guess) for _ in range(40)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+
+    assert sum(allowed) == 5
 
 
 def test_the_lock_expires_and_a_success_clears_the_count():
     clock = FakeClock()
-    limiter = LoginLimiter(max_failures=2, lockout_seconds=60, clock=clock)
-    limiter.record_failure("ana")
-    limiter.record_failure("ana")
+    limiter = LoginLimiter(max_attempts=2, lockout_seconds=60, clock=clock)
+    limiter.begin_attempt("ana")
+    limiter.begin_attempt("ana")
+    assert limiter.begin_attempt("ana") == 60
     clock.now += 61
 
-    assert limiter.retry_after("ana") == 0
+    assert limiter.begin_attempt("ana") == 0  # the lock ran out and counting starts over
 
-    limiter.record_failure("ana")
-    limiter.reset("ana")
-    limiter.record_failure("ana")
-    assert limiter.retry_after("ana") == 0
+    limiter.reset("ana")  # a correct password
+    assert [limiter.begin_attempt("ana") for _ in range(2)] == [0, 0]
+
+
+def test_a_flood_of_new_usernames_does_not_wipe_an_active_lock(monkeypatch):
+    from auth_app import limiter as limiter_module
+
+    monkeypatch.setattr(limiter_module, "MAX_TRACKED_KEYS", 50)
+    limiter = LoginLimiter(max_attempts=1, lockout_seconds=900, clock=FakeClock())
+    limiter.begin_attempt("victim")
+    assert limiter.begin_attempt("victim") == 900
+
+    for number in range(500):
+        limiter.begin_attempt(f"junk-{number}")
+
+    assert limiter.begin_attempt("victim") == 900
+    assert len(limiter._attempts) <= 50  # memory stays bounded
+
+
+def test_at_most_a_few_passwords_are_hashed_at_the_same_time(monkeypatch):
+    import threading
+    import time
+
+    from auth_app import security
+
+    running, peak, mutex = 0, 0, threading.Lock()
+
+    def slow_hash(password):
+        nonlocal running, peak
+        with mutex:
+            running += 1
+            peak = max(peak, running)
+        time.sleep(0.05)
+        with mutex:
+            running -= 1
+        return "hash"
+
+    monkeypatch.setattr(security, "_hasher", SimpleNamespace(hash=slow_hash))
+    threads = [threading.Thread(target=security.hash_password, args=("secret-pass",)) for _ in range(3 * security.MAX_CONCURRENT_HASHES)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+
+    assert peak <= security.MAX_CONCURRENT_HASHES

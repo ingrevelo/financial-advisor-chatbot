@@ -154,3 +154,27 @@ def test_settings_refuse_a_short_or_missing_secret(make_settings):
         make_settings(jwt_secret="too-short")
     with pytest.raises(ValidationError):
         Settings(_env_file=None, database_url="sqlite://")
+
+
+@pytest.mark.parametrize("secret", ["<random_string_of_32_or_more_characters>", "<another_random_string_that_is_long>", "changeme" * 5])
+def test_settings_refuse_the_placeholder_from_the_example_file(make_settings, secret):
+    from pydantic import ValidationError
+
+    with pytest.raises(ValidationError, match="placeholder"):
+        make_settings(jwt_secret=secret)
+
+
+@pytest.mark.parametrize(
+    "options",
+    [
+        {"seed_username": "ab", "seed_password": PASSWORD},
+        {"seed_username": "demo", "seed_password": "short"},
+        {"seed_username": "demo"},
+        {"seed_password": PASSWORD},
+    ],
+)
+def test_a_seed_account_must_follow_the_same_rules_as_a_registration(make_settings, options):
+    from pydantic import ValidationError
+
+    with pytest.raises(ValidationError):
+        make_settings(**options)
