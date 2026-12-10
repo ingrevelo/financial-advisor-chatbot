@@ -1,0 +1,226 @@
+# RAG refusal gates
+
+FACT answers questions about the annual reports (10-K) of 48 NASDAQ technology
+companies, and it refuses what it cannot answer: investment advice, companies
+or years outside the corpus, off-topic requests, and facts that are not in the
+reports. The evaluation plan ([§3.4.1](FACT-RAG-Evaluation-Plan.md)) says that a
+correct refusal is a property of the system, not a virtue of the model, and
+builds it as four layers. This document describes the layers that are plain
+code and the rules they apply.
+
+| Module | What it holds |
+|---|---|
+| [`api/app/rag/coverage.py`](../api/app/rag/coverage.py) | `Coverage`: the covered tickers and fiscal years |
+| [`api/app/rag/refusals.py`](../api/app/rag/refusals.py) | `Refusal`, the three gates, `refusal_message` and `detect_language` |
+| [`api/tests/test_rag_refusals.py`](../api/tests/test_rag_refusals.py) | The tests of all of the above |
+
+Both modules import only the Python standard library and other `app.rag`
+modules, like the rest of the package ([`rag-contract.md`](rag-contract.md)).
+
+## The four layers
+
+| Layer | Evaluation plan | Implemented here |
+|---|---|---|
+| 1. Scope | Gate before retrieval: advice-intent classifier and an allowlist of the 48 companies and the year range | The allowlist and the year range: `check_scope`. The advice classifier is not built here (decision D1) |
+| 2. Retrieval | If the best passage is below `SIM_THRESHOLD`, answer `not_found` | `check_retrieval` |
+| 3. Generation | Strict system prompt, one few-shot refusal per category, structured `answer_type`, `temperature=0` | Not here: the system prompt is RAG-2 ([`rag-prompting.md`](rag-prompting.md)) |
+| 4. Output | If `grounded` but the citations do not match what was retrieved, degrade to `not_found`; check for recommendation language | The citation check: `check_answer`. The recommendation-language check is deferred (decision D3) |
+
+Each gate returns a `Refusal` to refuse, or `None` to let the request go on. A
+gate never raises for a refusal; it raises `ValueError` only for a programming
+error (a threshold outside `[-1.0, 1.0]`).
+
+## The rules
+
+`Refusal(answer_type, reason)` is a frozen dataclass. `answer_type` is what the
+pipeline reports in `Done` (`"out_of_scope"` or `"not_found"`). `reason` says
+which rule fired; it is for logs and for the evaluation, and the user never
+sees it.
+
+| Gate | Rule | `answer_type` | `reason` |
+|---|---|---|---|
+| `check_scope` | `filters.ticker` is given and not covered | `out_of_scope` | `ticker_not_covered` |
+| `check_scope` | `filters.year` is given and not covered | `out_of_scope` | `year_not_covered` |
+| `check_scope` | The question mentions at least one year and none of them is covered | `out_of_scope` | `year_not_covered` |
+| `check_retrieval` | No chunks were retrieved | `not_found` | `no_evidence` |
+| `check_retrieval` | The best score is below the threshold (equal passes), or no chunk has a finite score | `not_found` | `low_similarity` |
+| `check_answer` | A `grounded` answer has no citations, or cites a number outside `1..chunk_count` | `not_found` | `invalid_citations` |
+
+The rules of `check_scope` are checked in the order of the table, so a request
+with both a bad ticker and a bad year reports `ticker_not_covered`.
+
+### Coverage
+
+`Coverage(tickers, years)` holds what is covered. `Coverage.from_csv(path,
+years=DEFAULT_COVERED_YEARS)` reads the `ticker` column of a CSV shaped like
+[`scripts/tech_companies.csv`](../scripts/tech_companies.csv) (columns
+`folder,ticker,group`, 48 rows) and `DEFAULT_COVERED_YEARS` is
+`range(2016, 2023)`. Tickers are stored stripped and upper-case, so
+`covers_ticker("aapl")` is true; `min_year` and `max_year` give the range for
+the refusal text. An empty ticker set or an empty year set raises `ValueError`,
+because a gate that covers nothing would refuse every question.
+
+### Years in a question
+
+`extract_years(text)` returns the years a question mentions, unique and
+ascending:
+
+| Written as | Result |
+|---|---|
+| `fiscal 2020`, `in 2021 and 2022`, `FY2022` | The four-digit years, from 1900 to 2099 |
+| `2015,2016` | Both years: a comma without a space does not glue them into one number |
+| `FY22`, `FY'22` | 2022: the two-digit fiscal forms are read as 20yy |
+| `2015-16`, `2015–16`, `2015/16`, `FY2015-16` | 2015 and 2016: a range whose end has two digits yields both years |
+| `FY22-23` | 2022 and 2023 |
+| `2010s`, `mid-2010s` | Nothing: a decade is not a year mention, because it may overlap the covered years |
+| `$2,020`, `$2020`, `12020`, `2020.5` | Nothing: digits inside a larger number or an amount are not a year |
+
+The end of a range must be later than its start, so a date such as
+`2020-12-31` is read as the year 2020 and not as a range. A range end followed
+by more digits (`2015-161`, `2015-16.5`) is not read.
+
+`check_scope` refuses only when the question has years and none of them is
+covered, so `between 2015 and 2020` goes on to retrieval: one covered year is
+enough. The same holds for `fiscal 2015-16` (2016 is covered), `2015,2016` and
+`the 2010s` (no year at all), while `fiscal 2014-15` is refused. This matches
+how the gold questions are written (`fiscal 2020 compared with fiscal 2019`,
+`between 2015 and 2020`), and it follows decision D2: when a phrasing is
+ambiguous, the gate does not refuse.
+
+### Retrieval gate
+
+`check_retrieval(chunks, *, threshold)` compares the highest `score` of the
+chunks (cosine similarity, higher is more relevant, whatever the order) with the
+threshold. A chunk whose score is not finite (NaN or infinity) is not evidence:
+it is ignored when taking the best score, and if no chunk has a finite score the
+result is `low_similarity`. Because of this the result never depends on the
+order of `chunks`. The threshold is a required argument with no default
+(decision D4); a threshold outside `[-1.0, 1.0]`, or not finite, raises
+`ValueError`.
+
+### Output validation
+
+`check_answer(answer_type, citations, chunk_count)` receives the passage
+numbers cited in the answer as plain integers (RAG-2's `extract_citations`
+produces them) and the number of passages in the prompt. Answers that are
+already `not_found` or `out_of_scope` make no claims, so they always pass.
+
+### Refusal messages
+
+`refusal_message(refusal, *, language, coverage)` returns the standard text for
+the user, in `"en"` or `"es"`, chosen by the answer type only:
+
+- `out_of_scope` says that the assistant answers questions about the annual
+  reports of the covered NASDAQ technology companies for fiscal years
+  `{min_year}`–`{max_year}` (taken from the `Coverage`), and that it gives no
+  investment advice.
+- `not_found` says the information was not found in the available reports and
+  that no figure is being guessed.
+
+`detect_language(text)` returns `"es"` when the text contains a Spanish-only
+character (`¿ ¡ ñ á é í ó ú ü`) or at least two words from a small Spanish
+stopword set, and `"en"` otherwise (also for an empty text). The stopword set
+leaves out words that are common in English financial text (`y`, as in "Y/Y").
+
+The four texts are **drafts**: the team has not agreed the standard refusal
+message yet. Each is one constant (`OUT_OF_SCOPE_EN`, `OUT_OF_SCOPE_ES`,
+`NOT_FOUND_EN`, `NOT_FOUND_ES`) in `refusals.py`, so replacing them touches one
+place.
+
+## Decisions
+
+These are assumptions made while building this layer. They are open to review by the
+team.
+
+| | Decision | Evidence |
+|---|---|---|
+| D1 | The advice-intent classifier is not built here | The API role owns the regex guard that runs before the pipeline (issue #47), and the system prompt of RAG-2 is the safety net, with its own "no investment advice" line |
+| D2 | The scope gate refuses only on unambiguous signals (explicit filters and years). It does **not** refuse a question for not naming a covered company | 14 of the 61 gold questions in `tests/eval/all_questions.json` do not name their company (for example `Why did diluted earnings per share rise even though net income fell in fiscal 2020?`), so such a rule would refuse valid questions. A regression test checks that the scope gate refuses none of the 61 |
+| D3 | The check for recommendation language in the answer is deferred | Issue #47 lists output checks as optional improvements |
+| D4 | The similarity threshold has no default | It has to be calibrated with the evaluation set (plan §3.4.1, layer 2); a guessed default would hide that it is still open |
+
+## Known limits
+
+- **Only future years.** A question whose only years are future dates, such as
+  debt maturities (`When do the notes due 2030 mature?`), is refused as
+  `year_not_covered`, because 2030 is not covered.
+- **Uncovered companies are not detected here.** `What were JPMorgan's 2021
+  revenues?` passes the scope gate, because 2021 is covered and no ticker filter
+  is set. Only the generation layer (RAG-2's `out_of_scope` category) and the
+  retrieval gate can stop it. The gate refuses by ticker only when the API sends
+  a ticker in `filters`.
+- **A covered year filter does not protect an uncovered year in the question.**
+  With `filters.year=2021`, `What was revenue in 2010?` is still refused: the
+  rule reads the question's years independently of the filter.
+- **Other ways to write a year are not recognised**: `FY 22`, `the '22
+  report`, `last year`, and a range written with a month or a quarter in between.
+  They are not refused; the question goes on to retrieval.
+- **Decades are not year mentions.** `What was revenue in the 2010s?` goes on to
+  retrieval, and so does `the 2000s`, which does not overlap the covered years
+  at all. The generation layer and the retrieval gate handle it. A year followed
+  by `'s` (`2010's`) is read as a decade too, so a possessive such as `2010's
+  revenue` is not refused either.
+- **Years on both sides of the covered range.** `How did revenue change between
+  2015 and 2023?` is refused as `year_not_covered`: neither year is covered,
+  although the years in between are.
+- **Earlier years that a covered report restates.** An annual report also gives
+  comparative figures for earlier fiscal years, so the fiscal 2016 reports hold
+  some 2015 and 2014 figures. Questions about those years are refused anyway,
+  because the evaluation plan sets the covered years to 2016–2022. The years are
+  an argument of `Coverage`, so the team can widen them without changing the gate.
+- **Language detection is a heuristic.** A question in English that contains an
+  accented name, such as `What's the weather in Bogotá today?`, is detected as
+  Spanish, so its refusal would be shown in Spanish.
+
+## How the pieces will be wired
+
+The pipeline assembly (RAG-4, RAG-5) will call the gates in this order. A
+refusal decided before generation sends an empty `Sources`, one `Token` with the
+refusal text and `Done` with the refusal's `answer_type` (contract B, I4).
+
+```python
+coverage = Coverage.from_csv(companies_csv)          # once, at startup
+
+async def stream_answer(question, history, filters=None):
+    language = detect_language(question)
+
+    refusal = check_scope(question, filters, coverage)           # layer 1
+    if refusal is None:
+        chunks = await retrieve(question, filters)
+        refusal = check_retrieval(chunks, threshold=SIM_THRESHOLD)   # layer 2
+    if refusal is not None:
+        yield Sources(sources=())
+        yield Token(text=refusal_message(refusal, language=language, coverage=coverage))
+        yield Done(answer_type=refusal.answer_type)
+        return
+
+    ...  # layer 3: generate, forwarding tokens; this gives `answer_type` and `answer`
+    refusal = check_answer(answer_type, extract_citations(answer), len(chunks))  # layer 4
+```
+
+Layer 4 needs the complete answer, but tokens are forwarded to the user as they
+arrive. When `check_answer` degrades an answer to `not_found`, the pipeline can
+still correct `Done.answer_type` and drop the sources, but the text is already
+shown. Either the pipeline buffers the answer until the check passes (no
+streaming for grounded answers), or the UI replaces the text when `Done` says
+`not_found`. That choice belongs to the pipeline assembly and the API role; it
+is not decided here.
+
+## Data inconsistencies found
+
+1. **Tesla.** `TSLA` is in `scripts/tech_companies.csv` (`tesla-inc`), so the
+   allowlist treats it as covered, but the evaluation plan's adversarial example
+   `adv_cov_03` (`What was Tesla's gross margin in 2021?`) expects Tesla to be
+   out of scope. Either Tesla leaves the CSV (if it has no reports in the
+   corpus) or the example changes. Today the scope gate returns `None` for that
+   question either way, because it does not read company names (decision D2).
+2. **Gold questions for companies outside the CSV.** The gold bank has 21
+   questions for three companies that are not among the 48:
+   `1-800-flowerscom` (7 questions), `allscripts-healthcare-solutions-inc` (6)
+   and `pegasystems-inc` (8). If the API sends one of their tickers (`FLWS`,
+   `MDRX`, `PEGA`, read from the names of the gold files) in `filters`,
+   `check_scope` refuses it as
+   `ticker_not_covered`, although the gold bank expects an answer. Either the
+   companies join the CSV (and the corpus) or their questions leave the gold
+   bank. The regression test passes today only because the gate does not read
+   company names.
