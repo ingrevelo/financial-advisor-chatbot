@@ -13,6 +13,7 @@ Both are off by default, so a plain `chainlit run app.py` behaves as before.
 Owner: UI role (see README "Role split").
 """
 
+import asyncio
 import logging
 import os
 
@@ -135,29 +136,64 @@ async def on_settings_update(settings):
     cl.user_session.set("demo_mode", settings["demo_mode"])
 
 
+STOPPED_NOTE = "\n\n*Stopped. The answer is incomplete.*"
+INTERRUPTED_NOTE = "\n\n**The answer was interrupted.** "
+
+
+async def next_event(events):
+    """The next stream event, or None at the end. The stream blocks on the network, so it runs in a thread."""
+    return await cl.make_async(next)(events, None)
+
+
+async def finish_answer(answer: cl.Message, sources) -> None:
+    """Add the sources link to the streamed text and save the finished message."""
+    table = sources_table(sources)
+    if table is not None:
+        answer.content = answer_with_sources(answer.content, table[0])
+        answer.elements = [cl.Text(name=table[0], content=table[1], display="side")]
+    await answer.update()
+
+
 @cl.on_message
 async def on_message(message: cl.Message):
     question = message.content.strip()
     if not question:
         return
-    demo_mode = cl.user_session.get("demo_mode")
+    if cl.user_session.get("demo_mode"):
+        events = mock_api.ask_stream(question)
+    else:
+        events = api_client.ask_stream(question, cl.user_session.get("session_id"), API_URL)
 
-    failure = None
-    async with cl.Step(name="Searching the reports", type="tool"):
-        try:
-            if demo_mode:
-                result = mock_api.ask(question)
-            else:
-                result = await cl.make_async(api_client.ask)(
-                    question, cl.user_session.get("session_id"), API_URL
-                )
-        except api_client.ChatError as error:
-            failure = error
-    if failure:
-        await cl.Message(content=f"**Could not get an answer**\n\n{failure}").send()
+    answer = cl.Message(content="")
+    sources = []
+    try:
+        async with cl.Step(name="Searching the reports", type="tool"):
+            event = await next_event(events)  # the contract sends the sources first
+        while event is not None:
+            if event.kind == "sources":
+                sources = event.data
+            elif event.kind == "token":
+                await answer.stream_token(event.data["text"])
+            event = await next_event(events)
+    except api_client.ChatError as failure:
+        if answer.content:  # part of the answer is already on screen: keep it and say what happened
+            answer.content += INTERRUPTED_NOTE + str(failure)
+            await answer.update()
+        else:
+            await cl.Message(content=f"**Could not get an answer**\n\n{failure}").send()
         return
+    except asyncio.CancelledError:  # the Stop button: keep what was written, and save it in the history
+        if answer.content:
+            answer.content += STOPPED_NOTE
+            await answer.update()
+        raise
+    finally:
+        try:
+            events.close()  # lets the HTTP stream close
+        except ValueError:
+            pass  # Stop was pressed while a read is still waiting in its thread: the stream closes when that read returns
 
-    table = sources_table(result.sources)
-    name = table[0] if table else None
-    elements = [cl.Text(name=table[0], content=table[1], display="side")] if table else []
-    await cl.Message(content=answer_with_sources(result.answer, name), elements=elements).send()
+    if not answer.content:
+        await cl.Message(content="The API sent no answer. Try asking again.").send()
+        return
+    await finish_answer(answer, sources)

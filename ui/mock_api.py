@@ -12,9 +12,13 @@ Owner: UI role.
 """
 
 import re
+import time
+from collections.abc import Iterator
 from dataclasses import dataclass
 
-from api_client import ChatResult
+from api_client import ChatResult, StreamEvent
+
+WORD_DELAY_SECONDS = 0.04  # pause between words, so the demo reads like a live answer
 
 DEMO_LABEL = "**Demo answer, taken from the team's question bank.**"
 
@@ -165,3 +169,13 @@ def ask(question: str) -> ChatResult:
         f"{DEMO_LABEL}\n\nDemo mode only knows the {len(EXAMPLES)} example questions on the "
         "first screen. Turn it off to send your own question to the API."
     )
+
+
+def ask_stream(question: str, delay: float = WORD_DELAY_SECONDS) -> Iterator[StreamEvent]:
+    """The same answer as ask(), delivered as the API's stream: sources, a few words at a time, done."""
+    result = ask(question)
+    yield StreamEvent("sources", list(result.sources))
+    for piece in re.findall(r"\S+\s*", result.answer):
+        time.sleep(delay)
+        yield StreamEvent("token", {"text": piece})
+    yield StreamEvent("done", {})

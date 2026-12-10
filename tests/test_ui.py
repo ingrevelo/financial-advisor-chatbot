@@ -61,46 +61,135 @@ def fake_post(status=200, json=None, content=None, error=None):
     return post
 
 
-def test_ask_sends_the_contract_and_parses_sources(monkeypatch):
+def sse(*events):
+    """The bytes of a stream with these (event, data) pairs; data is JSON-encoded."""
+    return "".join(f"event: {kind}\ndata: {json.dumps(data)}\n\n" for kind, data in events).encode()
+
+
+GOOD_STREAM = sse(
+    ("sources", [{"ticker": "NTAP", "page": 55}]),
+    ("token", {"text": "4"}),
+    ("token", {"text": "2"}),
+    ("done", {}),
+)
+
+
+def fake_stream(status=200, content=b"", json_body=None, error=None, seen=None):
+    """Stands in for httpx.stream: a context manager that yields the response (or fails on entry)."""
+    import contextlib
+
+    @contextlib.contextmanager
+    def stream(method, url, **kwargs):
+        if seen is not None:
+            seen.update(method=method, url=url, body=kwargs["json"], headers=kwargs["headers"])
+        if error:
+            raise error
+        request = httpx.Request(method, url)
+        if json_body is not None:
+            yield httpx.Response(status, json=json_body, request=request)
+        else:
+            yield httpx.Response(status, content=content, request=request)
+
+    return stream
+
+
+def run_stream(monkeypatch, stream):
+    monkeypatch.setattr(api_client.httpx, "stream", stream)
+    return list(api_client.ask_stream("question?", "abc", "http://api:8000"))
+
+
+def test_ask_stream_sends_the_contract_and_yields_the_events_in_order(monkeypatch):
     seen = {}
 
-    def post(url, **kwargs):
-        seen.update(url=url, body=kwargs["json"])
-        body = {"answer": "42", "sources": [{"ticker": "NTAP", "page": 55}]}
-        return httpx.Response(200, json=body, request=httpx.Request("POST", url))
+    events = run_stream(monkeypatch, fake_stream(content=GOOD_STREAM, seen=seen))
 
-    monkeypatch.setattr(api_client.httpx, "post", post)
+    assert seen["method"] == "POST" and seen["url"] == "http://api:8000/chat"
+    assert seen["body"] == {"question": "question?", "session_id": "abc"}
+    assert seen["headers"]["Accept"] == "text/event-stream"
+    assert [(e.kind, e.data) for e in events] == [
+        ("sources", [{"ticker": "NTAP", "page": 55}]),
+        ("token", {"text": "4"}),
+        ("token", {"text": "2"}),
+        ("done", {}),
+    ]
 
-    result = api_client.ask("question?", "abc", "http://api:8000/")
 
-    assert seen == {
-        "url": "http://api:8000/chat",
-        "body": {"question": "question?", "session_id": "abc"},
-    }
-    assert result.answer == "42"
-    assert result.sources == ({"ticker": "NTAP", "page": 55},)
+def test_the_trailing_slash_of_the_api_url_is_ignored(monkeypatch):
+    seen = {}
+    monkeypatch.setattr(api_client.httpx, "stream", fake_stream(content=GOOD_STREAM, seen=seen))
+
+    list(api_client.ask_stream("q?", "abc", "http://api:8000/"))
+
+    assert seen["url"] == "http://api:8000/chat"
+
+
+def test_parse_sse_follows_the_format_rules():
+    lines = [
+        ": a comment line",
+        "event: token",
+        'data: {"text":',
+        'data: "joined"}',  # a second data line continues the first, joined with a newline
+        "",
+        "event: ping",  # an event kind we do not know is skipped
+        "data: {}",
+        "",
+        "event: done",
+        "data: {}",
+        "",
+    ]
+
+    events = list(api_client.parse_sse(lines))
+
+    assert [(e.kind, e.data) for e in events] == [("token", {"text": "joined"}), ("done", {})]
+
+
+def test_a_last_event_without_its_blank_line_is_still_delivered():
+    events = list(api_client.parse_sse(["event: done", "data: {}"]))
+
+    assert [e.kind for e in events] == ["done"]
 
 
 @pytest.mark.parametrize(
-    "post, expected",
+    "stream, expected",
     [
-        (fake_post(error=httpx.ConnectError("refused")), "Cannot reach the API"),
-        (fake_post(error=httpx.ReadTimeout("slow")), "took too long"),
-        (fake_post(status=500, json={}), "HTTP 500"),
-        (fake_post(content=b"<html>"), "not valid JSON"),
-        (fake_post(json={"sources": []}), "does not contain an answer"),
-        (fake_post(json={"answer": "a", "sources": ["x"]}), "invalid list of sources"),
+        (fake_stream(error=httpx.ConnectError("refused")), "Cannot reach the API"),
+        (fake_stream(error=httpx.ReadTimeout("slow")), "took too long"),
+        (fake_stream(status=500, json_body={}), "HTTP 500"),
+        (fake_stream(content=b"event: sources\ndata: <html>\n\n"), "not valid JSON"),
+        (fake_stream(content=sse(("sources", {"a": 1}))), "invalid list of sources"),
+        (fake_stream(content=sse(("sources", []), ("token", {"text": 5}))), "invalid piece of the answer"),
+        (fake_stream(content=sse(("sources", []), ("token", {"text": "partial"}))), "cut off"),
+        (fake_stream(content=b""), "cut off"),
     ],
 )
-def test_ask_explains_every_failure(monkeypatch, post, expected):
-    monkeypatch.setattr(api_client.httpx, "post", post)
-
+def test_ask_stream_explains_every_failure(monkeypatch, stream, expected):
     with pytest.raises(api_client.ChatError, match=expected):
-        api_client.ask("question?", "abc", "http://api:8000")
+        run_stream(monkeypatch, stream)
 
 
-def error_post(status, body):
-    return fake_post(status=status, json=body)
+def test_an_error_event_in_the_middle_of_the_answer_uses_the_codes_wording(monkeypatch):
+    stream = fake_stream(
+        content=sse(
+            ("sources", []),
+            ("token", {"text": "Total net"}),
+            ("error", {"code": "upstream_timeout", "message": "The answer took longer than 60 seconds."}),
+        )
+    )
+    seen_tokens = []
+
+    monkeypatch.setattr(api_client.httpx, "stream", stream)
+    with pytest.raises(api_client.ChatError, match="too long"):
+        for event in api_client.ask_stream("q?", "abc", "http://api:8000"):
+            seen_tokens.append(event.kind)
+
+    assert seen_tokens == ["sources", "token"]  # what arrived before the failure was delivered
+
+
+def test_an_error_event_with_an_unknown_code_shows_its_message(monkeypatch):
+    stream = fake_stream(content=sse(("error", {"code": "quota_exceeded", "message": "The daily quota is used up."})))
+
+    with pytest.raises(api_client.ChatError, match="The daily quota is used up."):
+        run_stream(monkeypatch, stream)
 
 
 @pytest.mark.parametrize(
@@ -117,20 +206,18 @@ def error_post(status, body):
 )
 def test_each_api_error_code_gets_its_own_wording(monkeypatch, code, expected):
     body = {"error": {"code": code, "message": "technical detail"}}
-    monkeypatch.setattr(api_client.httpx, "post", error_post(503, body))
 
     with pytest.raises(api_client.ChatError, match=expected) as raised:
-        api_client.ask("question?", "abc", "http://api:8000")
+        run_stream(monkeypatch, fake_stream(status=503, json_body=body))
 
     assert "HTTP" not in str(raised.value) and "technical detail" not in str(raised.value)
 
 
 def test_an_unknown_error_code_shows_the_message_from_the_api(monkeypatch):
     body = {"error": {"code": "quota_exceeded", "message": "The daily quota is used up."}}
-    monkeypatch.setattr(api_client.httpx, "post", error_post(429, body))
 
     with pytest.raises(api_client.ChatError, match="The daily quota is used up."):
-        api_client.ask("question?", "abc", "http://api:8000")
+        run_stream(monkeypatch, fake_stream(status=429, json_body=body))
 
 
 @pytest.mark.parametrize(
@@ -143,10 +230,25 @@ def test_an_unknown_error_code_shows_the_message_from_the_api(monkeypatch):
     ],
 )
 def test_an_error_body_outside_the_contract_falls_back_to_the_status(monkeypatch, body):
-    monkeypatch.setattr(api_client.httpx, "post", error_post(502, body))
-
     with pytest.raises(api_client.ChatError, match="HTTP 502"):
-        api_client.ask("question?", "abc", "http://api:8000")
+        run_stream(monkeypatch, fake_stream(status=502, json_body=body))
+
+
+def test_the_demo_streams_its_answer_word_by_word_and_ends_with_done():
+    events = list(mock_api.ask_stream(mock_api.EXAMPLE_QUESTIONS[0], delay=0))
+
+    kinds = [e.kind for e in events]
+    assert kinds[0] == "sources" and kinds[-1] == "done" and kinds.count("token") > 5
+    text = "".join(e.data["text"] for e in events if e.kind == "token")
+    assert text == mock_api.ask(mock_api.EXAMPLE_QUESTIONS[0]).answer
+    assert events[0].data == list(mock_api.ask(mock_api.EXAMPLE_QUESTIONS[0]).sources)
+
+
+def test_the_demo_streams_a_refusal_with_no_sources():
+    events = list(mock_api.ask_stream("Should I buy Apple stock right now?", delay=0))
+
+    assert events[0].kind == "sources" and events[0].data == []
+    assert "recommend buying" in "".join(e.data["text"] for e in events if e.kind == "token")
 
 
 def test_demo_mode_labels_answers_and_only_cites_known_examples():
