@@ -31,9 +31,9 @@ The UI sends a question as JSON. The API answers with a stream of
 [Server-Sent Events](https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events)
 (`Content-Type: text/event-stream`).
 
-> **Status:** the request validation and the error format are live. The stream
-> itself arrives with API-4 (mock pipeline) and API-5 (streaming); until then a
-> valid request ends in a 500 `internal_error`.
+> **Status:** the request validation, the error format and the
+> [mock pipeline](#mock-mode) are live. The HTTP stream arrives with API-5; until
+> then a valid request ends in a 500 `internal_error`.
 
 ### Request
 
@@ -187,6 +187,28 @@ their original details are not returned to the client.
 
 The UI's wording for each code is in [`ui/api_client.py`](../ui/api_client.py),
 and a test checks that both lists match.
+
+### Mock mode
+
+`PIPELINE_MODE=mock` (the default; set it in `.env`) answers every question with
+the same sample sources and tokens, with a short pause between them. It needs no
+OpenAI key and no database (`DATABASE_URL` must still be set, as in
+`.env.example`, but nothing connects to it). `PIPELINE_MODE=real` switches to the real pipeline.
+
+To simulate a failure, put a marker anywhere in the question:
+
+| Marker | What happens |
+|---|---|
+| `mock:<code>` | Fails before the first event |
+| `mock:<code>:midstream` | Fails after `sources` and one `token` |
+
+`<code>` is `pipeline_unavailable`, `upstream_rate_limited`, `llm_error`,
+`retrieval_error`, `upstream_timeout` or `internal_error`. For example:
+`What were Apple's net sales? mock:upstream_timeout:midstream`.
+`invalid_request` needs no marker: send an empty question.
+
+The markers act on the pipeline; how each failure looks over HTTP (status code
+or `error` event) is API-5 and API-3.
 
 ### Try it
 

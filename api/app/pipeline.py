@@ -12,6 +12,7 @@ framework-free.
 Owner: RAG pipeline role.
 """
 
+from app.mock_pipeline import MockPipeline
 from app.rag import (
     RAG_ERROR_CODES,
     AnswerType,
@@ -48,15 +49,16 @@ __all__ = [
 
 
 def build_pipeline(settings: Settings) -> RagPipeline:
-    """Build the real RAG pipeline from the API's settings. Called once at startup.
+    """Build the pipeline PIPELINE_MODE asks for. Called once at startup.
 
-    Not available yet: the retriever and the generator are still to be written,
-    so for now it always raises. Until then, use a mock
-    that satisfies `RagPipeline`.
+    "mock" returns the mock pipeline. "real" is not available yet: the retriever
+    and the generator are still to be written.
 
     Raises:
-        RagError: with code "pipeline_unavailable".
+        RagError: with code "pipeline_unavailable", in real mode.
     """
+    if settings.pipeline_mode == "mock":
+        return MockPipeline()
     raise RagError(
         "pipeline_unavailable",
         "The real RAG pipeline is not implemented yet: the retriever and the generator "
