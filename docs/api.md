@@ -31,9 +31,9 @@ The UI sends a question as JSON. The API answers with a stream of
 [Server-Sent Events](https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events)
 (`Content-Type: text/event-stream`).
 
-> **Status:** the request validation is live. The stream itself arrives with
-> API-4 (mock pipeline) and API-5 (streaming); until then a valid request ends in
-> a 500.
+> **Status:** the request validation and the error format are live. The stream
+> itself arrives with API-4 (mock pipeline) and API-5 (streaming); until then a
+> valid request ends in a 500 `internal_error`.
 
 ### Request
 
@@ -144,12 +144,44 @@ field.
 }
 ```
 
-The error codes, shared by the 4xx/5xx body and the `error` event, are
-`invalid_request`, `pipeline_unavailable`, `upstream_rate_limited`, `llm_error`,
-`retrieval_error`, `upstream_timeout` and `internal_error`. When each one is
-sent is defined in API-3. The UI's wording for each code is in
-[`ui/api_client.py`](../ui/api_client.py), and a test checks that both lists
-match.
+### Errors
+
+Every error leaves the API in one format, `{"error": {"code", "message"}}`, and
+never with a stack trace. The code is in
+[`api/app/errors.py`](../api/app/errors.py).
+
+- **Before the stream starts**, the error is a normal HTTP response with the
+  status of its code and the body above.
+- **Once the stream has started**, the status is already 200, so the error is
+  the last event of the stream: `event: error` with `data: {"code", "message"}`.
+  No `done` follows it.
+
+| Status | `code` | When |
+|---|---|---|
+| 422 | `invalid_request` | The request breaks the rules above: empty or too long question, a missing field, a body that is not JSON. |
+| 503 | `pipeline_unavailable` | The pipeline is not built or not ready. |
+| 503 | `upstream_rate_limited` | OpenAI rejected a call because of rate limits. |
+| 502 | `llm_error` | The chat model call failed, or returned something the pipeline cannot use. |
+| 502 | `retrieval_error` | Retrieval failed: embedding the question or querying the vector store. |
+| 504 | `upstream_timeout` | A call to OpenAI or to the database took longer than its limit. |
+| 500 | `internal_error` | Anything else. The message is fixed (`Something failed inside the API.`); the details go to the API's log. |
+
+The five codes in the middle come from the RAG pipeline, which raises
+`RagError(code, message)` (see [`rag-contract.md`](rag-contract.md#errors)); the
+API passes its `code` and `message` on unchanged. A route that does not exist or
+a wrong method keeps its status (404, 405) with code `invalid_request`.
+
+```json
+{
+  "error": {
+    "code": "upstream_timeout",
+    "message": "The answer took longer than 60 seconds."
+  }
+}
+```
+
+The UI's wording for each code is in [`ui/api_client.py`](../ui/api_client.py),
+and a test checks that both lists match.
 
 ### Try it
 

@@ -217,4 +217,21 @@ CHAT_RESPONSES = {
         "description": "Invalid request: empty or too long question, or a missing field. Code `invalid_request`.",
         "content": {"application/json": {"schema": _ref(ErrorResponse)}},
     },
+    # The status of each code is in app/errors.py (STATUS_BY_CODE).
+    500: {
+        "description": "Unexpected failure inside the API. Code `internal_error`.",
+        "content": {"application/json": {"schema": _ref(ErrorResponse)}},
+    },
+    502: {
+        "description": "The chat model or the retrieval failed. Code `llm_error` or `retrieval_error`.",
+        "content": {"application/json": {"schema": _ref(ErrorResponse)}},
+    },
+    503: {
+        "description": "The pipeline is not available, or OpenAI rate-limited it. Code `pipeline_unavailable` or `upstream_rate_limited`.",
+        "content": {"application/json": {"schema": _ref(ErrorResponse)}},
+    },
+    504: {
+        "description": "OpenAI or the database took too long. Code `upstream_timeout`.",
+        "content": {"application/json": {"schema": _ref(ErrorResponse)}},
+    },
 }
