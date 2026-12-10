@@ -218,6 +218,9 @@ docker compose logs -f api        # follow one service's logs
 docker compose up -d --build api  # rebuild one service after a code change
 docker compose down               # stop everything (the database volume is kept)
 
+# Demo mode only: start the UI alone, without waiting for the API or the database
+UI_MOCK=true docker compose up -d --no-deps ui
+
 # Ingestion is a one-off job: it never starts with `up`
 docker compose --profile ingestion run --rm ingestion
 docker compose --profile ingestion run --rm ingestion python scripts/<script>.py
