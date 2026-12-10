@@ -6,21 +6,62 @@ sources (company, year, page).
 
 Run locally with:  chainlit run app.py
 Demo mode (no API needed):  set UI_MOCK=true, or use the switch in the chat settings.
+Accounts (optional):  set AUTH_URL and CHAINLIT_AUTH_SECRET to ask for a login.
+History (optional):  set HISTORY_DATABASE_URL to keep each user's conversations.
+Both are off by default, so a plain `chainlit run app.py` behaves as before.
 
 Owner: UI role (see README "Role split").
 """
 
+import logging
 import os
-import uuid
 
 import chainlit as cl
 from chainlit.input_widget import Switch
 
+import accounts
 import api_client
+import history
 import mock_api
+
+logger = logging.getLogger(__name__)
 
 API_URL = os.getenv("API_URL", "http://localhost:8000")
 MOCK_BY_DEFAULT = os.getenv("UI_MOCK", "false").strip().lower() in ("1", "true", "yes")
+AUTH_URL = os.getenv("AUTH_URL", "").strip().rstrip("/")
+HISTORY_DATABASE_URL = os.getenv("HISTORY_DATABASE_URL", "").strip()
+
+if AUTH_URL:
+    from chainlit.server import app as chainlit_app
+
+    @cl.password_auth_callback
+    async def authenticate(username: str, password: str):
+        try:
+            account = await cl.make_async(accounts.login)(username, password, AUTH_URL)
+        except accounts.AuthUnavailable:
+            logger.exception("The auth service at %s failed", AUTH_URL)
+            raise  # the login form then says "Unable to sign in", not "wrong password"
+        if account is None:
+            return None
+        return cl.User(
+            identifier=account.username,
+            metadata={"user_id": account.id, "display_name": account.display_name},
+        )
+
+    # Chainlit ends its route table with a catch-all that serves the app, so the
+    # sign-up page has to go in front of it.
+    chainlit_app.router.routes[0:0] = accounts.build_router(AUTH_URL).routes
+
+if HISTORY_DATABASE_URL:
+
+    @cl.on_app_startup
+    async def create_history_tables():
+        await history.create_schema(HISTORY_DATABASE_URL)
+
+    @cl.data_layer
+    def history_data_layer():
+        return history.build_data_layer(HISTORY_DATABASE_URL)
+
 
 # One starter card per example question, titled as in mock_api.
 STARTER_LABELS = tuple(example.label for example in mock_api.EXAMPLES)
@@ -62,9 +103,10 @@ def answer_with_sources(answer: str, name: str | None) -> str:
     return answer if name is None else f"{answer}\n\n{name}"
 
 
-@cl.on_chat_start
-async def on_chat_start():
-    cl.user_session.set("session_id", str(uuid.uuid4()))
+async def start_session():
+    # The API keys its chat history on session_id, and the contract says to send
+    # Chainlit's thread id: a resumed conversation then keeps its context.
+    cl.user_session.set("session_id", cl.context.session.thread_id)
     settings = await cl.ChatSettings(
         [
             Switch(
@@ -76,6 +118,16 @@ async def on_chat_start():
         ]
     ).send()
     cl.user_session.set("demo_mode", settings["demo_mode"])
+
+
+@cl.on_chat_start
+async def on_chat_start():
+    await start_session()
+
+
+@cl.on_chat_resume
+async def on_chat_resume(thread):
+    await start_session()
 
 
 @cl.on_settings_update

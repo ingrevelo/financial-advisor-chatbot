@@ -40,9 +40,12 @@ def _load_ui_module(name, filename):
     return module
 
 
-# api_client first (mock_api and app import it), then mock_api, then app.
+# api_client first (mock_api and app import it), then mock_api, accounts and
+# history (app imports them), then app.
 api_client = _load_ui_module("api_client", "api_client.py")
 mock_api = _load_ui_module("mock_api", "mock_api.py")
+_load_ui_module("accounts", "accounts.py")
+_load_ui_module("history", "history.py")
 app = _load_ui_module("ui_app", "app.py")
 
 

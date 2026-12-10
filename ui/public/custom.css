@@ -295,3 +295,20 @@ body {
   background: hsl(var(--muted));
   color: hsl(var(--muted-foreground));
 }
+
+/* ---------- Sign-in page ---------- */
+#account-links {
+  margin-top: 16px;
+  font-size: 14px;
+  text-align: center;
+}
+#account-links a {
+  color: var(--azure-ink);
+  text-decoration: underline;
+}
+#account-links .account-note {
+  margin-bottom: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--mist);
+  color: var(--ink);
+}

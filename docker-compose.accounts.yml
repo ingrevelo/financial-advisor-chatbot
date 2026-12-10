@@ -1,0 +1,40 @@
+# =====================================================================
+# Accounts and per-user history (optional layer on top of docker-compose.yml).
+#
+#   docker compose -f docker-compose.yml -f docker-compose.override.yml \
+#                  -f docker-compose.accounts.yml up
+#
+# Adds the auth service and turns on login + saved conversations in the UI.
+# Naming a file with -f stops Compose from loading docker-compose.override.yml
+# on its own, hence it is listed too (leave it out if you do not want the DB port).
+#
+# Needs two secrets in .env (see .env.example): AUTH_JWT_SECRET and
+# CHAINLIT_AUTH_SECRET. Compose refuses to start without them.
+# =====================================================================
+
+services:
+  auth:
+    build: ./auth
+    environment:
+      AUTH_JWT_SECRET: ${AUTH_JWT_SECRET:?set AUTH_JWT_SECRET in .env (32+ random characters)}
+      AUTH_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-fact}:${POSTGRES_PASSWORD:-fact}@db:5432/${POSTGRES_DB:-fact}
+      AUTH_ALLOW_REGISTRATION: ${AUTH_ALLOW_REGISTRATION:-true}
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
+  ui:
+    environment:
+      AUTH_URL: http://auth:8001
+      HISTORY_DATABASE_URL: postgresql://${POSTGRES_USER:-fact}:${POSTGRES_PASSWORD:-fact}@db:5432/${POSTGRES_DB:-fact}
+      CHAINLIT_AUTH_SECRET: ${CHAINLIT_AUTH_SECRET:?set CHAINLIT_AUTH_SECRET in .env (32+ random characters)}
+    depends_on:
+      auth:
+        condition: service_healthy
