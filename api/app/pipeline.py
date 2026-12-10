@@ -1,29 +1,64 @@
 """
-RAG pipeline — the core of the inference phase.
+Entry point of the RAG pipeline for the API (contract B).
 
-Responsibilities (to be implemented in Milestone 5):
-  1. Embed the user's question with the same model used at ingestion time.
-  2. Retrieve the top-K most similar chunks from the vector store (retriever).
-  3. Build a grounded prompt (system instructions + question + chunks).
-  4. Call the generator (GPT) and return the answer together with its sources.
+The API imports everything it needs from this module: the contract types,
+re-exported from `app.rag.contract`, and `build_pipeline`, which the FastAPI
+lifespan calls once at startup. docs/rag-contract.md describes the contract.
 
-Owner: RAG pipeline role (see README "Role split").
+This is the composition root: the only pipeline module that may import the
+API's configuration (`app.settings`). Everything under `app.rag` stays
+framework-free.
+
+Owner: RAG pipeline role.
 """
 
-from dataclasses import dataclass, field
+from app.rag import (
+    RAG_ERROR_CODES,
+    AnswerType,
+    ConversationTurn,
+    Done,
+    PipelineEvent,
+    RagError,
+    RagErrorCode,
+    RagPipeline,
+    RetrievalFilters,
+    RetrievedChunk,
+    Source,
+    Sources,
+    Token,
+)
+from app.settings import Settings
+
+__all__ = [
+    "RAG_ERROR_CODES",
+    "AnswerType",
+    "ConversationTurn",
+    "Done",
+    "PipelineEvent",
+    "RagError",
+    "RagErrorCode",
+    "RagPipeline",
+    "RetrievalFilters",
+    "RetrievedChunk",
+    "Source",
+    "Sources",
+    "Token",
+    "build_pipeline",
+]
 
 
-@dataclass
-class Answer:
-    """Structured result returned to the API layer."""
+def build_pipeline(settings: Settings) -> RagPipeline:
+    """Build the real RAG pipeline from the API's settings. Called once at startup.
 
-    answer: str
-    sources: list[dict] = field(default_factory=list)  # [{company, year, page, ...}]
+    Not available yet: the retriever and the generator are still to be written,
+    so for now it always raises. Until then, use a mock
+    that satisfies `RagPipeline`.
 
-
-def answer_question(question: str, session_id: str | None = None) -> Answer:
-    """Run the RAG pipeline for a single question.
-
-    NOTE: Placeholder. Wire up retriever + generator here (Milestone 5).
+    Raises:
+        RagError: with code "pipeline_unavailable".
     """
-    raise NotImplementedError("RAG pipeline not implemented yet (Milestone 5).")
+    raise RagError(
+        "pipeline_unavailable",
+        "The real RAG pipeline is not implemented yet: the retriever and the generator "
+        "are still pending.",
+    )
