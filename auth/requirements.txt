@@ -1,0 +1,10 @@
+# Auth service dependencies.
+fastapi
+uvicorn[standard]
+pydantic
+pydantic-settings
+sqlalchemy>=2.0.28,<3
+argon2-cffi>=23.1
+PyJWT>=2.8,<3
+# Postgres driver (the URL is postgresql+psycopg://...). SQLite needs nothing extra.
+psycopg[binary]>=3.1
