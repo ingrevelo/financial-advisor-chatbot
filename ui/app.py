@@ -143,11 +143,6 @@ STOPPED_NOTE = "\n\n*Stopped. The answer is incomplete.*"
 INTERRUPTED_NOTE = "\n\n**The answer was interrupted.** "
 
 
-async def next_event(events):
-    """The next stream event, or None at the end. The stream blocks on the network, so it runs in a thread."""
-    return await cl.make_async(next)(events, None)
-
-
 async def finish_answer(answer: cl.Message, sources) -> None:
     """Add the sources link to the streamed text and save the finished message."""
     table = sources_table(sources)
@@ -171,7 +166,7 @@ async def on_message(message: cl.Message):
     sources = []
     try:
         async with cl.Step(name="Searching the reports", type="tool"):
-            event = await next_event(events)  # the contract sends the sources first
+            event = await anext(events, None)  # the contract sends the sources first
         while event is not None:
             if event.kind == "sources":
                 sources = event.data
@@ -179,7 +174,7 @@ async def on_message(message: cl.Message):
                 await answer.stream_token(event.data["text"])
             elif event.kind == "done" and event.data.get("answer_type") in ("not_found", "out_of_scope"):
                 sources = []
-            event = await next_event(events)
+            event = await anext(events, None)
     except api_client.ChatError as failure:
         if answer.content:  # part of the answer is already on screen: keep it and say what happened
             answer.content += INTERRUPTED_NOTE + str(failure)
@@ -193,7 +188,7 @@ async def on_message(message: cl.Message):
             await finish_answer(answer, sources)
         raise
     finally:
-        events.close()  # frees the worker thread and tells the API to stop, even mid-read
+        await events.aclose()  # closes the HTTP response, including when Stop cancels a read
 
     if not answer.content:
         await cl.Message(content="The API sent no answer. Try asking again.").send()

@@ -14,8 +14,7 @@ Owner: UI role.
 
 import json
 import re
-import threading
-from collections.abc import Iterable, Iterator
+from collections.abc import AsyncIterable, AsyncIterator, Iterable, Iterator
 from dataclasses import dataclass
 from typing import Any
 
@@ -54,75 +53,42 @@ class ChatError(Exception):
     """A failure that the UI can explain to the user."""
 
 
-class ChatStream:
-    """The events of one answer, as an iterator that close() can stop from another thread.
+async def ask_stream(question: str, session_id: str, api_url: str) -> AsyncIterator[StreamEvent]:
+    """Post a question and yield its SSE events until done or an error.
 
-    The UI reads the stream in a worker thread. When the user presses Stop, the
-    event loop calls close(): that closes the HTTP response, which frees the
-    thread even while it waits for the next word, and tells the API to stop
-    generating. A closed stream ends quietly instead of raising.
+    The async client lets Chainlit cancel a blocked read when the user presses
+    Stop. Exiting this generator closes the response in the same event loop.
     """
-
-    def __init__(self, question: str, session_id: str, api_url: str):
-        self._question, self._session_id, self._api_url = question, session_id, api_url
-        self._closed = threading.Event()
-        self._response: httpx.Response | None = None
-        self._events = self._read()
-
-    def __iter__(self) -> "ChatStream":
-        return self
-
-    def __next__(self) -> StreamEvent:
-        return next(self._events)
-
-    def close(self) -> None:
-        self._closed.set()
-        response = self._response
-        if response is not None:
-            response.close()
-
-    def _read(self) -> Iterator[StreamEvent]:
-        """Yield the events up to "done". Raises ChatError for anything else, unless closed."""
-        try:
-            with httpx.stream(
+    response_started = False
+    try:
+        async with httpx.AsyncClient(timeout=httpx.Timeout(CHAT_TIMEOUT_SECONDS)) as client:
+            async with client.stream(
                 "POST",
-                f"{self._api_url.rstrip('/')}/chat",
-                json={"question": self._question, "session_id": self._session_id},
+                f"{api_url.rstrip('/')}/chat",
+                json={"question": question, "session_id": session_id},
                 headers={"Accept": "text/event-stream"},
-                timeout=httpx.Timeout(CHAT_TIMEOUT_SECONDS),
             ) as response:
-                self._response = response
+                response_started = True
                 if response.is_error:
-                    response.read()
+                    await response.aread()
                     raise ChatError(error_text(response))
-                for event in parse_sse(iter_sse_lines(response.iter_text())):
-                    if self._closed.is_set():
-                        return
+                async for event in parse_sse_async(
+                    iter_sse_lines_async(response.aiter_text())
+                ):
                     yield event
                     if event.kind == "done":
                         return
-                if not self._closed.is_set():
-                    raise ChatError("The answer was cut off before it finished. Try asking again.")
-        except httpx.TimeoutException as error:
-            if not self._closed.is_set():
-                raise ChatError(
-                    "The API took too long to answer. Please try again or ask a narrower question."
-                ) from error
-        except (httpx.HTTPError, httpx.StreamError) as error:
-            if self._closed.is_set():
-                return  # we closed the response ourselves, so the read failing is expected
-            if self._response is None:
-                raise ChatError(f"Cannot reach the API at {self._api_url}. Is it running?") from error
-            raise ChatError("The connection to the API was lost while it was answering. Try again.") from error
-
-
-def ask_stream(question: str, session_id: str, api_url: str) -> ChatStream:
-    """Send one question and return its stream of events (see ChatStream).
-
-    Iterating ends after "done". It raises ChatError for a refused request, an
-    "error" event, a stream that stops before "done", or an unreachable API.
-    """
-    return ChatStream(question, session_id, api_url)
+                raise ChatError("The answer was cut off before it finished. Try asking again.")
+    except ChatError:
+        raise
+    except httpx.TimeoutException as error:
+        raise ChatError(
+            "The API took too long to answer. Please try again or ask a narrower question."
+        ) from error
+    except (httpx.HTTPError, httpx.StreamError) as error:
+        if not response_started:
+            raise ChatError(f"Cannot reach the API at {api_url}. Is it running?") from error
+        raise ChatError("The connection to the API was lost while it was answering. Try again.") from error
 
 
 LINE_BREAK = re.compile(r"\r\n|\r|\n")
@@ -151,6 +117,24 @@ def iter_sse_lines(chunks: Iterable[str]) -> Iterator[str]:
         yield buffer.removesuffix("\r")
 
 
+async def iter_sse_lines_async(chunks: AsyncIterable[str]) -> AsyncIterator[str]:
+    """Split decoded async response chunks using SSE's CR, LF and CRLF rules."""
+    buffer, first = "", True
+    async for chunk in chunks:
+        if first:
+            chunk, first = chunk.removeprefix("\ufeff"), False
+        buffer += chunk
+        start = 0
+        while match := LINE_BREAK.search(buffer, start):
+            if match.group() == "\r" and match.end() == len(buffer):
+                break
+            yield buffer[start : match.start()]
+            start = match.end()
+        buffer = buffer[start:]
+    if buffer:
+        yield buffer.removesuffix("\r")
+
+
 def parse_sse(lines: Iterable[str]) -> Iterator[StreamEvent]:
     """Turn the lines of an event stream into events.
 
@@ -162,6 +146,21 @@ def parse_sse(lines: Iterable[str]) -> Iterator[StreamEvent]:
     """
     kind, data_lines = None, []
     for line in lines:
+        if line == "":
+            event = _build_event(kind, data_lines)
+            kind, data_lines = None, []
+            if event:
+                yield event
+        elif line.startswith("event:"):
+            kind = line[len("event:") :].strip()
+        elif line.startswith("data:"):
+            data_lines.append(line[len("data:") :].removeprefix(" "))
+
+
+async def parse_sse_async(lines: AsyncIterable[str]) -> AsyncIterator[StreamEvent]:
+    """Parse async SSE lines using the same event rules as `parse_sse`."""
+    kind, data_lines = None, []
+    async for line in lines:
         if line == "":
             event = _build_event(kind, data_lines)
             kind, data_lines = None, []

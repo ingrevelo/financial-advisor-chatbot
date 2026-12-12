@@ -25,30 +25,27 @@ class ScriptedStream:
         self._events, self._end = list(events), end
         self.closed = False
 
-    def __iter__(self):
+    def __aiter__(self):
         return self
 
-    def __next__(self):
+    async def __anext__(self):
         if self._events:
             return self._events.pop(0)
         if self._end is not None:
             raise self._end
-        raise StopIteration
+        raise StopAsyncIteration
 
-    def close(self):
+    async def aclose(self):
         self.closed = True
 
 
 class BlockedStream(ScriptedStream):
     """Delivers its events, then waits forever, like an API that stopped answering."""
 
-    def __next__(self):
+    async def __anext__(self):
         if self._events:
             return self._events.pop(0)
-        import threading
-
-        threading.Event().wait(5)
-        raise StopIteration
+        await asyncio.Event().wait()
 
 
 class FakeMessage:
@@ -99,7 +96,6 @@ def chat(monkeypatch):
     monkeypatch.setattr(app.cl, "Text", lambda name, content, display: SimpleNamespace(name=name, content=content))
     monkeypatch.setattr(app.cl, "user_session", session)
 
-    monkeypatch.setattr(app.cl, "make_async", lambda function: lambda *args: asyncio.to_thread(function, *args))
     return SimpleNamespace(session=session, messages=FakeMessage.sent)
 
 

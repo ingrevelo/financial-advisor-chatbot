@@ -5,6 +5,7 @@ Tests for the Chainlit UI (no API or network needed).
     pytest tests/test_ui.py
 """
 
+import asyncio
 import importlib.util
 import json
 import os
@@ -18,6 +19,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 UI_DIR = ROOT / "ui"
 EVAL_DIR = ROOT / "tests" / "eval"
+REAL_ASYNC_CLIENT = httpx.AsyncClient
 os.environ.setdefault("CHAINLIT_APP_ROOT", str(UI_DIR))  # keep Chainlit from writing files in the cwd
 
 
@@ -75,27 +77,32 @@ GOOD_STREAM = sse(
 
 
 def fake_stream(status=200, content=b"", json_body=None, error=None, seen=None):
-    """Stands in for httpx.stream: a context manager that yields the response (or fails on entry)."""
-    import contextlib
+    """Stands in for an async HTTPX stream request."""
 
-    @contextlib.contextmanager
-    def stream(method, url, **kwargs):
+    async def handler(request):
         if seen is not None:
-            seen.update(method=method, url=url, body=kwargs["json"], headers=kwargs["headers"])
+            seen.update(
+                method=request.method,
+                url=str(request.url),
+                body=json.loads(request.content),
+                headers=request.headers,
+            )
         if error:
             raise error
-        request = httpx.Request(method, url)
         if json_body is not None:
-            yield httpx.Response(status, json=json_body, request=request)
-        else:
-            yield httpx.Response(status, content=content, request=request)
+            return httpx.Response(status, json=json_body, request=request)
+        return httpx.Response(status, content=content, request=request)
 
-    return stream
+    return lambda **kwargs: REAL_ASYNC_CLIENT(transport=httpx.MockTransport(handler), **kwargs)
 
 
 def run_stream(monkeypatch, stream):
-    monkeypatch.setattr(api_client.httpx, "stream", stream)
-    return list(api_client.ask_stream("question?", "abc", "http://api:8000"))
+    monkeypatch.setattr(api_client.httpx, "AsyncClient", stream)
+
+    async def collect():
+        return [event async for event in api_client.ask_stream("question?", "abc", "http://api:8000")]
+
+    return asyncio.run(collect())
 
 
 def test_ask_stream_sends_the_contract_and_yields_the_events_in_order(monkeypatch):
@@ -116,9 +123,7 @@ def test_ask_stream_sends_the_contract_and_yields_the_events_in_order(monkeypatc
 
 def test_the_trailing_slash_of_the_api_url_is_ignored(monkeypatch):
     seen = {}
-    monkeypatch.setattr(api_client.httpx, "stream", fake_stream(content=GOOD_STREAM, seen=seen))
-
-    list(api_client.ask_stream("q?", "abc", "http://api:8000/"))
+    run_stream(monkeypatch, fake_stream(content=GOOD_STREAM, seen=seen))
 
     assert seen["url"] == "http://api:8000/chat"
 
@@ -214,18 +219,28 @@ def test_ask_stream_explains_every_failure(monkeypatch, stream, expected):
 
 
 def test_losing_the_connection_mid_answer_is_not_reported_as_an_unreachable_api(monkeypatch):
-    import contextlib
+    class BrokenBody(httpx.AsyncByteStream):
+        async def __aiter__(self):
+            yield sse(("sources", []))
+            raise httpx.RemoteProtocolError("peer closed")
 
-    @contextlib.contextmanager
-    def stream(method, url, **kwargs):
-        response = httpx.Response(200, content=b"", request=httpx.Request(method, url))
-        response.iter_text = lambda: (_ for _ in ()).throw(httpx.RemoteProtocolError("peer closed"))
-        yield response
+        async def aclose(self):
+            pass
 
-    monkeypatch.setattr(api_client.httpx, "stream", stream)
+    async def handler(request):
+        return httpx.Response(200, stream=BrokenBody(), request=request)
+
+    monkeypatch.setattr(
+        api_client.httpx,
+        "AsyncClient",
+        lambda **kwargs: REAL_ASYNC_CLIENT(transport=httpx.MockTransport(handler), **kwargs),
+    )
+
+    async def collect():
+        return [event async for event in api_client.ask_stream("q?", "abc", "http://api:8000")]
 
     with pytest.raises(api_client.ChatError, match="connection to the API was lost") as raised:
-        list(api_client.ask_stream("q?", "abc", "http://api:8000"))
+        asyncio.run(collect())
 
     assert "http://api" not in str(raised.value)
 
@@ -240,10 +255,14 @@ def test_an_error_event_in_the_middle_of_the_answer_uses_the_codes_wording(monke
     )
     seen_tokens = []
 
-    monkeypatch.setattr(api_client.httpx, "stream", stream)
-    with pytest.raises(api_client.ChatError, match="too long"):
-        for event in api_client.ask_stream("q?", "abc", "http://api:8000"):
+    monkeypatch.setattr(api_client.httpx, "AsyncClient", stream)
+
+    async def collect():
+        async for event in api_client.ask_stream("q?", "abc", "http://api:8000"):
             seen_tokens.append(event.kind)
+
+    with pytest.raises(api_client.ChatError, match="too long"):
+        asyncio.run(collect())
 
     assert seen_tokens == ["sources", "token"]  # what arrived before the failure was delivered
 
@@ -298,7 +317,10 @@ def test_an_error_body_outside_the_contract_falls_back_to_the_status(monkeypatch
 
 
 def test_the_demo_streams_its_answer_word_by_word_and_ends_with_done():
-    events = list(mock_api.ask_stream(mock_api.EXAMPLE_QUESTIONS[0], delay=0))
+    async def collect():
+        return [event async for event in mock_api.ask_stream(mock_api.EXAMPLE_QUESTIONS[0], delay=0)]
+
+    events = asyncio.run(collect())
 
     kinds = [e.kind for e in events]
     assert kinds[0] == "sources" and kinds[-1] == "done" and kinds.count("token") > 5
@@ -307,8 +329,8 @@ def test_the_demo_streams_its_answer_word_by_word_and_ends_with_done():
     assert events[0].data == list(mock_api.ask(mock_api.EXAMPLE_QUESTIONS[0]).sources)
 
 
-def test_closing_a_stream_from_another_thread_unblocks_a_waiting_read():
-    """The Stop button closes the stream while a worker thread is stuck waiting for the next word."""
+def test_cancelling_a_stream_unblocks_a_waiting_read():
+    """The Stop button cancels the async HTTP read without waiting for the server."""
     import http.server
     import threading
     import time
@@ -332,40 +354,46 @@ def test_closing_a_stream_from_another_thread_unblocks_a_waiting_read():
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
     server.daemon_threads = True
     threading.Thread(target=server.serve_forever, daemon=True).start()
-    stream = api_client.ask_stream("q?", "abc", f"http://127.0.0.1:{server.server_port}")
-    outcome = {}
+    async def scenario():
+        events = []
 
-    def reader():
-        try:
-            outcome["events"] = [event.kind for event in stream]
-        except api_client.ChatError as error:
-            outcome["error"] = str(error)
+        async def reader():
+            async for event in api_client.ask_stream(
+                "q?", "abc", f"http://127.0.0.1:{server.server_port}"
+            ):
+                events.append(event.kind)
 
-    worker = threading.Thread(target=reader)
-    worker.start()
-    assert started.wait(5)
-    time.sleep(0.3)  # let the reader block on the next line
-    began = time.monotonic()
-    stream.close()
-    worker.join(3)
-    server.shutdown()
+        worker = asyncio.create_task(reader())
+        assert await asyncio.to_thread(started.wait, 5)
+        await asyncio.sleep(0.3)  # let the reader block on the next event
+        began = time.monotonic()
+        worker.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await worker
+        assert time.monotonic() - began < 2
+        assert events == ["sources"]
 
-    assert not worker.is_alive(), "close() did not free the waiting read"
-    assert time.monotonic() - began < 2
-    assert outcome == {"events": ["sources"]}  # a closed stream ends quietly, with no error to show
+    try:
+        asyncio.run(scenario())
+    finally:
+        server.shutdown()
 
 
 def test_closing_the_demo_stream_stops_it_early():
-    stream = mock_api.ask_stream(mock_api.EXAMPLE_QUESTIONS[0], delay=0)
-    first = next(stream)
+    async def scenario():
+        stream = mock_api.ask_stream(mock_api.EXAMPLE_QUESTIONS[0], delay=0)
+        first = await anext(stream)
+        await stream.aclose()
+        assert first.kind == "sources" and [event async for event in stream] == []
 
-    stream.close()
-
-    assert first.kind == "sources" and list(stream) == []
+    asyncio.run(scenario())
 
 
 def test_the_demo_streams_a_refusal_with_no_sources():
-    events = list(mock_api.ask_stream("Should I buy Apple stock right now?", delay=0))
+    async def collect():
+        return [event async for event in mock_api.ask_stream("Should I buy Apple stock right now?", delay=0)]
+
+    events = asyncio.run(collect())
 
     assert events[0].kind == "sources" and events[0].data == []
     assert "recommend buying" in "".join(e.data["text"] for e in events if e.kind == "token")

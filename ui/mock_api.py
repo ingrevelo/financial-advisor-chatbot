@@ -11,10 +11,9 @@ labelled as a demo.
 Owner: UI role.
 """
 
+import asyncio
 import re
-import threading
-import time
-from collections.abc import Iterator
+from collections.abc import AsyncIterator
 from dataclasses import dataclass
 
 from api_client import ChatResult, StreamEvent
@@ -173,27 +172,28 @@ def ask(question: str) -> ChatResult:
 
 
 class DemoStream:
-    """The demo's answer as a stream, with the same close() as the real one."""
+    """The demo's answer as a cancellable async stream."""
 
     def __init__(self, question: str, delay: float):
-        self._closed = threading.Event()
+        self._closed = False
         self._events = self._read(question, delay)
 
-    def __iter__(self) -> "DemoStream":
+    def __aiter__(self) -> "DemoStream":
         return self
 
-    def __next__(self) -> StreamEvent:
-        return next(self._events)
+    async def __anext__(self) -> StreamEvent:
+        return await anext(self._events)
 
-    def close(self) -> None:
-        self._closed.set()
+    async def aclose(self) -> None:
+        self._closed = True
+        await self._events.aclose()
 
-    def _read(self, question: str, delay: float) -> Iterator[StreamEvent]:
+    async def _read(self, question: str, delay: float) -> AsyncIterator[StreamEvent]:
         result = ask(question)
         yield StreamEvent("sources", list(result.sources))
         for piece in re.findall(r"\S+\s*", result.answer):
-            time.sleep(delay)
-            if self._closed.is_set():
+            await asyncio.sleep(delay)
+            if self._closed:
                 return
             yield StreamEvent("token", {"text": piece})
         yield StreamEvent("done", {})
