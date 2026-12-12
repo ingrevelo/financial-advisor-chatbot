@@ -145,6 +145,19 @@ def test_parse_sse_follows_the_format_rules():
     assert [(e.kind, e.data) for e in events] == [("token", {"text": "joined"}), ("done", {})]
 
 
+@pytest.mark.parametrize("answer_type", ["grounded", "not_found", "out_of_scope"])
+def test_done_event_accepts_the_optional_answer_type(answer_type):
+    event = next(api_client.parse_sse(["event: done", f'data: {{"answer_type": "{answer_type}"}}', ""]))
+
+    assert event == api_client.StreamEvent("done", {"answer_type": answer_type})
+
+
+@pytest.mark.parametrize("data", ['{"answer_type": "unknown"}', '[]', '"grounded"'])
+def test_done_event_rejects_invalid_answer_type(data):
+    with pytest.raises(api_client.ChatError, match="invalid answer type"):
+        list(api_client.parse_sse(["event: done", f"data: {data}", ""]))
+
+
 def test_an_event_cut_off_before_its_blank_line_is_discarded():
     events = list(api_client.parse_sse(["event: token", 'data: {"text": "par']))
 

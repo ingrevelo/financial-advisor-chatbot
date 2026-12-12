@@ -134,6 +134,23 @@ def test_an_answer_with_no_sources_has_no_link(chat, monkeypatch):
     assert answer.content == "I can't advise." and answer.elements == []
 
 
+@pytest.mark.parametrize("answer_type", ["not_found", "out_of_scope"])
+def test_a_refusal_does_not_show_retrieved_sources(chat, monkeypatch, answer_type):
+    stream = ScriptedStream(
+        [
+            api_client.StreamEvent("sources", SOURCES),
+            *words("I can't answer that from the reports."),
+            api_client.StreamEvent("done", {"answer_type": answer_type}),
+        ]
+    )
+    use_demo_stream(monkeypatch, stream)
+
+    say("question?")
+
+    [answer] = chat.messages
+    assert "Sources" not in answer.content and answer.elements == []
+
+
 def test_a_failure_before_any_word_shows_one_error_message(chat, monkeypatch):
     use_demo_stream(monkeypatch, ScriptedStream([], end=api_client.ChatError("The assistant is not ready yet.")))
 

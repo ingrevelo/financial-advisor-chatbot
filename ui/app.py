@@ -177,6 +177,8 @@ async def on_message(message: cl.Message):
                 sources = event.data
             elif event.kind == "token":
                 await answer.stream_token(event.data["text"])
+            elif event.kind == "done" and event.data.get("answer_type") in ("not_found", "out_of_scope"):
+                sources = []
             event = await next_event(events)
     except api_client.ChatError as failure:
         if answer.content:  # part of the answer is already on screen: keep it and say what happened

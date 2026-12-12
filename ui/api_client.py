@@ -47,7 +47,7 @@ class ChatResult:
 @dataclass(frozen=True)
 class StreamEvent:
     kind: str  # "sources", "token" or "done"
-    data: Any  # the event's JSON: a list of sources, {"text": str} or {}
+    data: Any  # sources list, token text, or optional done answer_type
 
 
 class ChatError(Exception):
@@ -186,6 +186,11 @@ def _build_event(kind: str | None, data_lines: list[str]) -> StreamEvent | None:
         raise ChatError("The API sent an invalid list of sources.")
     if kind == "token" and not (isinstance(data, dict) and isinstance(data.get("text"), str)):
         raise ChatError("The API sent an invalid piece of the answer.")
+    if kind == "done" and not (
+        isinstance(data, dict)
+        and data.get("answer_type") in (None, "grounded", "not_found", "out_of_scope")
+    ):
+        raise ChatError("The API sent an invalid answer type.")
     return StreamEvent(kind, data)
 
 
