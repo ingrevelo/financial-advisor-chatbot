@@ -1,12 +1,12 @@
 # =====================================================================
-# Accounts and per-user history (optional layer on top of docker-compose.yml).
+# Auth and per-user history for the full application stack.
 #
 #   docker compose -f docker-compose.yml -f docker-compose.override.yml \
 #                  -f docker-compose.accounts.yml up
 #
-# Adds the auth service and turns on login + saved conversations in the UI.
+# Adds the auth service and configures login and saved conversations in the UI.
 # Naming a file with -f stops Compose from loading docker-compose.override.yml
-# on its own, hence it is listed too (leave it out if you do not want the DB port).
+# on its own, hence it is listed too so the database port is available locally.
 #
 # Needs two secrets in .env (see .env.example): AUTH_JWT_SECRET and
 # CHAINLIT_AUTH_SECRET. Compose refuses to start without them.

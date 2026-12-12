@@ -1,8 +1,8 @@
 # Auth service and conversation history
 
-Optional. Without it the UI works as before: no login, no saved conversations.
-Nothing here is agreed with the team yet, so it lives on a branch and in its own
-compose file.
+The UI uses this service for account registration and login. Chainlit stores
+each user's conversations in Postgres. The compose overlay keeps these services
+in a separate file while the team integrates the full stack.
 
 ## What it does
 
@@ -44,8 +44,8 @@ $env:CHAINLIT_AUTH_SECRET = python -c "import secrets; print(secrets.token_urlsa
 cd ui; chainlit run app.py
 ```
 
-With Docker, put `AUTH_JWT_SECRET` and `CHAINLIT_AUTH_SECRET` in `.env` (see
-`.env.example`) and run:
+With Docker, put different values for `AUTH_JWT_SECRET` and
+`CHAINLIT_AUTH_SECRET` in `.env` (see `.env.example`) and run:
 
 ```powershell
 docker compose -f docker-compose.yml -f docker-compose.override.yml -f docker-compose.accounts.yml up --build
@@ -67,7 +67,7 @@ history tables in a `ui` schema.
 | `HISTORY_DATABASE_URL` (UI) | unset | Turns on saved conversations. SQLite or Postgres. |
 | `CHAINLIT_AUTH_SECRET` (UI) | unset | Signs the UI session cookie. Needed when `AUTH_URL` is set. |
 
-History needs login: without a user there is nothing to file a conversation under.
+The full application requires login so each saved conversation has an owner.
 
 ## Tests
 
