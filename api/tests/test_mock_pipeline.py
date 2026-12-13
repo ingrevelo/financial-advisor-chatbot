@@ -11,7 +11,7 @@ import inspect
 
 import pytest
 
-from app.pipeline import RAG_ERROR_CODES, RagError, RagPipeline, Sources, Token, build_pipeline
+from app.pipeline import Done, RAG_ERROR_CODES, RagError, RagPipeline, Sources, Token, build_pipeline
 from app.rag.conformance import collect_events, validate_event_stream
 from app.settings import Settings
 
@@ -90,3 +90,18 @@ def test_mock_simulates_an_unexpected_failure(pipeline):
     events, error = run(pipeline, "mock:internal_error")
     assert events == []
     assert isinstance(error, RuntimeError)
+
+
+@pytest.mark.parametrize(
+    "question",
+    (
+        "mock:llm_errorXYZ",
+        "mock:llm_error:midstream_extra",
+        "mock:llm_error:midstream and more text",
+        "mock:not_a_real_error",
+    ),
+)
+def test_mock_marker_must_end_the_question(pipeline, question):
+    events, error = run(pipeline, question)
+    assert [type(event) for event in events] == [Sources, Token, Token, Token, Token, Done]
+    assert error is None

@@ -31,7 +31,7 @@ from app.rag import (
 
 DELAY_S = 0.05  # pause before each event, so the UI sees the answer arrive
 
-_MARKER = re.compile(rf"mock:({'|'.join((*RAG_ERROR_CODES, 'internal_error'))})(:midstream)?")
+_MARKER = re.compile(rf"mock:({'|'.join((*RAG_ERROR_CODES, 'internal_error'))})(:midstream)?$")
 
 _SOURCES = Sources(
     sources=(
