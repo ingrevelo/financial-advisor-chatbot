@@ -124,41 +124,6 @@
   },
   "components": {
     "schemas": {
-      "ChatFilters": {
-        "properties": {
-          "ticker": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Ticker",
-            "examples": [
-              "AAPL"
-            ]
-          },
-          "year": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Year",
-            "examples": [
-              2022
-            ]
-          }
-        },
-        "type": "object",
-        "title": "ChatFilters",
-        "description": "Optional retrieval filters. Part of the contract, ignored in the MVP."
-      },
       "ChatRequest": {
         "properties": {
           "question": {
@@ -178,17 +143,6 @@
             "examples": [
               "3f1c2a9e-7d4b-4e0a-9b51-2c6f8d0e4a17"
             ]
-          },
-          "filters": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/ChatFilters"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional. Accepted and ignored in the MVP."
           }
         },
         "type": "object",
@@ -200,10 +154,6 @@
         "description": "Body of POST /chat.",
         "examples": [
           {
-            "filters": {
-              "ticker": "AAPL",
-              "year": 2022
-            },
             "question": "What was Apple's total net sales in fiscal year 2022?",
             "session_id": "3f1c2a9e-7d4b-4e0a-9b51-2c6f8d0e4a17"
           }

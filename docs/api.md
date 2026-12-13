@@ -46,8 +46,7 @@ Accept: text/event-stream
 ```json
 {
   "question": "What was Apple's total net sales in fiscal year 2022?",
-  "session_id": "3f1c2a9e-7d4b-4e0a-9b51-2c6f8d0e4a17",
-  "filters": { "ticker": "AAPL", "year": 2022 }
+  "session_id": "3f1c2a9e-7d4b-4e0a-9b51-2c6f8d0e4a17"
 }
 ```
 
@@ -55,7 +54,6 @@ Accept: text/event-stream
 |---|---|---|---|
 | `question` | string | yes | 1 to `MAX_QUESTION_CHARS` characters (4000 by default). Leading and trailing spaces are removed first, so a question of only spaces is empty. |
 | `session_id` | string | yes | Any non-empty string. The UI sends Chainlit's `thread_id`. The API keys the chat history on it. |
-| `filters` | object | no | `{"ticker": string, "year": int}`, both optional. Accepted and **ignored in the MVP**. |
 
 The smallest valid request:
 
