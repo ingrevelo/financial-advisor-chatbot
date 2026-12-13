@@ -69,9 +69,10 @@ async def _invalid_request(_: Request, error: RequestValidationError) -> JSONRes
 
 
 async def _http_error(_: Request, error: StarletteHTTPException) -> JSONResponse:
-    """404, 405 and other HTTP errors keep their status, in the API's format."""
-    code: ErrorCode = "internal_error" if error.status_code >= 500 else "invalid_request"
-    return error_response(code, str(error.detail), status=error.status_code)
+    """Keep 4xx details; normalize 5xx errors to a generic internal error."""
+    if error.status_code >= 500:
+        return error_response("internal_error", INTERNAL_ERROR_MESSAGE)
+    return error_response("invalid_request", str(error.detail), status=error.status_code)
 
 
 async def _rag_error(_: Request, error: RagError) -> JSONResponse:

@@ -14,7 +14,7 @@ from collections.abc import AsyncIterator
 from typing import get_args
 
 import pytest
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.testclient import TestClient
 
 from app.errors import STATUS_BY_CODE, register_error_handlers, sse_error, stream_events
@@ -64,6 +64,10 @@ def build_app() -> FastAPI:
     @test_app.get("/crash")
     async def crash():
         raise RuntimeError(SECRET)
+
+    @test_app.get("/http-error/{status_code}")
+    async def http_error(status_code: int):
+        raise HTTPException(status_code=status_code, detail=SECRET)
 
     @test_app.get("/stream/fails-before/{code}")
     async def stream_fails_before(code: str):
@@ -151,6 +155,24 @@ def test_unknown_route_is_404_in_the_error_format(client):
 
 def test_wrong_method_is_405_in_the_error_format(client):
     assert_error_body(client.post("/crash"), 405, "invalid_request")
+
+
+@pytest.mark.parametrize(
+    ("status_code", "expected_status", "expected_code", "expected_message"),
+    [
+        (500, 500, "internal_error", "Something failed inside the API."),
+        (503, 500, "internal_error", "Something failed inside the API."),
+        (400, 400, "invalid_request", SECRET),
+    ],
+)
+def test_http_exception_response_does_not_expose_5xx_details(
+    client, status_code, expected_status, expected_code, expected_message
+):
+    response = client.get(f"/http-error/{status_code}")
+    error = assert_error_body(response, expected_status, expected_code)
+    assert error["message"] == expected_message
+    if status_code >= 500:
+        assert SECRET not in response.text
 
 
 @pytest.mark.parametrize("code", [*RAG_ERROR_CODES, "internal_error"])

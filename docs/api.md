@@ -169,7 +169,10 @@ never with a stack trace. The code is in
 The five codes in the middle come from the RAG pipeline, which raises
 `RagError(code, message)` (see [`rag-contract.md`](rag-contract.md#errors)); the
 API passes its `code` and `message` on unchanged. A route that does not exist or
-a wrong method keeps its status (404, 405) with code `invalid_request`.
+a wrong method keeps its status (404, 405) with code `invalid_request`. Other
+HTTP 4xx errors likewise keep their status and detail. HTTP 5xx errors are
+normalized to status 500 with code `internal_error` and the fixed message above;
+their original details are not returned to the client.
 
 ```json
 {
