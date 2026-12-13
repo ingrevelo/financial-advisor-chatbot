@@ -47,6 +47,12 @@ async def fail_at_once(error: Exception) -> AsyncIterator[str]:
     yield  # pragma: no cover  (makes this an async generator)
 
 
+async def empty_events() -> AsyncIterator[str]:
+    """A stream that finishes without producing an event."""
+    return
+    yield  # pragma: no cover  (makes this an async generator)
+
+
 async def complete_stream() -> AsyncIterator[str]:
     yield "event: sources\ndata: []\n\n"
     yield 'event: token\ndata: {"text": "Hi"}\n\n'
@@ -78,6 +84,10 @@ def build_app() -> FastAPI:
     async def stream_fails_after(code: str):
         error = RuntimeError(SECRET) if code == "internal_error" else RagError(code, f"{code} happened")
         return await stream_events(events_then_fail(error))
+
+    @test_app.get("/stream/empty")
+    async def stream_empty():
+        return await stream_events(empty_events())
 
     @test_app.get("/stream/ok")
     async def stream_ok():
@@ -190,6 +200,12 @@ def test_complete_stream_is_untouched(client):
     assert response.status_code == 200
     assert response.headers["content-type"].startswith("text/event-stream")
     assert [name for name, _ in parse_sse(response.text)] == ["sources", "token", "done"]
+
+
+def test_empty_stream_returns_internal_error_before_stream_starts(client):
+    response = client.get("/stream/empty")
+    error = assert_error_body(response, 500, "internal_error")
+    assert error["message"] == "Something failed inside the API."
 
 
 @pytest.mark.parametrize("code", [*RAG_ERROR_CODES, "internal_error"])

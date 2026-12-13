@@ -155,6 +155,8 @@ never with a stack trace. The code is in
 - **Once the stream has started**, the status is already 200, so the error is
   the last event of the stream: `event: error` with `data: {"code", "message"}`.
   No `done` follows it.
+- If the event iterator ends before its first event, the API returns a 500
+  `internal_error` response instead of opening an empty stream.
 
 | Status | `code` | When |
 |---|---|---|

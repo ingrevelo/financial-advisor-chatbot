@@ -97,7 +97,7 @@ def register_error_handlers(app: FastAPI) -> None:
     app.add_exception_handler(Exception, _internal_error)
 
 
-async def stream_events(events: AsyncIterator[str]) -> StreamingResponse:
+async def stream_events(events: AsyncIterator[str]) -> JSONResponse | StreamingResponse:
     """A text/event-stream response for `events`, already formatted as SSE.
 
     The first event is read before the response is built, so a failure there
@@ -107,11 +107,10 @@ async def stream_events(events: AsyncIterator[str]) -> StreamingResponse:
     try:
         first = await anext(events)
     except StopAsyncIteration:
-        first = None
+        logger.error("Event stream ended before producing its first event")
+        return error_response("internal_error", INTERNAL_ERROR_MESSAGE)
 
     async def body() -> AsyncIterator[str]:
-        if first is None:
-            return
         yield first
         try:
             async for event in events:
