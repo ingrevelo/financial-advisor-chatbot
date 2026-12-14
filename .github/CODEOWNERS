@@ -1,6 +1,6 @@
 # Code owners
 #
-# GitHub automatically requests a review from @ingrevelo on every Pull Request
+# GitHub automatically requests a review from all owners listed below on every Pull Request
 # that touches these paths. With "* " below, that means every PR.
 #
 # NOTE: this file auto-requests the review, but it does NOT by itself *block* a
@@ -10,4 +10,4 @@
 # private on the free plan, the policy in CONTRIBUTING.md is enforced by
 # convention + this automatic review request.
 
-*       @ingrevelo
+*       @ingrevelo @leomerlo @dariovillar1902 @Albanog @Franccesco1907 @JuanPabloS1610 @mfigueroa-dev
