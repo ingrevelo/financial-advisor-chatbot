@@ -78,6 +78,13 @@ El stack usa **Haystack** como capa de abstracción: nuestro código habla con u
 
 **Recomendación:** Pinecone **si** el EDA (Milestone 2) confirma que el corpus cabe en ~300K chunks (o si usamos dimensiones reducidas); ElasticSearch si queremos control total, búsqueda híbrida, o si el corpus es grande. **Esta decisión debe esperar el dato real de tamaño del Milestone 2 — no decidir a ciegas.**
 
+> **Resultado (2026-12-09): Postgres + pgvector.** No se eligió ninguna de las dos opciones anteriores. El vector store es el servicio `db` de `docker-compose.yml` (imagen `pgvector/pgvector`, datos en un volumen con nombre):
+> - Es el mismo Postgres al que la API ya se conecta mediante `DATABASE_URL`, por lo que el stack no necesita otro servicio ni una cuenta externa.
+> - Corre en local, así que `docker compose up` funciona en un clon nuevo sin ninguna clave.
+> - Los filtros por metadata (`company`, `year`) son SQL simple.
+>
+> La comparación anterior se conserva como registro del análisis original.
+
 ---
 
 ## Decisión 2 — Interfaz de usuario: Chainlit vs Streamlit vs demo de Azure
@@ -199,7 +206,7 @@ No están en las "cinco", pero son decisiones reales que conviene tomar con crit
 
 | # | Decisión | Recomendación | Dato que falta / condición |
 |---|---|---|---|
-| 1 | Vector store | Pinecone (o ES si el corpus es grande) | **Depende del tamaño real (Milestone 2)** |
+| 1 | Vector store | **Decidido: Postgres + pgvector** (originalmente Pinecone, o ES si el corpus es grande) | — |
 | 2 | UI | Chainlit | — |
 | 3 | Chunking | Recursivo/estructural, evaluar 2–3 tamaños | Medir con 20 preguntas reales |
 | 4 | Roles | Por fase; ingesta arranca primero | Nº de integrantes |
