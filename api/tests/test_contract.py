@@ -81,19 +81,14 @@ def test_valid_request_is_accepted():
     request = ChatRequest(question="What was Apple's revenue?", session_id=SESSION)
     assert request.question == "What was Apple's revenue?"
     assert request.session_id == SESSION
-    assert request.filters is None
 
 
 def test_question_is_stripped():
     assert ChatRequest(question="  Revenue?\n", session_id=SESSION).question == "Revenue?"
 
 
-def test_filters_are_optional_and_accepted():
-    request = ChatRequest(
-        question="Revenue?", session_id=SESSION, filters={"ticker": "AAPL", "year": 2022}
-    )
-    assert request.filters.ticker == "AAPL"
-    assert request.filters.year == 2022
+def test_filters_are_not_part_of_the_request():
+    assert "filters" not in ChatRequest.model_json_schema()["properties"]
 
 
 @pytest.mark.parametrize("question", ["", "   ", "\n\t"])
@@ -167,9 +162,7 @@ def test_http_body_that_is_not_json(client):
 
 
 def test_http_valid_request_passes_validation(client):
-    response = post_chat(
-        client, {"question": "Revenue?", "session_id": SESSION, "filters": {"year": 2022}}
-    )
+    response = post_chat(client, {"question": "Revenue?", "session_id": SESSION})
     assert response.status_code != 422
 
 
@@ -242,7 +235,6 @@ def test_models_appear_in_the_spec(spec):
     schemas = spec["components"]["schemas"]
     for name in (
         "ChatRequest",
-        "ChatFilters",
         "Source",
         "SourcesEvent",
         "TokenEvent",
@@ -258,6 +250,8 @@ def test_spec_request_body_and_required_fields(spec):
     body = post["requestBody"]["content"]["application/json"]["schema"]
     assert body == {"$ref": "#/components/schemas/ChatRequest"}
     assert spec["components"]["schemas"]["ChatRequest"]["required"] == ["question", "session_id"]
+    assert "filters" not in spec["components"]["schemas"]["ChatRequest"]["properties"]
+    assert "ChatFilters" not in spec["components"]["schemas"]
 
 
 def test_spec_chat_streams_events(spec):

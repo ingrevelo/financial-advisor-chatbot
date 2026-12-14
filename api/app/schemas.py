@@ -31,13 +31,6 @@ from app.settings import get_settings
 # ---- Request ----------------------------------------------------------------
 
 
-class ChatFilters(BaseModel):
-    """Optional retrieval filters. Part of the contract, ignored in the MVP."""
-
-    ticker: str | None = Field(default=None, examples=["AAPL"])
-    year: int | None = Field(default=None, examples=[2022])
-
-
 class ChatRequest(BaseModel):
     """Body of POST /chat."""
 
@@ -58,18 +51,12 @@ class ChatRequest(BaseModel):
         ),
         examples=["3f1c2a9e-7d4b-4e0a-9b51-2c6f8d0e4a17"],
     )
-    filters: ChatFilters | None = Field(
-        default=None,
-        description="Optional. Accepted and ignored in the MVP.",
-    )
-
     model_config = ConfigDict(
         json_schema_extra={
             "examples": [
                 {
                     "question": "What was Apple's total net sales in fiscal year 2022?",
                     "session_id": "3f1c2a9e-7d4b-4e0a-9b51-2c6f8d0e4a17",
-                    "filters": {"ticker": "AAPL", "year": 2022},
                 }
             ]
         }

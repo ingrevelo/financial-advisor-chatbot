@@ -141,9 +141,11 @@ def test_rag_error_carries_its_code_and_message_and_rejects_an_unknown_code():
 # ---- S5. Entry point --------------------------------------------------------
 
 
-def test_build_pipeline_raises_pipeline_unavailable_until_the_real_pipeline_exists():
+def test_build_pipeline_in_real_mode_raises_until_the_real_pipeline_exists():
     settings = Settings(
-        _env_file=None, database_url="postgresql://user:pass@db:5432/app", pipeline_mode="mock"
+        _env_file=None, database_url="postgresql://user:pass@db:5432/app",
+        pipeline_mode="real",
+        openai_api_key="sk-test",
     )
     with pytest.raises(RagError) as caught:
         entry.build_pipeline(settings)
