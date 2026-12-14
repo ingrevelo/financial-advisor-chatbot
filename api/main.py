@@ -9,13 +9,12 @@ Creates the FastAPI application and wires in the routes defined in
 Owner: API role (see README "Role split").
 """
 
-from fastapi import FastAPI, Request
-from fastapi.exceptions import RequestValidationError
+from fastapi import FastAPI
 from fastapi.openapi.utils import get_openapi
-from fastapi.responses import JSONResponse
 
+from app.errors import register_error_handlers
 from app.router import router
-from app.schemas import STREAM_EVENTS, ErrorEvent, ErrorResponse
+from app.schemas import STREAM_EVENTS, ErrorResponse
 from app.settings import get_settings
 
 # Validate the configuration on import: a missing or invalid variable stops
@@ -35,23 +34,8 @@ app = FastAPI(
 # Register all endpoints declared in app/router.py.
 app.include_router(router)
 
-
-def _validation_message(error: RequestValidationError) -> str:
-    """One readable line per problem, e.g. "question: Field required"."""
-    parts = []
-    for item in error.errors():
-        location = ".".join(str(p) for p in item["loc"] if p != "body") or "body"
-        parts.append(f"{location}: {item['msg']}")
-    return "; ".join(parts)
-
-
-@app.exception_handler(RequestValidationError)
-async def invalid_request(_: Request, error: RequestValidationError) -> JSONResponse:
-    """A request that breaks contract A answers 422 with code invalid_request."""
-    body = ErrorResponse(
-        error=ErrorEvent(code="invalid_request", message=_validation_message(error))
-    )
-    return JSONResponse(status_code=422, content=body.model_dump())
+# Every error answers {"error": {"code", "message"}}; see app/errors.py.
+register_error_handlers(app)
 
 
 def custom_openapi() -> dict:

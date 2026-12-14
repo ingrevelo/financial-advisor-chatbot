@@ -275,6 +275,14 @@ def test_spec_422_is_the_error_body(spec):
     assert "HTTPValidationError" not in spec["components"]["schemas"]
 
 
+@pytest.mark.parametrize("status", ["500", "502", "503", "504"])
+def test_spec_5xx_are_the_error_body(spec, status):
+    response = spec["paths"]["/chat"]["post"]["responses"][status]
+    assert response["content"] == {
+        "application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}
+    }
+
+
 def test_every_ref_resolves(spec):
     refs = []
 
