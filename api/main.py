@@ -9,10 +9,14 @@ Creates the FastAPI application and wires in the routes defined in
 Owner: API role (see README "Role split").
 """
 
+import logging
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.openapi.utils import get_openapi
 
 from app.errors import register_error_handlers
+from app.pipeline import RagError, build_pipeline
 from app.router import router
 from app.schemas import STREAM_EVENTS, ErrorResponse
 from app.settings import get_settings
@@ -21,8 +25,33 @@ from app.settings import get_settings
 # the API here, with an error that names it.
 get_settings()
 
+logger = logging.getLogger(__name__)
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """Build the pipeline once at startup, close it at shutdown.
+
+    If it cannot be built, the API still starts and /chat answers
+    503 pipeline_unavailable, instead of the whole API being down.
+    """
+    try:
+        app.state.pipeline = build_pipeline(get_settings())
+        app.state.pipeline_error = ""
+    except RagError as error:
+        logger.error("RAG pipeline not available: %s", error)
+        app.state.pipeline = None
+        app.state.pipeline_error = error.message
+    try:
+        yield
+    finally:
+        if app.state.pipeline is not None:
+            await app.state.pipeline.aclose()
+
+
 # The FastAPI() object is the application; it holds all routes/config.
 app = FastAPI(
+    lifespan=lifespan,
     title="Financial Advisor Chatbot API",
     description=(
         "RAG API that answers questions about NASDAQ companies. "

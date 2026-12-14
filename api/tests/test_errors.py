@@ -230,14 +230,6 @@ def test_sse_error_is_one_error_event():
 # ---- The real app ------------------------------------------------------------
 
 
-def test_chat_placeholder_answers_internal_error_as_json():
-    # /chat still raises NotImplementedError (API-5): it must not leak it.
-    client = TestClient(main_app, raise_server_exceptions=False)
-    response = client.post("/chat", json={"question": "Revenue?", "session_id": "abc"})
-    assert_error_body(response, 500, "internal_error")
-    assert "NotImplementedError" not in response.text
-
-
 def test_main_app_unknown_route_is_in_the_error_format():
     response = TestClient(main_app).get("/no-such-route")
     assert_error_body(response, 404, "invalid_request")
