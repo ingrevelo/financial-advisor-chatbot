@@ -162,9 +162,9 @@ def ask(question: str) -> ChatResult:
     """Return the sample answer for an example question, refuse a request for advice, or say what demo mode can do."""
     for example in EXAMPLES:
         if question.strip().casefold() == example.question.casefold():
-            return ChatResult(f"{DEMO_LABEL}\n\n{example.answer}", _sources(example))
+            return ChatResult(f"{DEMO_LABEL}\n\n{example.answer}", _sources(example), "grounded")
     if ADVICE_PATTERN.search(question):
-        return ChatResult(ADVICE_REFUSAL)
+        return ChatResult(ADVICE_REFUSAL, (), "out_of_scope")
     return ChatResult(
         f"{DEMO_LABEL}\n\nDemo mode only knows the {len(EXAMPLES)} example questions on the "
         "first screen. Turn it off to send your own question to the API."
@@ -196,7 +196,8 @@ class DemoStream:
             if self._closed:
                 return
             yield StreamEvent("token", {"text": piece})
-        yield StreamEvent("done", {})
+        done_data = {"answer_type": result.answer_type} if result.answer_type else {}
+        yield StreamEvent("done", done_data)
 
 
 def ask_stream(question: str, delay: float = WORD_DELAY_SECONDS) -> DemoStream:

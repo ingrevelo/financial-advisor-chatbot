@@ -41,6 +41,7 @@ ERROR_MESSAGES = {
 class ChatResult:
     answer: str
     sources: tuple[dict, ...] = ()
+    answer_type: str | None = None
 
 
 @dataclass(frozen=True)

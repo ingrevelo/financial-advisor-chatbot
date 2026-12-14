@@ -141,14 +141,28 @@ async def on_settings_update(settings):
 
 STOPPED_NOTE = "\n\n*Stopped. The answer is incomplete.*"
 INTERRUPTED_NOTE = "\n\n**The answer was interrupted.** "
+REFUSAL_LABELS = {
+    "out_of_scope": "**Out of scope**",
+    "not_found": "**Not found in the reports**",
+}
+REFUSAL_GUIDANCE = (
+    "You can ask about revenue, margins, cash flow or risks from the 2016 to 2022 "
+    "annual reports (Form 10-K) of covered NASDAQ technology companies."
+)
 
 
-async def finish_answer(answer: cl.Message, sources) -> None:
-    """Add the sources link to the streamed text and save the finished message."""
-    table = sources_table(sources)
-    if table is not None:
-        answer.content = answer_with_sources(answer.content, table[0])
-        answer.elements = [cl.Text(name=table[0], content=table[1], display="side")]
+async def finish_answer(answer: cl.Message, sources, answer_type: str | None = None) -> None:
+    """Format a finished answer (refusal banner or cited sources) and save it."""
+    if answer_type in REFUSAL_LABELS:
+        answer.content = (
+            f"{REFUSAL_LABELS[answer_type]}\n\n{answer.content}\n\n*{REFUSAL_GUIDANCE}*"
+        )
+        answer.elements = []
+    else:
+        table = sources_table(sources)
+        if table is not None:
+            answer.content = answer_with_sources(answer.content, table[0])
+            answer.elements = [cl.Text(name=table[0], content=table[1], display="side")]
     await answer.update()
 
 
@@ -164,6 +178,7 @@ async def on_message(message: cl.Message):
 
     answer = cl.Message(content="")
     sources = []
+    answer_type = None
     try:
         async with cl.Step(name="Searching the reports", type="tool"):
             event = await anext(events, None)  # the contract sends the sources first
@@ -172,8 +187,8 @@ async def on_message(message: cl.Message):
                 sources = event.data
             elif event.kind == "token":
                 await answer.stream_token(event.data["text"])
-            elif event.kind == "done" and event.data.get("answer_type") in ("not_found", "out_of_scope"):
-                sources = []
+            elif event.kind == "done":
+                answer_type = event.data.get("answer_type")
             event = await anext(events, None)
     except api_client.ChatError as failure:
         if answer.content:  # part of the answer is already on screen: keep it and say what happened
@@ -193,4 +208,4 @@ async def on_message(message: cl.Message):
     if not answer.content:
         await cl.Message(content="The API sent no answer. Try asking again.").send()
         return
-    await finish_answer(answer, sources)
+    await finish_answer(answer, sources, answer_type)

@@ -327,6 +327,16 @@ def test_the_demo_streams_its_answer_word_by_word_and_ends_with_done():
     text = "".join(e.data["text"] for e in events if e.kind == "token")
     assert text == mock_api.ask(mock_api.EXAMPLE_QUESTIONS[0]).answer
     assert events[0].data == list(mock_api.ask(mock_api.EXAMPLE_QUESTIONS[0]).sources)
+    assert events[-1].data == {"answer_type": "grounded"}
+
+
+def test_the_demo_marks_unknown_questions_without_answer_type():
+    async def collect():
+        return [event async for event in mock_api.ask_stream("What about another company?", delay=0)]
+
+    events = asyncio.run(collect())
+
+    assert events[-1] == api_client.StreamEvent("done", {})
 
 
 def test_cancelling_a_stream_unblocks_a_waiting_read():
@@ -397,6 +407,7 @@ def test_the_demo_streams_a_refusal_with_no_sources():
 
     assert events[0].kind == "sources" and events[0].data == []
     assert "recommend buying" in "".join(e.data["text"] for e in events if e.kind == "token")
+    assert events[-1].data == {"answer_type": "out_of_scope"}
 
 
 def test_demo_mode_labels_answers_and_only_cites_known_examples():
