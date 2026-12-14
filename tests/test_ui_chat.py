@@ -147,6 +147,50 @@ def test_a_refusal_does_not_show_retrieved_sources(chat, monkeypatch, answer_typ
     assert "Sources" not in answer.content and answer.elements == []
 
 
+@pytest.mark.parametrize(
+    "answer_type, expected_label",
+    [
+        ("out_of_scope", "**Out of scope**"),
+        ("not_found", "**Not found in the reports**"),
+    ],
+)
+def test_a_refusal_is_labelled_and_explains_what_can_be_asked(chat, monkeypatch, answer_type, expected_label):
+    stream = ScriptedStream(
+        [
+            api_client.StreamEvent("sources", SOURCES),
+            *words("I cannot answer that."),
+            api_client.StreamEvent("done", {"answer_type": answer_type}),
+        ]
+    )
+    use_demo_stream(monkeypatch, stream)
+
+    say("question?")
+
+    [answer] = chat.messages
+    assert answer.content.startswith(f"{expected_label}\n\nI cannot answer that.")
+    assert answer.content.endswith(f"\n\n*{app.REFUSAL_GUIDANCE}*")
+    assert "Sources" not in answer.content and answer.elements == []
+
+
+@pytest.mark.parametrize("done_data", [{"answer_type": "grounded"}, {}])
+def test_grounded_or_untyped_answers_keep_sources_without_refusal_banner(chat, monkeypatch, done_data):
+    stream = ScriptedStream(
+        [
+            api_client.StreamEvent("sources", SOURCES),
+            *words("Net revenues grew."),
+            api_client.StreamEvent("done", done_data),
+        ]
+    )
+    use_demo_stream(monkeypatch, stream)
+
+    say("question?")
+
+    [answer] = chat.messages
+    assert answer.content == "Net revenues grew.\n\nSources (1)"
+    assert app.REFUSAL_GUIDANCE not in answer.content
+    assert [element.name for element in answer.elements] == ["Sources (1)"]
+
+
 def test_a_failure_before_any_word_shows_one_error_message(chat, monkeypatch):
     use_demo_stream(monkeypatch, ScriptedStream([], end=api_client.ChatError("The assistant is not ready yet.")))
 
