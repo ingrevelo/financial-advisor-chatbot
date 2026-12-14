@@ -11,10 +11,14 @@ labelled as a demo.
 Owner: UI role.
 """
 
+import asyncio
 import re
+from collections.abc import AsyncIterator
 from dataclasses import dataclass
 
-from api_client import ChatResult
+from api_client import ChatResult, StreamEvent
+
+WORD_DELAY_SECONDS = 0.04  # pause between words, so the demo reads like a live answer
 
 DEMO_LABEL = "**Demo answer, taken from the team's question bank.**"
 
@@ -165,3 +169,36 @@ def ask(question: str) -> ChatResult:
         f"{DEMO_LABEL}\n\nDemo mode only knows the {len(EXAMPLES)} example questions on the "
         "first screen. Turn it off to send your own question to the API."
     )
+
+
+class DemoStream:
+    """The demo's answer as a cancellable async stream."""
+
+    def __init__(self, question: str, delay: float):
+        self._closed = False
+        self._events = self._read(question, delay)
+
+    def __aiter__(self) -> "DemoStream":
+        return self
+
+    async def __anext__(self) -> StreamEvent:
+        return await anext(self._events)
+
+    async def aclose(self) -> None:
+        self._closed = True
+        await self._events.aclose()
+
+    async def _read(self, question: str, delay: float) -> AsyncIterator[StreamEvent]:
+        result = ask(question)
+        yield StreamEvent("sources", list(result.sources))
+        for piece in re.findall(r"\S+\s*", result.answer):
+            await asyncio.sleep(delay)
+            if self._closed:
+                return
+            yield StreamEvent("token", {"text": piece})
+        yield StreamEvent("done", {})
+
+
+def ask_stream(question: str, delay: float = WORD_DELAY_SECONDS) -> DemoStream:
+    """The same answer as ask(), delivered as the API's stream: sources, a few words at a time, done."""
+    return DemoStream(question, delay)

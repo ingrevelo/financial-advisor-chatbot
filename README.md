@@ -177,29 +177,42 @@ cd financial-advisor-chatbot
 
 # 2. Create your local secrets file (never committed)
 cp .env.example .env
-#   -> fill in AWS and OpenAI keys when you need them (see the note below)
+#   -> generate AUTH_JWT_SECRET and CHAINLIT_AUTH_SECRET as described below
+#   -> add AWS and OpenAI keys only when you need real ingestion or generation
 
 # 3. Build and start the stack
-docker compose up -d --build
+docker compose -f docker-compose.yml -f docker-compose.override.yml -f docker-compose.accounts.yml up -d --build
 
-# 4. Check that the three services report "(healthy)"
-docker compose ps
+# 4. Check that the services report "(healthy)"
+docker compose -f docker-compose.yml -f docker-compose.override.yml -f docker-compose.accounts.yml ps
 ```
+
+Before starting the stack, generate two different secrets and paste them into
+`.env`:
+
+```bash
+python -c "import secrets; print(secrets.token_urlsafe(48))"
+```
+
+Use one value for `AUTH_JWT_SECRET` and another for `CHAINLIT_AUTH_SECRET`.
+The UI requires an account; register at `http://localhost:8501/register`, then
+sign in. Conversations are saved per user in Postgres.
 
 | Service | What it is | Open it at |
 |---|---|---|
 | `ui` | Chainlit chat front end | http://localhost:8501 |
 | `api` | FastAPI, with the RAG pipeline inside | http://localhost:8000/health |
+| `auth` | Account registration and login | Internal service |
 | `db` | Postgres + pgvector, data kept in a Docker volume | `localhost:5432` (local only) |
 
-The stack starts without any keys: Compose gives the API its `DATABASE_URL`,
-and `PIPELINE_MODE` defaults to `mock`. OpenAI and AWS keys are only needed
-for `PIPELINE_MODE=real` and for the ingestion job.
+The API uses `PIPELINE_MODE=mock` by default. OpenAI and AWS keys are only
+needed for real generation and the ingestion job. The two auth secrets are
+required by the full-stack command above.
 
 > **Current status:** the containers start and answer health checks, but
 > `POST /chat` is not implemented yet, so a real question returns an error.
-> Until it is, use demo mode: add `UI_MOCK=true` to `.env` and run
-> `docker compose up -d` again, or turn on the demo switch in the chat settings.
+> Until it is, use demo mode: add `UI_MOCK=true` to `.env` and restart the stack
+> with the same Compose files, or turn on the demo switch in the chat settings.
 > In `scripts/`, the S3 download and EDA scripts work; text extraction, chunking
 > and indexing are still stubs.
 
@@ -214,9 +227,9 @@ Optional settings in `.env` for the Docker stack (the defaults work as they are)
 ### Everyday commands
 
 ```bash
-docker compose logs -f api        # follow one service's logs
-docker compose up -d --build api  # rebuild one service after a code change
-docker compose down               # stop everything (the database volume is kept)
+docker compose -f docker-compose.yml -f docker-compose.override.yml -f docker-compose.accounts.yml logs -f auth
+docker compose -f docker-compose.yml -f docker-compose.override.yml -f docker-compose.accounts.yml up -d --build ui auth
+docker compose -f docker-compose.yml -f docker-compose.override.yml -f docker-compose.accounts.yml down
 
 # Demo mode only: start the UI alone, without waiting for the API or the database
 UI_MOCK=true docker compose up -d --no-deps ui

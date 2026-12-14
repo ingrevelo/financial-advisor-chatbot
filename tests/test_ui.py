@@ -5,6 +5,7 @@ Tests for the Chainlit UI (no API or network needed).
     pytest tests/test_ui.py
 """
 
+import asyncio
 import importlib.util
 import json
 import os
@@ -18,6 +19,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 UI_DIR = ROOT / "ui"
 EVAL_DIR = ROOT / "tests" / "eval"
+REAL_ASYNC_CLIENT = httpx.AsyncClient
 os.environ.setdefault("CHAINLIT_APP_ROOT", str(UI_DIR))  # keep Chainlit from writing files in the cwd
 
 
@@ -40,9 +42,12 @@ def _load_ui_module(name, filename):
     return module
 
 
-# api_client first (mock_api and app import it), then mock_api, then app.
+# api_client first (mock_api and app import it), then mock_api, accounts and
+# history (app imports them), then app.
 api_client = _load_ui_module("api_client", "api_client.py")
 mock_api = _load_ui_module("mock_api", "mock_api.py")
+_load_ui_module("accounts", "accounts.py")
+_load_ui_module("history", "history.py")
 app = _load_ui_module("ui_app", "app.py")
 
 
@@ -58,46 +63,215 @@ def fake_post(status=200, json=None, content=None, error=None):
     return post
 
 
-def test_ask_sends_the_contract_and_parses_sources(monkeypatch):
+def sse(*events):
+    """The bytes of a stream with these (event, data) pairs; data is JSON-encoded."""
+    return "".join(f"event: {kind}\ndata: {json.dumps(data)}\n\n" for kind, data in events).encode()
+
+
+GOOD_STREAM = sse(
+    ("sources", [{"ticker": "NTAP", "page": 55}]),
+    ("token", {"text": "4"}),
+    ("token", {"text": "2"}),
+    ("done", {}),
+)
+
+
+def fake_stream(status=200, content=b"", json_body=None, error=None, seen=None):
+    """Stands in for an async HTTPX stream request."""
+
+    async def handler(request):
+        if seen is not None:
+            seen.update(
+                method=request.method,
+                url=str(request.url),
+                body=json.loads(request.content),
+                headers=request.headers,
+            )
+        if error:
+            raise error
+        if json_body is not None:
+            return httpx.Response(status, json=json_body, request=request)
+        return httpx.Response(status, content=content, request=request)
+
+    return lambda **kwargs: REAL_ASYNC_CLIENT(transport=httpx.MockTransport(handler), **kwargs)
+
+
+def run_stream(monkeypatch, stream):
+    monkeypatch.setattr(api_client.httpx, "AsyncClient", stream)
+
+    async def collect():
+        return [event async for event in api_client.ask_stream("question?", "abc", "http://api:8000")]
+
+    return asyncio.run(collect())
+
+
+def test_ask_stream_sends_the_contract_and_yields_the_events_in_order(monkeypatch):
     seen = {}
 
-    def post(url, **kwargs):
-        seen.update(url=url, body=kwargs["json"])
-        body = {"answer": "42", "sources": [{"ticker": "NTAP", "page": 55}]}
-        return httpx.Response(200, json=body, request=httpx.Request("POST", url))
+    events = run_stream(monkeypatch, fake_stream(content=GOOD_STREAM, seen=seen))
 
-    monkeypatch.setattr(api_client.httpx, "post", post)
+    assert seen["method"] == "POST" and seen["url"] == "http://api:8000/chat"
+    assert seen["body"] == {"question": "question?", "session_id": "abc"}
+    assert seen["headers"]["Accept"] == "text/event-stream"
+    assert [(e.kind, e.data) for e in events] == [
+        ("sources", [{"ticker": "NTAP", "page": 55}]),
+        ("token", {"text": "4"}),
+        ("token", {"text": "2"}),
+        ("done", {}),
+    ]
 
-    result = api_client.ask("question?", "abc", "http://api:8000/")
 
-    assert seen == {
-        "url": "http://api:8000/chat",
-        "body": {"question": "question?", "session_id": "abc"},
-    }
-    assert result.answer == "42"
-    assert result.sources == ({"ticker": "NTAP", "page": 55},)
+def test_the_trailing_slash_of_the_api_url_is_ignored(monkeypatch):
+    seen = {}
+    run_stream(monkeypatch, fake_stream(content=GOOD_STREAM, seen=seen))
+
+    assert seen["url"] == "http://api:8000/chat"
+
+
+def test_parse_sse_follows_the_format_rules():
+    lines = [
+        ": a comment line",
+        "event: token",
+        'data: {"text":',
+        'data: "joined"}',  # a second data line continues the first, joined with a newline
+        "",
+        "event: ping",  # an event kind we do not know is skipped
+        "data: {}",
+        "id: 7",
+        "retry: 1000",
+        "",
+        "event: done",
+        "data:{}",  # the space after the colon is optional
+        "",
+    ]
+
+    events = list(api_client.parse_sse(lines))
+
+    assert [(e.kind, e.data) for e in events] == [("token", {"text": "joined"}), ("done", {})]
+
+
+@pytest.mark.parametrize("answer_type", ["grounded", "not_found", "out_of_scope"])
+def test_done_event_accepts_the_optional_answer_type(answer_type):
+    event = next(api_client.parse_sse(["event: done", f'data: {{"answer_type": "{answer_type}"}}', ""]))
+
+    assert event == api_client.StreamEvent("done", {"answer_type": answer_type})
+
+
+@pytest.mark.parametrize("data", ['{"answer_type": "unknown"}', '[]', '"grounded"'])
+def test_done_event_rejects_invalid_answer_type(data):
+    with pytest.raises(api_client.ChatError, match="invalid answer type"):
+        list(api_client.parse_sse(["event: done", f"data: {data}", ""]))
+
+
+def test_an_event_cut_off_before_its_blank_line_is_discarded():
+    events = list(api_client.parse_sse(["event: token", 'data: {"text": "par']))
+
+    assert events == []
 
 
 @pytest.mark.parametrize(
-    "post, expected",
+    "chunks, expected",
     [
-        (fake_post(error=httpx.ConnectError("refused")), "Cannot reach the API"),
-        (fake_post(error=httpx.ReadTimeout("slow")), "took too long"),
-        (fake_post(status=500, json={}), "HTTP 500"),
-        (fake_post(content=b"<html>"), "not valid JSON"),
-        (fake_post(json={"sources": []}), "does not contain an answer"),
-        (fake_post(json={"answer": "a", "sources": ["x"]}), "invalid list of sources"),
+        (["a\nb\r\nc\rd"], ["a", "b", "c", "d"]),
+        (["a\r", "\nb"], ["a", "b"]),  # CRLF split between two chunks is one break, not two
+        (["a", "b\n", "c"], ["ab", "c"]),
+        (["x y \x85 z\x0b\x0c\n"], ["x y \x85 z\x0b\x0c"]),  # only CR, LF and CRLF end a line
+        (["﻿event: done\n"], ["event: done"]),  # a leading byte order mark is dropped
+        ([], []),
     ],
 )
-def test_ask_explains_every_failure(monkeypatch, post, expected):
-    monkeypatch.setattr(api_client.httpx, "post", post)
+def test_sse_lines_break_only_on_cr_lf_and_crlf(chunks, expected):
+    assert list(api_client.iter_sse_lines(chunks)) == expected
 
+
+def test_a_token_with_a_unicode_line_separator_arrives_whole(monkeypatch):
+    raw = 'event: sources\ndata: []\n\nevent: token\ndata: {"text": "a b\u0085c"}\n\nevent: done\ndata: {}\n\n'
+
+    events = run_stream(monkeypatch, fake_stream(content=raw.encode("utf-8")))
+
+    assert events[1].data == {"text": "a b\u0085c"}
+
+
+def test_a_stream_with_crlf_line_endings_and_a_bom_parses(monkeypatch):
+    raw = "﻿event: sources\r\ndata: []\r\n\r\nevent: done\r\ndata: {}\r\n\r\n"
+
+    events = run_stream(monkeypatch, fake_stream(content=raw.encode("utf-8")))
+
+    assert [e.kind for e in events] == ["sources", "done"]
+
+
+@pytest.mark.parametrize(
+    "stream, expected",
+    [
+        (fake_stream(error=httpx.ConnectError("refused")), "Cannot reach the API"),
+        (fake_stream(error=httpx.ReadTimeout("slow")), "took too long"),
+        (fake_stream(status=500, json_body={}), "HTTP 500"),
+        (fake_stream(content=b"event: sources\ndata: <html>\n\n"), "not valid JSON"),
+        (fake_stream(content=sse(("sources", {"a": 1}))), "invalid list of sources"),
+        (fake_stream(content=sse(("sources", []), ("token", {"text": 5}))), "invalid piece of the answer"),
+        (fake_stream(content=sse(("sources", []), ("token", {"text": "partial"}))), "cut off"),
+        (fake_stream(content=b""), "cut off"),
+    ],
+)
+def test_ask_stream_explains_every_failure(monkeypatch, stream, expected):
     with pytest.raises(api_client.ChatError, match=expected):
-        api_client.ask("question?", "abc", "http://api:8000")
+        run_stream(monkeypatch, stream)
 
 
-def error_post(status, body):
-    return fake_post(status=status, json=body)
+def test_losing_the_connection_mid_answer_is_not_reported_as_an_unreachable_api(monkeypatch):
+    class BrokenBody(httpx.AsyncByteStream):
+        async def __aiter__(self):
+            yield sse(("sources", []))
+            raise httpx.RemoteProtocolError("peer closed")
+
+        async def aclose(self):
+            pass
+
+    async def handler(request):
+        return httpx.Response(200, stream=BrokenBody(), request=request)
+
+    monkeypatch.setattr(
+        api_client.httpx,
+        "AsyncClient",
+        lambda **kwargs: REAL_ASYNC_CLIENT(transport=httpx.MockTransport(handler), **kwargs),
+    )
+
+    async def collect():
+        return [event async for event in api_client.ask_stream("q?", "abc", "http://api:8000")]
+
+    with pytest.raises(api_client.ChatError, match="connection to the API was lost") as raised:
+        asyncio.run(collect())
+
+    assert "http://api" not in str(raised.value)
+
+
+def test_an_error_event_in_the_middle_of_the_answer_uses_the_codes_wording(monkeypatch):
+    stream = fake_stream(
+        content=sse(
+            ("sources", []),
+            ("token", {"text": "Total net"}),
+            ("error", {"code": "upstream_timeout", "message": "The answer took longer than 60 seconds."}),
+        )
+    )
+    seen_tokens = []
+
+    monkeypatch.setattr(api_client.httpx, "AsyncClient", stream)
+
+    async def collect():
+        async for event in api_client.ask_stream("q?", "abc", "http://api:8000"):
+            seen_tokens.append(event.kind)
+
+    with pytest.raises(api_client.ChatError, match="too long"):
+        asyncio.run(collect())
+
+    assert seen_tokens == ["sources", "token"]  # what arrived before the failure was delivered
+
+
+def test_an_error_event_with_an_unknown_code_shows_its_message(monkeypatch):
+    stream = fake_stream(content=sse(("error", {"code": "quota_exceeded", "message": "The daily quota is used up."})))
+
+    with pytest.raises(api_client.ChatError, match="The daily quota is used up."):
+        run_stream(monkeypatch, stream)
 
 
 @pytest.mark.parametrize(
@@ -114,20 +288,18 @@ def error_post(status, body):
 )
 def test_each_api_error_code_gets_its_own_wording(monkeypatch, code, expected):
     body = {"error": {"code": code, "message": "technical detail"}}
-    monkeypatch.setattr(api_client.httpx, "post", error_post(503, body))
 
     with pytest.raises(api_client.ChatError, match=expected) as raised:
-        api_client.ask("question?", "abc", "http://api:8000")
+        run_stream(monkeypatch, fake_stream(status=503, json_body=body))
 
     assert "HTTP" not in str(raised.value) and "technical detail" not in str(raised.value)
 
 
 def test_an_unknown_error_code_shows_the_message_from_the_api(monkeypatch):
     body = {"error": {"code": "quota_exceeded", "message": "The daily quota is used up."}}
-    monkeypatch.setattr(api_client.httpx, "post", error_post(429, body))
 
     with pytest.raises(api_client.ChatError, match="The daily quota is used up."):
-        api_client.ask("question?", "abc", "http://api:8000")
+        run_stream(monkeypatch, fake_stream(status=429, json_body=body))
 
 
 @pytest.mark.parametrize(
@@ -140,10 +312,91 @@ def test_an_unknown_error_code_shows_the_message_from_the_api(monkeypatch):
     ],
 )
 def test_an_error_body_outside_the_contract_falls_back_to_the_status(monkeypatch, body):
-    monkeypatch.setattr(api_client.httpx, "post", error_post(502, body))
-
     with pytest.raises(api_client.ChatError, match="HTTP 502"):
-        api_client.ask("question?", "abc", "http://api:8000")
+        run_stream(monkeypatch, fake_stream(status=502, json_body=body))
+
+
+def test_the_demo_streams_its_answer_word_by_word_and_ends_with_done():
+    async def collect():
+        return [event async for event in mock_api.ask_stream(mock_api.EXAMPLE_QUESTIONS[0], delay=0)]
+
+    events = asyncio.run(collect())
+
+    kinds = [e.kind for e in events]
+    assert kinds[0] == "sources" and kinds[-1] == "done" and kinds.count("token") > 5
+    text = "".join(e.data["text"] for e in events if e.kind == "token")
+    assert text == mock_api.ask(mock_api.EXAMPLE_QUESTIONS[0]).answer
+    assert events[0].data == list(mock_api.ask(mock_api.EXAMPLE_QUESTIONS[0]).sources)
+
+
+def test_cancelling_a_stream_unblocks_a_waiting_read():
+    """The Stop button cancels the async HTTP read without waiting for the server."""
+    import http.server
+    import threading
+    import time
+
+    started = threading.Event()
+
+    class Handler(http.server.BaseHTTPRequestHandler):
+        def do_POST(self):
+            self.rfile.read(int(self.headers["Content-Length"]))
+            self.send_response(200)
+            self.send_header("Content-Type", "text/event-stream")
+            self.end_headers()
+            self.wfile.write(sse(("sources", [])))
+            self.wfile.flush()
+            started.set()
+            time.sleep(5)  # the API is "thinking": nothing else arrives
+
+        def log_message(self, *args):
+            pass
+
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    server.daemon_threads = True
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    async def scenario():
+        events = []
+
+        async def reader():
+            async for event in api_client.ask_stream(
+                "q?", "abc", f"http://127.0.0.1:{server.server_port}"
+            ):
+                events.append(event.kind)
+
+        worker = asyncio.create_task(reader())
+        assert await asyncio.to_thread(started.wait, 5)
+        await asyncio.sleep(0.3)  # let the reader block on the next event
+        began = time.monotonic()
+        worker.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await worker
+        assert time.monotonic() - began < 2
+        assert events == ["sources"]
+
+    try:
+        asyncio.run(scenario())
+    finally:
+        server.shutdown()
+
+
+def test_closing_the_demo_stream_stops_it_early():
+    async def scenario():
+        stream = mock_api.ask_stream(mock_api.EXAMPLE_QUESTIONS[0], delay=0)
+        first = await anext(stream)
+        await stream.aclose()
+        assert first.kind == "sources" and [event async for event in stream] == []
+
+    asyncio.run(scenario())
+
+
+def test_the_demo_streams_a_refusal_with_no_sources():
+    async def collect():
+        return [event async for event in mock_api.ask_stream("Should I buy Apple stock right now?", delay=0)]
+
+    events = asyncio.run(collect())
+
+    assert events[0].kind == "sources" and events[0].data == []
+    assert "recommend buying" in "".join(e.data["text"] for e in events if e.kind == "token")
 
 
 def test_demo_mode_labels_answers_and_only_cites_known_examples():
@@ -282,9 +535,23 @@ def test_css_keeps_text_at_12px_or_more_and_borders_on_all_sides():
 
 
 def test_ui_texts_do_not_use_the_middle_dot():
-    files = [UI_DIR / "app.py", UI_DIR / "mock_api.py", UI_DIR / "chainlit.md", UI_DIR / "public" / "custom.css"]
+    files = [
+        UI_DIR / "app.py",
+        UI_DIR / "mock_api.py",
+        UI_DIR / "accounts.py",
+        UI_DIR / "chainlit.md",
+        UI_DIR / "public" / "custom.css",
+        UI_DIR / "public" / "login-link.js",
+        UI_DIR / ".chainlit" / "translations" / "en-US.json",
+    ]
 
     assert not [f.name for f in files if "·" in f.read_text(encoding="utf-8")]
+
+
+def test_ui_texts_do_not_use_em_or_en_dashes():
+    files = [*UI_DIR.glob("*.py"), UI_DIR / "chainlit.md", UI_DIR / "public" / "login-link.js"]
+
+    assert not [f.name for f in files if re.search("[—–]", f.read_text(encoding="utf-8"))]
 
 
 def test_footer_note_says_the_text_is_not_investment_advice():
