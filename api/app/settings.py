@@ -46,6 +46,12 @@ class Settings(BaseSettings):
 
     # ---- Retrieval ----
     top_k: PositiveInt = 5
+    # Reciprocal Rank Fusion constant for the hybrid (BM25 + dense) retriever.
+    # Smaller k sharpens the weight of the top ranks. The Part-3 PoC eval over the
+    # 61-question gold set found k=20 lifts recall@5 from 0.820 (k>=40) to 0.836
+    # (0.869 combined with a routed statement boost), so 20 is the default the
+    # hybrid retriever should read once it is built. See docs/poc-parte3/.
+    rrf_k: PositiveInt = 20
 
     @model_validator(mode="after")
     def _real_mode_needs_openai(self) -> "Settings":
