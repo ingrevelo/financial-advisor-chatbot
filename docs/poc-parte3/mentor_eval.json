@@ -1,0 +1,610 @@
+{
+  "eval_set": "61 questions, 7 companies (validated gold)",
+  "skipped_companies": [],
+  "embedding_backend": "openai:text-embedding-3-small:1536d",
+  "chat_model": "gpt-4o-mini",
+  "base_rrf_k": 60,
+  "gen_context_k": 5,
+  "chunks_per_company": {
+    "NTAP": 251,
+    "AAPL": 172,
+    "MDRX": 246,
+    "MSFT": 149,
+    "CSCO": 321,
+    "FLWS": 125,
+    "PEGA": 209
+  },
+  "point1_rrf_k_sweep": [
+    {
+      "rrf_k": 10,
+      "recall@5": 0.836,
+      "recall@10": 0.951
+    },
+    {
+      "rrf_k": 20,
+      "recall@5": 0.836,
+      "recall@10": 0.951
+    },
+    {
+      "rrf_k": 40,
+      "recall@5": 0.82,
+      "recall@10": 0.934
+    },
+    {
+      "rrf_k": 60,
+      "recall@5": 0.82,
+      "recall@10": 0.934
+    },
+    {
+      "rrf_k": 80,
+      "recall@5": 0.82,
+      "recall@10": 0.934
+    },
+    {
+      "rrf_k": 100,
+      "recall@5": 0.82,
+      "recall@10": 0.934
+    }
+  ],
+  "point1_boost_sweep": [
+    {
+      "boost": 0.0,
+      "recall@5": 0.82,
+      "recall@10": 0.934,
+      "by_company_recall@5": {
+        "NTAP": 0.833,
+        "AAPL": 1.0,
+        "MDRX": 0.833,
+        "MSFT": 0.667,
+        "CSCO": 0.7,
+        "FLWS": 0.857,
+        "PEGA": 0.875
+      }
+    },
+    {
+      "boost": 0.02,
+      "recall@5": 0.836,
+      "recall@10": 0.951,
+      "by_company_recall@5": {
+        "NTAP": 1.0,
+        "AAPL": 1.0,
+        "MDRX": 0.833,
+        "MSFT": 0.75,
+        "CSCO": 0.6,
+        "FLWS": 0.857,
+        "PEGA": 0.875
+      }
+    },
+    {
+      "boost": 0.03,
+      "recall@5": 0.82,
+      "recall@10": 0.951,
+      "by_company_recall@5": {
+        "NTAP": 1.0,
+        "AAPL": 1.0,
+        "MDRX": 0.833,
+        "MSFT": 0.75,
+        "CSCO": 0.5,
+        "FLWS": 0.857,
+        "PEGA": 0.875
+      }
+    },
+    {
+      "boost": 0.05,
+      "recall@5": 0.82,
+      "recall@10": 0.951,
+      "by_company_recall@5": {
+        "NTAP": 1.0,
+        "AAPL": 1.0,
+        "MDRX": 0.833,
+        "MSFT": 0.75,
+        "CSCO": 0.5,
+        "FLWS": 0.857,
+        "PEGA": 0.875
+      }
+    }
+  ],
+  "point1_best_cell": {
+    "recall@5": {
+      "rrf_k": 20,
+      "boost": 0.03,
+      "recall@5": 0.869,
+      "recall@10": 0.967
+    },
+    "recall@10": {
+      "rrf_k": 20,
+      "boost": 0.03,
+      "recall@5": 0.869,
+      "recall@10": 0.967
+    }
+  },
+  "point2_4_at_k_baseline": {
+    "@3": {
+      "recall": 0.689,
+      "precision": 0.366,
+      "numeric": 0.785,
+      "numeric_den": 177
+    },
+    "@5": {
+      "recall": 0.82,
+      "precision": 0.321,
+      "numeric": 0.831,
+      "numeric_den": 177
+    },
+    "@10": {
+      "recall": 0.934,
+      "precision": 0.223,
+      "numeric": 0.915,
+      "numeric_den": 177
+    }
+  },
+  "point2_4_at_k_routed_boost_0.03": {
+    "@3": {
+      "recall": 0.705,
+      "precision": 0.361,
+      "numeric": 0.808,
+      "numeric_den": 177
+    },
+    "@5": {
+      "recall": 0.82,
+      "precision": 0.325,
+      "numeric": 0.876,
+      "numeric_den": 177
+    },
+    "@10": {
+      "recall": 0.951,
+      "precision": 0.226,
+      "numeric": 0.949,
+      "numeric_den": 177
+    }
+  },
+  "point2_recall_curve_baseline": {
+    "@1": 0.492,
+    "@2": 0.607,
+    "@3": 0.689,
+    "@4": 0.77,
+    "@5": 0.82,
+    "@6": 0.852,
+    "@8": 0.918,
+    "@10": 0.934,
+    "@12": 0.967,
+    "@15": 0.984,
+    "@20": 0.984
+  },
+  "point3_first_evidence_rank": {
+    "n_found": 61,
+    "n_not_found_anywhere": 0,
+    "not_found_ids": [],
+    "mean": 3.54,
+    "median": 2,
+    "p75": 4,
+    "p90": 8,
+    "max": 34,
+    "recommended_top_k": 8
+  },
+  "point3_per_question_rank": [
+    {
+      "id": "ntap_2022_q1",
+      "rank": 4
+    },
+    {
+      "id": "ntap_2022_q2",
+      "rank": 5
+    },
+    {
+      "id": "ntap_2022_q3",
+      "rank": 5
+    },
+    {
+      "id": "ntap_2022_q4",
+      "rank": 1
+    },
+    {
+      "id": "ntap_2022_q5",
+      "rank": 12
+    },
+    {
+      "id": "ntap_2022_q6",
+      "rank": 1
+    },
+    {
+      "id": "aapl_2022_q1",
+      "rank": 1
+    },
+    {
+      "id": "aapl_2022_q2",
+      "rank": 1
+    },
+    {
+      "id": "aapl_2022_q3",
+      "rank": 1
+    },
+    {
+      "id": "aapl_2022_q4",
+      "rank": 1
+    },
+    {
+      "id": "aapl_2022_q5",
+      "rank": 1
+    },
+    {
+      "id": "aapl_2022_q6",
+      "rank": 2
+    },
+    {
+      "id": "aapl_2022_q7",
+      "rank": 2
+    },
+    {
+      "id": "aapl_2022_q8",
+      "rank": 1
+    },
+    {
+      "id": "aapl_2022_q9",
+      "rank": 2
+    },
+    {
+      "id": "aapl_2022_q10",
+      "rank": 3
+    },
+    {
+      "id": "aapl_2022_q11",
+      "rank": 1
+    },
+    {
+      "id": "aapl_2022_q12",
+      "rank": 1
+    },
+    {
+      "id": "mdrx_2021_q1",
+      "rank": 1
+    },
+    {
+      "id": "mdrx_2021_q2",
+      "rank": 2
+    },
+    {
+      "id": "mdrx_2021_q3",
+      "rank": 1
+    },
+    {
+      "id": "mdrx_2021_q4",
+      "rank": 1
+    },
+    {
+      "id": "mdrx_2021_q5",
+      "rank": 2
+    },
+    {
+      "id": "mdrx_2021_q6",
+      "rank": 7
+    },
+    {
+      "id": "msft_2021_q1",
+      "rank": 6
+    },
+    {
+      "id": "msft_2021_q2",
+      "rank": 1
+    },
+    {
+      "id": "msft_2021_q3",
+      "rank": 4
+    },
+    {
+      "id": "msft_2021_q4",
+      "rank": 1
+    },
+    {
+      "id": "msft_2021_q5",
+      "rank": 1
+    },
+    {
+      "id": "msft_2021_q6",
+      "rank": 8
+    },
+    {
+      "id": "msft_2021_q7",
+      "rank": 9
+    },
+    {
+      "id": "msft_2021_q8",
+      "rank": 3
+    },
+    {
+      "id": "msft_2021_q9",
+      "rank": 34
+    },
+    {
+      "id": "msft_2021_q10",
+      "rank": 1
+    },
+    {
+      "id": "msft_2021_q11",
+      "rank": 1
+    },
+    {
+      "id": "msft_2021_q12",
+      "rank": 2
+    },
+    {
+      "id": "csco_2020_q1",
+      "rank": 8
+    },
+    {
+      "id": "csco_2020_q2",
+      "rank": 1
+    },
+    {
+      "id": "csco_2020_q3",
+      "rank": 1
+    },
+    {
+      "id": "csco_2020_q4",
+      "rank": 3
+    },
+    {
+      "id": "csco_2020_q5",
+      "rank": 1
+    },
+    {
+      "id": "csco_2020_q6",
+      "rank": 7
+    },
+    {
+      "id": "csco_2020_q7",
+      "rank": 1
+    },
+    {
+      "id": "csco_2020_q8",
+      "rank": 3
+    },
+    {
+      "id": "csco_2020_q9",
+      "rank": 14
+    },
+    {
+      "id": "csco_2020_q10",
+      "rank": 1
+    },
+    {
+      "id": "flws_2021_q1",
+      "rank": 1
+    },
+    {
+      "id": "flws_2021_q2",
+      "rank": 1
+    },
+    {
+      "id": "flws_2021_q3",
+      "rank": 1
+    },
+    {
+      "id": "flws_2021_q4",
+      "rank": 4
+    },
+    {
+      "id": "flws_2021_q5",
+      "rank": 1
+    },
+    {
+      "id": "flws_2021_q6",
+      "rank": 6
+    },
+    {
+      "id": "flws_2021_q7",
+      "rank": 2
+    },
+    {
+      "id": "pega_2020_q1",
+      "rank": 4
+    },
+    {
+      "id": "pega_2020_q2",
+      "rank": 5
+    },
+    {
+      "id": "pega_2020_q3",
+      "rank": 3
+    },
+    {
+      "id": "pega_2020_q4",
+      "rank": 1
+    },
+    {
+      "id": "pega_2020_q5",
+      "rank": 11
+    },
+    {
+      "id": "pega_2020_q6",
+      "rank": 1
+    },
+    {
+      "id": "pega_2020_q7",
+      "rank": 4
+    },
+    {
+      "id": "pega_2020_q8",
+      "rank": 1
+    }
+  ],
+  "point5_generation_summary": {
+    "numeric_questions": 46,
+    "numeric_with_retrieval_hit@5": 35,
+    "answer_correct_given_hit": 17,
+    "chunk_right_answer_wrong": 18,
+    "answer_accuracy_given_hit": 0.486,
+    "derived_questions_total": 4,
+    "derived_value_appeared_in_answer": 2,
+    "narrative_questions": 15,
+    "answer_type_counts": {
+      "grounded": 53,
+      "not_found": 7,
+      "out_of_scope": 1
+    },
+    "chunk_right_answer_wrong_cases": [
+      {
+        "id": "ntap_2022_q1",
+        "ticker": "NTAP",
+        "question": "What were NetApp's net revenues in fiscal 2022, and how much did they grow compared to fiscal 2021?",
+        "answer_type": "grounded",
+        "grounded_kf": 5,
+        "present_in_answer": 3,
+        "answer": "NetApp's net revenues were $6,318 million in fiscal 2022, which represented a growth of 10% compared to $5,744 million in fiscal 2021 [1]."
+      },
+      {
+        "id": "ntap_2022_q2",
+        "ticker": "NTAP",
+        "question": "How much free cash flow did NetApp generate in fiscal 2022 and 2021, what share of it was returned to shareholders, and why did it change?",
+        "answer_type": "not_found",
+        "grounded_kf": 1,
+        "present_in_answer": 0,
+        "answer": "The passages do not contain information about NetApp's free cash flow for fiscal 2022 and 2021, nor details on the share returned to shareholders or reasons for any changes."
+      },
+      {
+        "id": "aapl_2022_q1",
+        "ticker": "AAPL",
+        "question": "What was Apple's total net sales for fiscal year 2022, and how did it compare with fiscal year 2021?",
+        "answer_type": "grounded",
+        "grounded_kf": 3,
+        "present_in_answer": 2,
+        "answer": "Apple's total net sales for fiscal year 2022 were $394,328 million, which represented an increase from $365,817 million in fiscal year 2021, reflecting an overall growth in sales [1][3]."
+      },
+      {
+        "id": "aapl_2022_q4",
+        "ticker": "AAPL",
+        "question": "What were Apple's gross margin percentages for Products and for Services in fiscal year 2022 compared with fiscal year 2021?",
+        "answer_type": "grounded",
+        "grounded_kf": 6,
+        "present_in_answer": 4,
+        "answer": "In fiscal year 2022, Apple's gross margin percentage for Products was 36.3%, compared to 35.3% in fiscal year 2021. For Services, the gross margin percentage was 71.7% in fiscal year 2022, up from 69.7% in fiscal year 2021 [1][2]."
+      },
+      {
+        "id": "aapl_2022_q6",
+        "ticker": "AAPL",
+        "question": "How much did Apple spend on research and development in fiscal year 2022, and how did it compare with fiscal year 2021?",
+        "answer_type": "grounded",
+        "grounded_kf": 5,
+        "present_in_answer": 3,
+        "answer": "Apple spent $26,251 million on research and development in fiscal year 2022, which was a 20% increase compared to $21,914 million in fiscal year 2021 [2]."
+      },
+      {
+        "id": "msft_2021_q2",
+        "ticker": "MSFT",
+        "question": "How much revenue did each of Microsoft's three segments generate in fiscal 2021, and which segment grew fastest?",
+        "answer_type": "grounded",
+        "grounded_kf": 6,
+        "present_in_answer": 4,
+        "answer": "In fiscal 2021, Microsoft's three segments generated the following revenue: \n- Productivity and Business Processes: $53,915 million \n- Intelligent Cloud: $60,080 million \n- More Personal Computing: $54,093 million [1][2].\n\nThe segment that grew the fastest was Intelligent Cloud, which increased by 24% compared to the previous year [3]."
+      },
+      {
+        "id": "msft_2021_q3",
+        "ticker": "MSFT",
+        "question": "By how much did Azure revenue grow in fiscal 2021, and what drove the growth of the Intelligent Cloud segment?",
+        "answer_type": "grounded",
+        "grounded_kf": 3,
+        "present_in_answer": 1,
+        "answer": "Azure revenue grew by 50% in fiscal 2021, driven by growth in consumption-based services [4]. The Intelligent Cloud segment's revenue increased by $11.7 billion or 24%, primarily due to the growth in Azure [4]."
+      },
+      {
+        "id": "msft_2021_q8",
+        "ticker": "MSFT",
+        "question": "How did Microsoft reconcile operating cash flow to free cash flow for fiscal 2021, in millions of US dollars?",
+        "answer_type": "not_found",
+        "grounded_kf": 2,
+        "present_in_answer": 0,
+        "answer": "The passages do not provide information on how Microsoft reconciled operating cash flow to free cash flow for fiscal 2021."
+      },
+      {
+        "id": "csco_2020_q3",
+        "ticker": "CSCO",
+        "question": "By how many percentage points did Cisco's gross margin change in fiscal 2020, and what did management say drove the change?",
+        "answer_type": "grounded",
+        "grounded_kf": 3,
+        "present_in_answer": 1,
+        "answer": "Cisco's total gross margin increased by 1.4 percentage points in fiscal 2020, driven by productivity improvements and favorable product mix, partially offset by unfavorable impacts from product pricing [4]."
+      },
+      {
+        "id": "csco_2020_q4",
+        "ticker": "CSCO",
+        "question": "Why did diluted earnings per share rise even though net income fell in fiscal 2020?",
+        "answer_type": "grounded",
+        "grounded_kf": 3,
+        "present_in_answer": 1,
+        "answer": "Diluted earnings per share rose by 1% in fiscal 2020, driven by a decrease in diluted share count of 199 million shares, partially offset by a decrease in net income of 4% [3]."
+      },
+      {
+        "id": "csco_2020_q5",
+        "ticker": "CSCO",
+        "question": "In fiscal 2020, what percentage of Cisco's total revenue came from software, and what percentage of software revenue came from subscriptions?",
+        "answer_type": "grounded",
+        "grounded_kf": 2,
+        "present_in_answer": 1,
+        "answer": "In fiscal 2020, Cisco's total revenue from software was not explicitly stated in the passages. However, it is noted that software subscriptions accounted for 74% of Cisco's software revenue [1]."
+      },
+      {
+        "id": "csco_2020_q10",
+        "ticker": "CSCO",
+        "question": "How did Cisco help customers shift to remote work and defer technology payments during the COVID-19 pandemic?",
+        "answer_type": "grounded",
+        "grounded_kf": 2,
+        "present_in_answer": 0,
+        "answer": "Cisco helped customers shift to remote work by introducing a variety of free offers and trials for their Webex and security technologies, which were essential as organizations transitioned entire workforces to remote operations. Additionally, they announced a Cisco Capital Business Resiliency Program that leveraged currently available funds to provide organizations with access to financing solutions, allowing them to defer most payments until early 2021 [1][2]."
+      },
+      {
+        "id": "flws_2021_q3",
+        "ticker": "FLWS",
+        "question": "Did 1-800-Flowers.com's operating activities generate or use cash in fiscal 2021, and in what amount?",
+        "answer_type": "grounded",
+        "grounded_kf": 4,
+        "present_in_answer": 1,
+        "answer": "1-800-Flowers.com's operating activities generated cash in fiscal 2021, with net cash provided by operating activities amounting to $173.3 million [1][2]."
+      },
+      {
+        "id": "flws_2021_q4",
+        "ticker": "FLWS",
+        "question": "What risk does 1-800-Flowers.com identify, and how does it explain that the risk could affect its operations or results?",
+        "answer_type": "grounded",
+        "grounded_kf": 2,
+        "present_in_answer": 0,
+        "answer": "1-800-Flowers.com identifies market risk from the effect of interest rate changes and changes in the market values of its investments. The Company explains that its exposure to market risk for changes in interest rates relates primarily to its investment of available cash balances and its long-term debt. Specifically, borrowings under the Company\u2019s credit facility bear interest at a variable rate, which exposes the Company to market risk for changes in interest rates. The report states that the effect of a 50 basis point increase in current interest rates on the Company\u2019s interest expense woul"
+      },
+      {
+        "id": "flws_2021_q5",
+        "ticker": "FLWS",
+        "question": "How did 1-800-Flowers.com's net income change in fiscal 2021 compared with the prior year, and what main factors does management cite as the cause of the change?",
+        "answer_type": "not_found",
+        "grounded_kf": 8,
+        "present_in_answer": 0,
+        "answer": "The passages do not provide information about 1-800-Flowers.com's net income change in fiscal 2021 compared with the prior year or the main factors cited by management for this change."
+      },
+      {
+        "id": "flws_2021_q7",
+        "ticker": "FLWS",
+        "question": "Which business segment generated the largest share of 1-800-Flowers.com's revenue in fiscal 2021, and what dependence on specific customers, suppliers, or markets does the company acknowledge as a risk?",
+        "answer_type": "grounded",
+        "grounded_kf": 6,
+        "present_in_answer": 1,
+        "answer": "The business segment that generated the largest share of 1-800-Flowers.com's revenue in fiscal 2021 was the Consumer Floral & Gifts segment, which had net revenues of $1,025,015 [3]. The company acknowledges that its business is dependent on certain key customers, suppliers, and markets, which could pose risks to its operations and financial performance, although specific details on these dependencies are not provided in the passages [1][4]."
+      },
+      {
+        "id": "pega_2020_q3",
+        "ticker": "PEGA",
+        "question": "Where is headquarters going to be moved to?",
+        "answer_type": "grounded",
+        "grounded_kf": 1,
+        "present_in_answer": 0,
+        "answer": "Pegasystems Inc. expects to enter into a new lease agreement for a facility within the greater Boston area after vacating their Cambridge, Massachusetts corporate headquarters [3][4]."
+      },
+      {
+        "id": "pega_2020_q7",
+        "ticker": "PEGA",
+        "question": "What amounts totals (in thousands) does the company report for 2020 on: total assets, total current liabilities, total liabilities, total revenue, total cost of revenue?",
+        "answer_type": "grounded",
+        "grounded_kf": 5,
+        "present_in_answer": 3,
+        "answer": "For the fiscal year 2020, Pegasystems Inc. reports the following amounts (in thousands):\n- Total assets: $1,604,262 [4].\n- Total current liabilities: $460,135 [4].\n- Total liabilities: $1,062,090 [4].\n- Total revenue: The passages do not provide this figure.\n- Total cost of revenue: The passages do not provide this figure."
+      }
+    ]
+  }
+}

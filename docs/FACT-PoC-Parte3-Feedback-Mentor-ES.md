@@ -171,7 +171,7 @@ Este es el punto nuevo: **generamos la respuesta** con `gpt-4o-mini` y el **prom
 
 ## 7. Reproducibilidad y honestidad
 
-- **Scripts (en el workspace del PoC, no en este repo):** `fact-poc-resultados/parte3/scripts/block_d_mentor.py` (auditoría de fallos: `inspect_fails.py`). Salidas: `fact-poc-resultados/parte3/out/mentor_eval.json` y `generation_detail.json`.
+- **Datos y scripts (en este repo, [`docs/poc-parte3/`](poc-parte3/)):** `block_d_mentor.py` (auditoría de fallos: `inspect_fails.py`) y las salidas `mentor_eval.json` y `generation_detail.json`. Los scripts se incluyen para auditoría/transparencia; para correrlos dependen del workspace del PoC (`fact-poc-resultados/parte1|parte2`, no versionado). Ver [`docs/poc-parte3/README.md`](poc-parte3/README.md).
 - **Backend:** embeddings `text-embedding-3-small:1536d` (cacheados en disco); generación `gpt-4o-mini` temperatura 0; **prompt importado del sistema real** (`api/app/rag/prompt.py`), no un proxy.
 - **Gold:** 61 preguntas validadas, 7 empresas (CSCO regenerado desde S3 para este corrido). `recall` = página de evidencia entre las páginas de los top-k. `numeric` = cifras recuperables (presentes en el doc, no derivadas) presentes en el texto recuperado, scale-aware. FLWS pp.50-53 inyectadas vía OCR (post-fix, igual que la Parte 2).
 - **Seguridad:** solo texto público de los 10-K viaja a OpenAI. Secretos vía `.env`; nunca impresos ni versionados.
