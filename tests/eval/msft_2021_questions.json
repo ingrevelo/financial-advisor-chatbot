@@ -4,57 +4,416 @@
   "period": 2021,
   "questions": [
     {
+      "id": "msft_2021_q1",
       "question": "What was Microsoft's total revenue in fiscal 2020 and fiscal 2021, in millions of US dollars, and what percentage change did it report?",
-      "expected_answer": "Microsoft's total revenue grew 18%, from $143,015 million in fiscal 2020 to $168,088 million in fiscal 2021."
+      "expected_answer": "Microsoft's total revenue grew 18%, from $143,015 million in fiscal 2020 to $168,088 million in fiscal 2021.",
+      "answer_type": "grounded",
+      "evidence_pages": [
+        34,
+        48
+      ],
+      "key_figures": [
+        {
+          "label": "total revenue FY2020",
+          "value": 143015,
+          "unit": "USD_millions",
+          "tolerance": 0
+        },
+        {
+          "label": "total revenue FY2021",
+          "value": 168088,
+          "unit": "USD_millions",
+          "tolerance": 0
+        },
+        {
+          "label": "total revenue YoY growth",
+          "value": 18,
+          "unit": "percent",
+          "tolerance": 1
+        }
+      ],
+      "source": {}
     },
     {
+      "id": "msft_2021_q2",
       "question": "How much revenue did each of Microsoft's three segments generate in fiscal 2021, and which segment grew fastest?",
       "expected_answer": {
         "Productivity and Business Processes": "53,915 (+16%)",
         "Intelligent Cloud": "60,080 (+24%)",
         "More Personal Computing": "54,093 (+12%)",
         "note": "Amounts in US$ millions; total $168,088 million. Intelligent Cloud grew fastest, driven by Azure."
-      }
+      },
+      "answer_type": "grounded",
+      "evidence_pages": [
+        35,
+        84
+      ],
+      "key_figures": [
+        {
+          "label": "Productivity & Business Processes revenue FY2021",
+          "value": 53915,
+          "unit": "USD_millions",
+          "tolerance": 0
+        },
+        {
+          "label": "Intelligent Cloud revenue FY2021",
+          "value": 60080,
+          "unit": "USD_millions",
+          "tolerance": 0
+        },
+        {
+          "label": "More Personal Computing revenue FY2021",
+          "value": 54093,
+          "unit": "USD_millions",
+          "tolerance": 0
+        },
+        {
+          "label": "P&BP YoY growth",
+          "value": 16,
+          "unit": "percent",
+          "tolerance": 1
+        },
+        {
+          "label": "Intelligent Cloud YoY growth",
+          "value": 24,
+          "unit": "percent",
+          "tolerance": 1
+        },
+        {
+          "label": "MPC YoY growth",
+          "value": 12,
+          "unit": "percent",
+          "tolerance": 1
+        }
+      ],
+      "source": {}
     },
     {
+      "id": "msft_2021_q3",
       "question": "By how much did Azure revenue grow in fiscal 2021, and what drove the growth of the Intelligent Cloud segment?",
-      "expected_answer": "Azure revenue grew 50%, driven by growth in consumption-based services. Within Intelligent Cloud, server products and cloud services revenue increased $11.2 billion or 27%, driven by Azure."
+      "expected_answer": "Azure revenue grew 50%, driven by growth in consumption-based services. Within Intelligent Cloud, server products and cloud services revenue increased $11.2 billion or 27%, driven by Azure.",
+      "answer_type": "grounded",
+      "evidence_pages": [
+        36
+      ],
+      "key_figures": [
+        {
+          "label": "Azure revenue growth",
+          "value": 50,
+          "unit": "percent",
+          "tolerance": 1
+        },
+        {
+          "label": "server products & cloud services revenue increase",
+          "value": 11.2,
+          "unit": "USD_billions",
+          "tolerance": 0
+        },
+        {
+          "label": "server products & cloud services revenue growth",
+          "value": 27,
+          "unit": "percent",
+          "tolerance": 1
+        }
+      ],
+      "source": {}
     },
     {
+      "id": "msft_2021_q4",
       "question": "What was the operating margin of each Microsoft segment in fiscal 2021, and which segment was the most profitable?",
-      "expected_answer": "Productivity and Business Processes ~45% ($24,351M operating income / $53,915M revenue), Intelligent Cloud ~43% ($26,126M / $60,080M), and More Personal Computing ~36% ($19,439M / $54,093M). Productivity and Business Processes had the highest operating margin."
+      "expected_answer": "Productivity and Business Processes ~45% ($24,351M operating income / $53,915M revenue), Intelligent Cloud ~43% ($26,126M / $60,080M), and More Personal Computing ~36% ($19,439M / $54,093M). Productivity and Business Processes had the highest operating margin.",
+      "answer_type": "calculated",
+      "evidence_pages": [
+        35,
+        84
+      ],
+      "key_figures": [
+        {
+          "label": "P&BP operating income FY2021 (reported basis)",
+          "value": 24351,
+          "unit": "USD_millions",
+          "tolerance": 0
+        },
+        {
+          "label": "Intelligent Cloud operating income FY2021 (reported basis)",
+          "value": 26126,
+          "unit": "USD_millions",
+          "tolerance": 0
+        },
+        {
+          "label": "MPC operating income FY2021 (reported basis)",
+          "value": 19439,
+          "unit": "USD_millions",
+          "tolerance": 0
+        },
+        {
+          "label": "P&BP operating margin (derived: 24,351/53,915)",
+          "value": 45,
+          "unit": "percent",
+          "tolerance": 1
+        },
+        {
+          "label": "Intelligent Cloud operating margin (derived: 26,126/60,080)",
+          "value": 43,
+          "unit": "percent",
+          "tolerance": 1
+        },
+        {
+          "label": "MPC operating margin (derived: 19,439/54,093)",
+          "value": 36,
+          "unit": "percent",
+          "tolerance": 1
+        }
+      ],
+      "source": {}
     },
     {
+      "id": "msft_2021_q5",
       "question": "How did Microsoft's net income and diluted earnings per share change from fiscal 2020 to fiscal 2021?",
-      "expected_answer": "Net income grew 38%, from $44,281 million to $61,271 million, and diluted earnings per share grew 40%, from $5.76 to $8.05."
+      "expected_answer": "Net income grew 38%, from $44,281 million to $61,271 million, and diluted earnings per share grew 40%, from $5.76 to $8.05.",
+      "answer_type": "grounded",
+      "evidence_pages": [
+        34,
+        48
+      ],
+      "key_figures": [
+        {
+          "label": "net income FY2020",
+          "value": 44281,
+          "unit": "USD_millions",
+          "tolerance": 0
+        },
+        {
+          "label": "net income FY2021",
+          "value": 61271,
+          "unit": "USD_millions",
+          "tolerance": 0
+        },
+        {
+          "label": "diluted EPS FY2020",
+          "value": 5.76,
+          "unit": "USD_per_share",
+          "tolerance": 0.01
+        },
+        {
+          "label": "diluted EPS FY2021",
+          "value": 8.05,
+          "unit": "USD_per_share",
+          "tolerance": 0.01
+        },
+        {
+          "label": "net income YoY growth",
+          "value": 38,
+          "unit": "percent",
+          "tolerance": 1
+        },
+        {
+          "label": "diluted EPS YoY growth",
+          "value": 40,
+          "unit": "percent",
+          "tolerance": 1
+        }
+      ],
+      "source": {}
     },
     {
+      "id": "msft_2021_q6",
       "question": "What one-time tax item affected fiscal 2021 net income, and by how much did it change net income and diluted EPS?",
-      "expected_answer": "A tax benefit related to an India Supreme Court decision on withholding taxes increased net income by $620 million and diluted EPS by $0.08."
+      "expected_answer": "A tax benefit related to an India Supreme Court decision on withholding taxes increased net income by $620 million and diluted EPS by $0.08.",
+      "answer_type": "grounded",
+      "evidence_pages": [
+        35
+      ],
+      "key_figures": [
+        {
+          "label": "one-time India withholding-tax benefit to net income",
+          "value": 620,
+          "unit": "USD_millions",
+          "tolerance": 0
+        },
+        {
+          "label": "one-time benefit to diluted EPS",
+          "value": 0.08,
+          "unit": "USD_per_share",
+          "tolerance": 0.01
+        }
+      ],
+      "source": {}
     },
     {
+      "id": "msft_2021_q7",
       "question": "How much did Microsoft spend on research and development in fiscal 2021, and what share of revenue did that represent?",
-      "expected_answer": "R&D expenses were $20,716 million in fiscal 2021, up 8% from $19,269 million. That was 12% of revenue, down about 1 percentage point from 13% the prior year."
+      "expected_answer": "R&D expenses were $20,716 million in fiscal 2021, up 8% from $19,269 million. That was 12% of revenue, down about 1 percentage point from 13% the prior year.",
+      "answer_type": "grounded",
+      "evidence_pages": [
+        37,
+        48
+      ],
+      "key_figures": [
+        {
+          "label": "R&D expense FY2021",
+          "value": 20716,
+          "unit": "USD_millions",
+          "tolerance": 0
+        },
+        {
+          "label": "R&D expense FY2020",
+          "value": 19269,
+          "unit": "USD_millions",
+          "tolerance": 0
+        },
+        {
+          "label": "R&D as % of revenue",
+          "value": 12,
+          "unit": "percent",
+          "tolerance": 1
+        },
+        {
+          "label": "R&D YoY growth",
+          "value": 8,
+          "unit": "percent",
+          "tolerance": 1
+        }
+      ],
+      "source": {}
     },
     {
+      "id": "msft_2021_q8",
       "question": "How did Microsoft reconcile operating cash flow to free cash flow for fiscal 2021, in millions of US dollars?",
-      "expected_answer": "Net cash from operations was $76,740 million. After $20,622 million of additions to property and equipment, free cash flow was approximately $56,118 million."
+      "expected_answer": "Net cash from operations was $76,740 million. After $20,622 million of additions to property and equipment, free cash flow was approximately $56,118 million.",
+      "answer_type": "calculated",
+      "evidence_pages": [
+        51
+      ],
+      "key_figures": [
+        {
+          "label": "cash from operations FY2021",
+          "value": 76740,
+          "unit": "USD_millions",
+          "tolerance": 0
+        },
+        {
+          "label": "capital expenditures FY2021",
+          "value": 20622,
+          "unit": "USD_millions",
+          "tolerance": 0
+        },
+        {
+          "label": "free cash flow (derived: 76,740 - 20,622)",
+          "value": 56118,
+          "unit": "USD_millions",
+          "tolerance": 0
+        }
+      ],
+      "source": {}
     },
     {
+      "id": "msft_2021_q9",
       "question": "How much cash did Microsoft return to shareholders in fiscal 2021 through share repurchases and dividends, in millions of US dollars?",
-      "expected_answer": "Microsoft returned about $43,906 million to shareholders: $27,385 million of common stock repurchased and $16,521 million of common stock cash dividends paid."
+      "expected_answer": "Microsoft returned about $43,906 million to shareholders: $27,385 million of common stock repurchased and $16,521 million of common stock cash dividends paid.",
+      "answer_type": "calculated",
+      "evidence_pages": [
+        51
+      ],
+      "key_figures": [
+        {
+          "label": "share repurchases FY2021",
+          "value": 27385,
+          "unit": "USD_millions",
+          "tolerance": 0
+        },
+        {
+          "label": "dividends paid FY2021",
+          "value": 16521,
+          "unit": "USD_millions",
+          "tolerance": 0
+        },
+        {
+          "label": "total cash returned (derived: 27,385 + 16,521)",
+          "value": 43906,
+          "unit": "USD_millions",
+          "tolerance": 0
+        }
+      ],
+      "source": {}
     },
     {
+      "id": "msft_2021_q10",
       "question": "How many people did Microsoft employ as of June 30, 2021, and how were they split between the US and international?",
-      "expected_answer": "As of June 30, 2021, Microsoft employed approximately 181,000 people on a full-time basis: 103,000 in the United States and 78,000 internationally."
+      "expected_answer": "As of June 30, 2021, Microsoft employed approximately 181,000 people on a full-time basis: 103,000 in the United States and 78,000 internationally.",
+      "answer_type": "grounded",
+      "evidence_pages": [
+        16
+      ],
+      "key_figures": [
+        {
+          "label": "total employees",
+          "value": 181000,
+          "unit": "count",
+          "tolerance": 0
+        },
+        {
+          "label": "employees in the United States",
+          "value": 103000,
+          "unit": "count",
+          "tolerance": 0
+        },
+        {
+          "label": "employees outside the United States",
+          "value": 78000,
+          "unit": "count",
+          "tolerance": 0
+        }
+      ],
+      "source": {}
     },
     {
+      "id": "msft_2021_q11",
       "question": "How did Microsoft's commercial cloud gross margin percentage change in fiscal 2021, and what drove the change?",
-      "expected_answer": "Commercial cloud gross margin percentage increased 4 points to 71%, driven by gross margin improvement in Azure and the change in estimated useful lives of server and network equipment, offset in part by a sales mix shift to Azure."
+      "expected_answer": "Commercial cloud gross margin percentage increased 4 points to 71%, driven by gross margin improvement in Azure and the change in estimated useful lives of server and network equipment, offset in part by a sales mix shift to Azure.",
+      "answer_type": "grounded",
+      "evidence_pages": [
+        34
+      ],
+      "key_figures": [
+        {
+          "label": "commercial cloud gross margin percentage FY2021",
+          "value": 71,
+          "unit": "percent",
+          "tolerance": 1
+        },
+        {
+          "label": "commercial cloud gross margin increase",
+          "value": 4,
+          "unit": "percentage_points",
+          "tolerance": 0
+        }
+      ],
+      "source": {}
     },
     {
+      "id": "msft_2021_q12",
       "question": "How did Microsoft 365 Consumer subscribers change in fiscal 2021?",
-      "expected_answer": "Microsoft 365 Consumer subscribers increased 22%, reaching 51.9 million."
+      "expected_answer": "Microsoft 365 Consumer subscribers increased 22%, reaching 51.9 million.",
+      "answer_type": "grounded",
+      "evidence_pages": [
+        35
+      ],
+      "key_figures": [
+        {
+          "label": "Microsoft 365 Consumer subscribers",
+          "value": 51.9,
+          "unit": "million_subscribers",
+          "tolerance": 0.1
+        },
+        {
+          "label": "Microsoft 365 Consumer subscriber growth",
+          "value": 22,
+          "unit": "percent",
+          "tolerance": 1
+        }
+      ],
+      "source": {}
     }
   ]
 }

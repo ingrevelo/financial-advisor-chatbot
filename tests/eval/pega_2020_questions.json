@@ -4,42 +4,172 @@
   "period": 2020,
   "questions": [
     {
+      "id": "pega_2020_q1",
       "question": "What is the expectation of their business model on the future?",
-      "expected_answer": "Management of our transition to a more subscription-based business model."
+      "expected_answer": "Management of our transition to a more subscription-based business model.",
+      "answer_type": "grounded",
+      "evidence_pages": [
+        4,
+        5
+      ],
+      "key_figures": [],
+      "source": {}
     },
     {
+      "id": "pega_2020_q2",
       "question": "What 4 abilities will success depend on?",
       "expected_answer": [
         "Execute our marketing and sales strategies",
         "Appropriately manage our expenses as we grow our organization",
         "Effectively develop new products and enhance our existing products",
         "Incorporate acquired technologies into our applications and unified Pega Platform"
-      ]
+      ],
+      "answer_type": "grounded",
+      "evidence_pages": [
+        5
+      ],
+      "key_figures": [],
+      "source": {}
     },
     {
+      "id": "pega_2020_q3",
       "question": "Where is headquarters going to be moved to?",
-      "expected_answer": "On February 12, 2021, we entered into an agreement with our landlord to vacate our Cambridge, Massachusetts corporate headquarters on October 1, 2021, in exchange for a one-time payment to us of $18 million. We expect to enter into a new lease agreement for a facility within the greater Boston area."
+      "expected_answer": "On February 12, 2021, we entered into an agreement with our landlord to vacate our Cambridge, Massachusetts corporate headquarters on October 1, 2021, in exchange for a one-time payment to us of $18 million. We expect to enter into a new lease agreement for a facility within the greater Boston area.",
+      "answer_type": "grounded",
+      "evidence_pages": [
+        23,
+        26
+      ],
+      "key_figures": [
+        {
+          "label": "one-time payment to vacate Cambridge HQ",
+          "value": 18,
+          "unit": "USD_millions",
+          "tolerance": 0
+        }
+      ],
+      "source": {}
     },
     {
+      "id": "pega_2020_q4",
       "question": "How many employees total, and subdivided by countries?",
-      "expected_answer": "As of January 31, 2021, we had 5,776 employees, of which 2,476 were based in the Americas, 1,306 were based in Europe, 1,668 were based in India, and 326 were based elsewhere in Asia-Pacific."
+      "expected_answer": "As of January 31, 2021, we had 5,776 employees, of which 2,476 were based in the Americas, 1,306 were based in Europe, 1,668 were based in India, and 326 were based elsewhere in Asia-Pacific.",
+      "answer_type": "grounded",
+      "evidence_pages": [
+        10
+      ],
+      "key_figures": [
+        {
+          "label": "total employees at 2021-01-31",
+          "value": 5776,
+          "unit": "count",
+          "tolerance": 0
+        },
+        {
+          "label": "employees in the Americas",
+          "value": 2476,
+          "unit": "count",
+          "tolerance": 0
+        },
+        {
+          "label": "employees in Europe",
+          "value": 1306,
+          "unit": "count",
+          "tolerance": 0
+        },
+        {
+          "label": "employees in India",
+          "value": 1668,
+          "unit": "count",
+          "tolerance": 0
+        },
+        {
+          "label": "employees elsewhere in Asia-Pacific",
+          "value": 326,
+          "unit": "count",
+          "tolerance": 0
+        }
+      ],
+      "source": {}
     },
     {
+      "id": "pega_2020_q5",
       "question": "How much cash balance sits outside the US?",
-      "expected_answer": "As of December 31, 2020, $66.0 million of our cash and cash equivalents were held in our foreign subsidiaries."
+      "expected_answer": "As of December 31, 2020, $66.0 million of our cash and cash equivalents were held in our foreign subsidiaries.",
+      "answer_type": "grounded",
+      "evidence_pages": [
+        20
+      ],
+      "key_figures": [
+        {
+          "label": "cash & equivalents held in foreign subsidiaries at 2020-12-31",
+          "value": 66,
+          "unit": "USD_millions",
+          "tolerance": 0.1
+        }
+      ],
+      "source": {}
     },
     {
+      "id": "pega_2020_q6",
       "question": "What's the common stock variation for an investment of $100 of Pegasystems between 2015 and 2020 year by year?",
       "expected_answer": {
         "2015": 100,
         "2016": 131.46,
         "2017": 172.58,
         "2018": 175.44,
-        "2019": 202.66,
+        "2019": 292.66,
         "2020": 490.22
-      }
+      },
+      "answer_type": "grounded",
+      "evidence_pages": [
+        25
+      ],
+      "key_figures": [
+        {
+          "label": "$100 invested 2015 (base)",
+          "value": 100,
+          "unit": "index_value_base100",
+          "tolerance": 0.01
+        },
+        {
+          "label": "value 2016",
+          "value": 131.46,
+          "unit": "index_value_base100",
+          "tolerance": 0.01
+        },
+        {
+          "label": "value 2017",
+          "value": 172.58,
+          "unit": "index_value_base100",
+          "tolerance": 0.01
+        },
+        {
+          "label": "value 2018",
+          "value": 175.44,
+          "unit": "index_value_base100",
+          "tolerance": 0.01
+        },
+        {
+          "label": "value 2019 (CORRECTED to 292.66 per 10-K p25; gold had 202.66)",
+          "value": 292.66,
+          "unit": "index_value_base100",
+          "tolerance": 0.01
+        },
+        {
+          "label": "value 2020",
+          "value": 490.22,
+          "unit": "index_value_base100",
+          "tolerance": 0.01
+        }
+      ],
+      "source": {},
+      "flags": [
+        "CORRECTION APPLIED: gold had 2019 = 202.66; the 10-K stock-performance table on p25 reads 292.66 ($100/131.46/172.58/175.44/292.66/490.22 for 2015-2020). expected_answer in THIS validated file uses the corrected 292.66 (2<->9 transposition in the original gold)."
+      ]
     },
     {
+      "id": "pega_2020_q7",
       "question": "What amounts totals (in thousands) does the company report for 2020 on: total assets, total current liabilities, total liabilities, total revenue, total cost of revenue?",
       "expected_answer": {
         "total_assets": 1604262,
@@ -47,9 +177,48 @@
         "total_liabilities": 1062090,
         "total_revenue": 1017517,
         "total_cost_of_revenue": 310913
-      }
+      },
+      "answer_type": "grounded",
+      "evidence_pages": [
+        38,
+        39
+      ],
+      "key_figures": [
+        {
+          "label": "total assets 2020 (p38)",
+          "value": 1604262,
+          "unit": "USD_thousands",
+          "tolerance": 0
+        },
+        {
+          "label": "total current liabilities 2020 (p38)",
+          "value": 460135,
+          "unit": "USD_thousands",
+          "tolerance": 0
+        },
+        {
+          "label": "total liabilities 2020 (p38)",
+          "value": 1062090,
+          "unit": "USD_thousands",
+          "tolerance": 0
+        },
+        {
+          "label": "total revenue 2020 (p39)",
+          "value": 1017517,
+          "unit": "USD_thousands",
+          "tolerance": 0
+        },
+        {
+          "label": "total cost of revenue 2020 (p39)",
+          "value": 310913,
+          "unit": "USD_thousands",
+          "tolerance": 0
+        }
+      ],
+      "source": {}
     },
     {
+      "id": "pega_2020_q8",
       "question": "What are the subsidiaries names and the states of jurisdiction of entity they reside in?",
       "expected_answer": {
         "Antenna Software, LLC": "Delaware",
@@ -60,7 +229,13 @@
         "Pegasystems PTY Limited": "Australia",
         "Pegasystems Software Limited sp. z.o.o.": "Poland",
         "Pegasystems Worldwide India Private Limited": "India"
-      }
+      },
+      "answer_type": "grounded",
+      "evidence_pages": [
+        105
+      ],
+      "key_figures": [],
+      "source": {}
     }
   ]
 }
