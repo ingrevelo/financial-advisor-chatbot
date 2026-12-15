@@ -9,21 +9,49 @@ Creates the FastAPI application and wires in the routes defined in
 Owner: API role (see README "Role split").
 """
 
-from fastapi import FastAPI, Request
-from fastapi.exceptions import RequestValidationError
-from fastapi.openapi.utils import get_openapi
-from fastapi.responses import JSONResponse
+import logging
+from contextlib import asynccontextmanager
 
+from fastapi import FastAPI
+from fastapi.openapi.utils import get_openapi
+
+from app.errors import register_error_handlers
+from app.pipeline import RagError, build_pipeline
 from app.router import router
-from app.schemas import STREAM_EVENTS, ErrorEvent, ErrorResponse
+from app.schemas import STREAM_EVENTS, ErrorResponse
 from app.settings import get_settings
 
 # Validate the configuration on import: a missing or invalid variable stops
 # the API here, with an error that names it.
 get_settings()
 
+logger = logging.getLogger(__name__)
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """Build the pipeline once at startup, close it at shutdown.
+
+    If it cannot be built, the API still starts and /chat answers
+    503 pipeline_unavailable, instead of the whole API being down.
+    """
+    try:
+        app.state.pipeline = build_pipeline(get_settings())
+        app.state.pipeline_error = ""
+    except RagError as error:
+        logger.error("RAG pipeline not available: %s", error)
+        app.state.pipeline = None
+        app.state.pipeline_error = error.message
+    try:
+        yield
+    finally:
+        if app.state.pipeline is not None:
+            await app.state.pipeline.aclose()
+
+
 # The FastAPI() object is the application; it holds all routes/config.
 app = FastAPI(
+    lifespan=lifespan,
     title="Financial Advisor Chatbot API",
     description=(
         "RAG API that answers questions about NASDAQ companies. "
@@ -35,23 +63,8 @@ app = FastAPI(
 # Register all endpoints declared in app/router.py.
 app.include_router(router)
 
-
-def _validation_message(error: RequestValidationError) -> str:
-    """One readable line per problem, e.g. "question: Field required"."""
-    parts = []
-    for item in error.errors():
-        location = ".".join(str(p) for p in item["loc"] if p != "body") or "body"
-        parts.append(f"{location}: {item['msg']}")
-    return "; ".join(parts)
-
-
-@app.exception_handler(RequestValidationError)
-async def invalid_request(_: Request, error: RequestValidationError) -> JSONResponse:
-    """A request that breaks contract A answers 422 with code invalid_request."""
-    body = ErrorResponse(
-        error=ErrorEvent(code="invalid_request", message=_validation_message(error))
-    )
-    return JSONResponse(status_code=422, content=body.model_dump())
+# Every error answers {"error": {"code", "message"}}; see app/errors.py.
+register_error_handlers(app)
 
 
 def custom_openapi() -> dict:

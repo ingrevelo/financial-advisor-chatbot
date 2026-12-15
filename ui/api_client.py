@@ -1,15 +1,22 @@
 """
-HTTP client for the API's /chat contract (see api/app/router.py):
+HTTP client for the API's /chat contract A (see api/app/schemas.py and docs/api.md):
 
-    request : {"question": str, "session_id": str | None}
-    response: {"answer": str, "sources": [{company, ticker, year, page, source_file}]}
+    request : {"question": str, "session_id": str}
+    response: a Server-Sent Events stream: one "sources" event (a list of
+              {company, ticker, year, page, source_file, score}), then one "token"
+              event per piece of the answer ({"text": str}), then "done".
+              A failure after the stream started arrives as an "error" event.
 
 Every failure is turned into a ChatError with a message that can be shown to the user.
 
 Owner: UI role.
 """
 
+import json
+import re
+from collections.abc import AsyncIterable, AsyncIterator, Iterable, Iterator
 from dataclasses import dataclass
+from typing import Any
 
 import httpx
 
@@ -34,36 +41,165 @@ ERROR_MESSAGES = {
 class ChatResult:
     answer: str
     sources: tuple[dict, ...] = ()
+    answer_type: str | None = None
+
+
+@dataclass(frozen=True)
+class StreamEvent:
+    kind: str  # "sources", "token" or "done"
+    data: Any  # sources list, token text, or optional done answer_type
 
 
 class ChatError(Exception):
     """A failure that the UI can explain to the user."""
 
 
-def ask(question: str, session_id: str, api_url: str) -> ChatResult:
-    """Send one question to the API and return the answer with its sources."""
+async def ask_stream(question: str, session_id: str, api_url: str) -> AsyncIterator[StreamEvent]:
+    """Post a question and yield its SSE events until done or an error.
+
+    The async client lets Chainlit cancel a blocked read when the user presses
+    Stop. Exiting this generator closes the response in the same event loop.
+    """
+    response_started = False
     try:
-        response = httpx.post(
-            f"{api_url.rstrip('/')}/chat",
-            json={"question": question, "session_id": session_id},
-            timeout=CHAT_TIMEOUT_SECONDS,
-        )
-        response.raise_for_status()
-        payload = response.json()
+        async with httpx.AsyncClient(timeout=httpx.Timeout(CHAT_TIMEOUT_SECONDS)) as client:
+            async with client.stream(
+                "POST",
+                f"{api_url.rstrip('/')}/chat",
+                json={"question": question, "session_id": session_id},
+                headers={"Accept": "text/event-stream"},
+            ) as response:
+                response_started = True
+                if response.is_error:
+                    await response.aread()
+                    raise ChatError(error_text(response))
+                async for event in parse_sse_async(
+                    iter_sse_lines_async(response.aiter_text())
+                ):
+                    yield event
+                    if event.kind == "done":
+                        return
+                raise ChatError("The answer was cut off before it finished. Try asking again.")
+    except ChatError:
+        raise
     except httpx.TimeoutException as error:
         raise ChatError(
             "The API took too long to answer. Please try again or ask a narrower question."
         ) from error
-    except httpx.HTTPStatusError as error:
-        raise ChatError(error_text(error.response)) from error
-    except httpx.HTTPError as error:
-        raise ChatError(
-            f"Cannot reach the API at {api_url}. Is it running?"
-        ) from error
-    except ValueError as error:  # the body is not valid JSON
-        raise ChatError("The API sent a response that is not valid JSON.") from error
+    except (httpx.HTTPError, httpx.StreamError) as error:
+        if not response_started:
+            raise ChatError(f"Cannot reach the API at {api_url}. Is it running?") from error
+        raise ChatError("The connection to the API was lost while it was answering. Try again.") from error
 
-    return parse_response(payload)
+
+LINE_BREAK = re.compile(r"\r\n|\r|\n")
+
+
+def iter_sse_lines(chunks: Iterable[str]) -> Iterator[str]:
+    """Split decoded text into lines the way the SSE format defines them.
+
+    Only CR, LF and CRLF end a line. str.splitlines (which httpx's iter_lines
+    uses) also splits on U+2028, U+0085 and others, and those do appear in text
+    taken from PDFs, so a token would be cut in the middle of its JSON.
+    """
+    buffer, first = "", True
+    for chunk in chunks:
+        if first:
+            chunk, first = chunk.removeprefix("﻿"), False  # a byte order mark is not part of the first line
+        buffer += chunk
+        start = 0
+        while match := LINE_BREAK.search(buffer, start):
+            if match.group() == "\r" and match.end() == len(buffer):
+                break  # may be the first half of a CRLF split between two chunks
+            yield buffer[start : match.start()]
+            start = match.end()
+        buffer = buffer[start:]
+    if buffer:
+        yield buffer.removesuffix("\r")
+
+
+async def iter_sse_lines_async(chunks: AsyncIterable[str]) -> AsyncIterator[str]:
+    """Split decoded async response chunks using SSE's CR, LF and CRLF rules."""
+    buffer, first = "", True
+    async for chunk in chunks:
+        if first:
+            chunk, first = chunk.removeprefix("\ufeff"), False
+        buffer += chunk
+        start = 0
+        while match := LINE_BREAK.search(buffer, start):
+            if match.group() == "\r" and match.end() == len(buffer):
+                break
+            yield buffer[start : match.start()]
+            start = match.end()
+        buffer = buffer[start:]
+    if buffer:
+        yield buffer.removesuffix("\r")
+
+
+def parse_sse(lines: Iterable[str]) -> Iterator[StreamEvent]:
+    """Turn the lines of an event stream into events.
+
+    Follows the SSE rules the contract relies on: "event:" names the event, "data:"
+    lines are joined with a newline, a blank line ends the event, and lines that
+    start with ":" are comments. Other fields (id, retry) and events of an unknown
+    kind are skipped, and so is an event cut off before its blank line. An "error"
+    event is raised as ChatError, with our wording for its code.
+    """
+    kind, data_lines = None, []
+    for line in lines:
+        if line == "":
+            event = _build_event(kind, data_lines)
+            kind, data_lines = None, []
+            if event:
+                yield event
+        elif line.startswith("event:"):
+            kind = line[len("event:") :].strip()
+        elif line.startswith("data:"):
+            data_lines.append(line[len("data:") :].removeprefix(" "))
+
+
+async def parse_sse_async(lines: AsyncIterable[str]) -> AsyncIterator[StreamEvent]:
+    """Parse async SSE lines using the same event rules as `parse_sse`."""
+    kind, data_lines = None, []
+    async for line in lines:
+        if line == "":
+            event = _build_event(kind, data_lines)
+            kind, data_lines = None, []
+            if event:
+                yield event
+        elif line.startswith("event:"):
+            kind = line[len("event:") :].strip()
+        elif line.startswith("data:"):
+            data_lines.append(line[len("data:") :].removeprefix(" "))
+
+
+def _build_event(kind: str | None, data_lines: list[str]) -> StreamEvent | None:
+    if kind not in ("sources", "token", "done", "error"):
+        return None
+    try:
+        data = json.loads("\n".join(data_lines))
+    except ValueError as error:
+        raise ChatError("The API sent an event that is not valid JSON.") from error
+    if kind == "error":
+        raise ChatError(_stream_error_text(data))
+    if kind == "sources" and not (isinstance(data, list) and all(isinstance(s, dict) for s in data)):
+        raise ChatError("The API sent an invalid list of sources.")
+    if kind == "token" and not (isinstance(data, dict) and isinstance(data.get("text"), str)):
+        raise ChatError("The API sent an invalid piece of the answer.")
+    if kind == "done" and not (
+        isinstance(data, dict)
+        and data.get("answer_type") in (None, "grounded", "not_found", "out_of_scope")
+    ):
+        raise ChatError("The API sent an invalid answer type.")
+    return StreamEvent(kind, data)
+
+
+def _stream_error_text(data: Any) -> str:
+    code = data.get("code") if isinstance(data, dict) else None
+    message = data.get("message") if isinstance(data, dict) else None
+    if isinstance(code, str) and code in ERROR_MESSAGES:
+        return ERROR_MESSAGES[code]
+    return message if isinstance(message, str) and message else "The API stopped the answer with an error."
 
 
 def error_text(response: httpx.Response) -> str:
@@ -79,16 +215,6 @@ def error_text(response: httpx.Response) -> str:
     if isinstance(code, str) and code in ERROR_MESSAGES:
         return ERROR_MESSAGES[code]
     return message if isinstance(message, str) and message else generic
-
-
-def parse_response(payload: object) -> ChatResult:
-    """Validate the response body against the contract."""
-    if not isinstance(payload, dict) or not isinstance(payload.get("answer"), str):
-        raise ChatError("The API response does not contain an answer.")
-    sources = payload.get("sources") or []
-    if not isinstance(sources, list) or not all(isinstance(s, dict) for s in sources):
-        raise ChatError("The API response has an invalid list of sources.")
-    return ChatResult(answer=payload["answer"], sources=tuple(sources))
 
 
 def is_api_up(api_url: str) -> bool:

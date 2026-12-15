@@ -42,9 +42,10 @@ await pipeline.aclose()              # once, at shutdown
 | `RagPipeline.stream_answer` | `stream_answer(question: str, history: Sequence[ConversationTurn], filters: RetrievalFilters \| None = None) -> AsyncGenerator[PipelineEvent, None]` |
 | `RagPipeline.aclose` | `async aclose() -> None`: releases resources at shutdown; idempotent |
 
-> **Status:** `build_pipeline` raises `RagError("pipeline_unavailable", ...)`
-> until the retriever and the generator exist. Until then, use a
-> mock that satisfies `RagPipeline`.
+> **Status:** with `PIPELINE_MODE=mock`, `build_pipeline` returns the mock
+> pipeline ([`api.md`](api.md#mock-mode)). With `real`, it raises
+> `RagError("pipeline_unavailable", ...)` until the retriever and the generator
+> exist.
 
 Implement `stream_answer` as an async generator function (`async def` with
 `yield`): the iterator it returns then also has `aclose()`, which the consumer
@@ -108,7 +109,7 @@ raises `ValueError` when the error is built. Every code is also a contract A
 
 | Code | When the pipeline raises it |
 |---|---|
-| `pipeline_unavailable` | The pipeline cannot answer at all: it is not built or not ready. Today `build_pipeline` always raises it, because the real pipeline does not exist yet. |
+| `pipeline_unavailable` | The pipeline cannot answer at all: it is not built or not ready. Today `build_pipeline` raises it in `real` mode, because the real pipeline does not exist yet. |
 | `upstream_rate_limited` | OpenAI rejects a request (embedding or chat completion) because of rate limits. |
 | `llm_error` | The chat model call fails for any other reason, or returns a response the pipeline cannot use. |
 | `retrieval_error` | Retrieval fails for any other reason: embedding the question or querying `rag.chunks`. |

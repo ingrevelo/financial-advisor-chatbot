@@ -7,96 +7,458 @@
     "period": 2022,
     "questions": [
       {
+        "id": "aapl_2022_q1",
         "question": "What was Apple's total net sales for fiscal year 2022, and how did it compare with fiscal year 2021?",
         "expected_answer": "Total net sales were $394,328 million in fiscal year 2022, an increase of 8% compared to $365,817 million in fiscal year 2021, driven primarily by higher net sales of iPhone, Services and Mac.",
+        "answer_type": "grounded",
+        "evidence_pages": [
+          24,
+          25
+        ],
+        "key_figures": [
+          {
+            "label": "Total net sales were $394,328 million in fiscal year 2022, an increase of",
+            "value": 394328,
+            "unit": "USD_millions",
+            "tolerance": 0
+          },
+          {
+            "label": "million in fiscal year 2022, an increase of 8% compared to $365,817 million in f",
+            "value": 8,
+            "unit": "percent",
+            "tolerance": 1
+          },
+          {
+            "label": "cal year 2022, an increase of 8% compared to $365,817 million in fiscal year 202",
+            "value": 365817,
+            "unit": "USD_millions",
+            "tolerance": 0
+          }
+        ],
         "source": {
           "section": "Item 7, Management's Discussion and Analysis (Products and Services Performance)",
           "page": 24
         }
       },
       {
+        "id": "aapl_2022_q2",
         "question": "How did Apple's net sales by product category perform in fiscal year 2022 compared with fiscal year 2021?",
         "expected_answer": "Net sales by category for fiscal year 2022 versus fiscal year 2021 were: iPhone $205,489 million (up 7%) versus $191,973 million; Mac $40,177 million (up 14%) versus $35,190 million; iPad $29,292 million (down 8%) versus $31,862 million; Wearables, Home and Accessories $41,241 million (up 7%) versus $38,367 million; and Services $78,129 million (up 14%) versus $68,425 million.",
+        "answer_type": "grounded",
+        "evidence_pages": [
+          24,
+          40
+        ],
+        "key_figures": [
+          {
+            "label": "ar 2022 versus fiscal year 2021 were: iPhone $205,489 million (up 7%) versus $19",
+            "value": 205489,
+            "unit": "USD_millions",
+            "tolerance": 0
+          },
+          {
+            "label": "year 2021 were: iPhone $205,489 million (up 7%) versus $191,973 million; Mac $40",
+            "value": 7,
+            "unit": "percent",
+            "tolerance": 1
+          },
+          {
+            "label": "were: iPhone $205,489 million (up 7%) versus $191,973 million; Mac $40,177 milli",
+            "value": 191973,
+            "unit": "USD_millions",
+            "tolerance": 0
+          },
+          {
+            "label": "million (up 7%) versus $191,973 million; Mac $40,177 million (up 14%) versus $35",
+            "value": 40177,
+            "unit": "USD_millions",
+            "tolerance": 0
+          },
+          {
+            "label": "us $191,973 million; Mac $40,177 million (up 14%) versus $35,190 million; iPad $",
+            "value": 14,
+            "unit": "percent",
+            "tolerance": 1
+          },
+          {
+            "label": "million; Mac $40,177 million (up 14%) versus $35,190 million; iPad $29,292 milli",
+            "value": 35190,
+            "unit": "USD_millions",
+            "tolerance": 0
+          },
+          {
+            "label": "illion (up 14%) versus $35,190 million; iPad $29,292 million (down 8%) versus $3",
+            "value": 29292,
+            "unit": "USD_millions",
+            "tolerance": 0
+          },
+          {
+            "label": "$35,190 million; iPad $29,292 million (down 8%) versus $31,862 million; Wearable",
+            "value": 8,
+            "unit": "percent",
+            "tolerance": 1
+          },
+          {
+            "label": "llion; iPad $29,292 million (down 8%) versus $31,862 million; Wearables, Home an",
+            "value": 31862,
+            "unit": "USD_millions",
+            "tolerance": 0
+          },
+          {
+            "label": "862 million; Wearables, Home and Accessories $41,241 million (up 7%) versus $38,",
+            "value": 41241,
+            "unit": "USD_millions",
+            "tolerance": 0
+          },
+          {
+            "label": "d Accessories $41,241 million (up 7%) versus $38,367 million; and Services $78,1",
+            "value": 38367,
+            "unit": "USD_millions",
+            "tolerance": 0
+          },
+          {
+            "label": "(up 7%) versus $38,367 million; and Services $78,129 million (up 14%) versus $68",
+            "value": 78129,
+            "unit": "USD_millions",
+            "tolerance": 0
+          },
+          {
+            "label": "and Services $78,129 million (up 14%) versus $68,425 million.",
+            "value": 68425,
+            "unit": "USD_millions",
+            "tolerance": 0
+          }
+        ],
         "source": {
           "section": "Item 7, Management's Discussion and Analysis (Products and Services Performance)",
           "page": 24
         }
       },
       {
+        "id": "aapl_2022_q3",
         "question": "What were Apple's net sales by reportable geographic segment in fiscal year 2022 compared with fiscal year 2021?",
         "expected_answer": "Net sales by reportable segment for fiscal year 2022 versus fiscal year 2021 were: Americas $169,658 million (up 11%) versus $153,306 million; Europe $95,118 million (up 7%) versus $89,307 million; Greater China $74,200 million (up 9%) versus $68,366 million; Japan $25,977 million (down 9%) versus $28,482 million; and Rest of Asia Pacific $29,375 million (up 11%) versus $26,356 million.",
+        "answer_type": "grounded",
+        "evidence_pages": [
+          25,
+          52
+        ],
+        "key_figures": [
+          {
+            "label": "2022 versus fiscal year 2021 were: Americas $169,658 million (up 11%) versus $15",
+            "value": 169658,
+            "unit": "USD_millions",
+            "tolerance": 0
+          },
+          {
+            "label": "ear 2021 were: Americas $169,658 million (up 11%) versus $153,306 million; Europ",
+            "value": 11,
+            "unit": "percent",
+            "tolerance": 1
+          },
+          {
+            "label": "e: Americas $169,658 million (up 11%) versus $153,306 million; Europe $95,118 mi",
+            "value": 153306,
+            "unit": "USD_millions",
+            "tolerance": 0
+          },
+          {
+            "label": "ion (up 11%) versus $153,306 million; Europe $95,118 million (up 7%) versus $89,",
+            "value": 95118,
+            "unit": "USD_millions",
+            "tolerance": 0
+          },
+          {
+            "label": "$153,306 million; Europe $95,118 million (up 7%) versus $89,307 million; Greater",
+            "value": 7,
+            "unit": "percent",
+            "tolerance": 1
+          },
+          {
+            "label": "llion; Europe $95,118 million (up 7%) versus $89,307 million; Greater China $74,",
+            "value": 89307,
+            "unit": "USD_millions",
+            "tolerance": 0
+          },
+          {
+            "label": "up 7%) versus $89,307 million; Greater China $74,200 million (up 9%) versus $68,",
+            "value": 74200,
+            "unit": "USD_millions",
+            "tolerance": 0
+          },
+          {
+            "label": "7 million; Greater China $74,200 million (up 9%) versus $68,366 million; Japan $",
+            "value": 9,
+            "unit": "percent",
+            "tolerance": 1
+          },
+          {
+            "label": "Greater China $74,200 million (up 9%) versus $68,366 million; Japan $25,977 mill",
+            "value": 68366,
+            "unit": "USD_millions",
+            "tolerance": 0
+          },
+          {
+            "label": "illion (up 9%) versus $68,366 million; Japan $25,977 million (down 9%) versus $2",
+            "value": 25977,
+            "unit": "USD_millions",
+            "tolerance": 0
+          },
+          {
+            "label": "lion; Japan $25,977 million (down 9%) versus $28,482 million; and Rest of Asia P",
+            "value": 28482,
+            "unit": "USD_millions",
+            "tolerance": 0
+          },
+          {
+            "label": "us $28,482 million; and Rest of Asia Pacific $29,375 million (up 11%) versus $26",
+            "value": 29375,
+            "unit": "USD_millions",
+            "tolerance": 0
+          },
+          {
+            "label": "Asia Pacific $29,375 million (up 11%) versus $26,356 million.",
+            "value": 26356,
+            "unit": "USD_millions",
+            "tolerance": 0
+          }
+        ],
         "source": {
           "section": "Item 7, Management's Discussion and Analysis (Segment Operating Performance)",
           "page": 25
         }
       },
       {
+        "id": "aapl_2022_q4",
         "question": "What were Apple's gross margin percentages for Products and for Services in fiscal year 2022 compared with fiscal year 2021?",
         "expected_answer": "Products gross margin percentage was 36.3% in fiscal year 2022 compared with 35.3% in fiscal year 2021. Services gross margin percentage was 71.7% in fiscal year 2022 compared with 69.7% in fiscal year 2021. Total gross margin percentage was 43.3% in fiscal year 2022 compared with 41.8% in fiscal year 2021.",
+        "answer_type": "grounded",
+        "evidence_pages": [
+          26
+        ],
+        "key_figures": [
+          {
+            "label": "Products gross margin percentage was 36.3% in fiscal year 2022 compared with 35.",
+            "value": 36.3,
+            "unit": "percent",
+            "tolerance": 0.1
+          },
+          {
+            "label": "was 36.3% in fiscal year 2022 compared with 35.3% in fiscal year 2021. Services ",
+            "value": 35.3,
+            "unit": "percent",
+            "tolerance": 0.1
+          },
+          {
+            "label": "r 2021. Services gross margin percentage was 71.7% in fiscal year 2022 compared ",
+            "value": 71.7,
+            "unit": "percent",
+            "tolerance": 0.1
+          },
+          {
+            "label": "was 71.7% in fiscal year 2022 compared with 69.7% in fiscal year 2021. Total gro",
+            "value": 69.7,
+            "unit": "percent",
+            "tolerance": 0.1
+          },
+          {
+            "label": "year 2021. Total gross margin percentage was 43.3% in fiscal year 2022 compared ",
+            "value": 43.3,
+            "unit": "percent",
+            "tolerance": 0.1
+          },
+          {
+            "label": "was 43.3% in fiscal year 2022 compared with 41.8% in fiscal year 2021.",
+            "value": 41.8,
+            "unit": "percent",
+            "tolerance": 0.1
+          }
+        ],
         "source": {
           "section": "Item 7, Management's Discussion and Analysis (Gross Margin)",
           "page": 26
         }
       },
       {
+        "id": "aapl_2022_q5",
         "question": "What were Apple's net income and diluted earnings per share for fiscal year 2022 compared with fiscal year 2021?",
         "expected_answer": "Net income was $99,803 million for fiscal year 2022 compared with $94,680 million for fiscal year 2021. Diluted earnings per share were $6.11 for fiscal year 2022 compared with $5.61 for fiscal year 2021.",
+        "answer_type": "grounded",
+        "evidence_pages": [
+          32,
+          38
+        ],
+        "key_figures": [
+          {
+            "label": "Net income was $99,803 million for fiscal year 2022 compared with $",
+            "value": 99803,
+            "unit": "USD_millions",
+            "tolerance": 0
+          },
+          {
+            "label": "3 million for fiscal year 2022 compared with $94,680 million for fiscal year 202",
+            "value": 94680,
+            "unit": "USD_millions",
+            "tolerance": 0
+          },
+          {
+            "label": "l year 2021. Diluted earnings per share were $6.11 for fiscal year 2022 compared",
+            "value": 6.11,
+            "unit": "USD_per_share",
+            "tolerance": 0.01
+          },
+          {
+            "label": "ere $6.11 for fiscal year 2022 compared with $5.61 for fiscal year 2021.",
+            "value": 5.61,
+            "unit": "USD_per_share",
+            "tolerance": 0.01
+          }
+        ],
         "source": {
           "section": "Item 8, Financial Statements and Supplementary Data (Consolidated Statements of Operations)",
           "page": 32
         }
       },
       {
+        "id": "aapl_2022_q6",
         "question": "How much did Apple spend on research and development in fiscal year 2022, and how did it compare with fiscal year 2021?",
         "expected_answer": "Research and development expense was $26,251 million in fiscal year 2022, an increase of 20% compared to $21,914 million in fiscal year 2021. This represented 7% of total net sales in fiscal year 2022 compared with 6% in fiscal year 2021.",
+        "answer_type": "grounded",
+        "evidence_pages": [
+          26,
+          32
+        ],
+        "key_figures": [
+          {
+            "label": "Research and development expense was $26,251 million in fiscal year 2022, an inc",
+            "value": 26251,
+            "unit": "USD_millions",
+            "tolerance": 0
+          },
+          {
+            "label": "million in fiscal year 2022, an increase of 20% compared to $21,914 million in f",
+            "value": 20,
+            "unit": "percent",
+            "tolerance": 1
+          },
+          {
+            "label": "al year 2022, an increase of 20% compared to $21,914 million in fiscal year 2021",
+            "value": 21914,
+            "unit": "USD_millions",
+            "tolerance": 0
+          },
+          {
+            "label": "illion in fiscal year 2021. This represented 7% of total net sales in fiscal yea",
+            "value": 7,
+            "unit": "percent",
+            "tolerance": 1
+          },
+          {
+            "label": "net sales in fiscal year 2022 compared with 6% in fiscal year 2021.",
+            "value": 6,
+            "unit": "percent",
+            "tolerance": 1
+          }
+        ],
         "source": {
           "section": "Item 7, Management's Discussion and Analysis (Operating Expenses)",
           "page": 26
         }
       },
       {
+        "id": "aapl_2022_q7",
         "question": "How much common stock did Apple repurchase and how much did it pay in dividends during fiscal year 2022?",
         "expected_answer": "During fiscal year 2022, the Company repurchased $90.2 billion of its common stock and paid dividends and dividend equivalents of $14.8 billion.",
+        "answer_type": "grounded",
+        "evidence_pages": [
+          23,
+          49
+        ],
+        "key_figures": [
+          {
+            "label": "ng fiscal year 2022, the Company repurchased $90.2 billion of its common stock a",
+            "value": 90.2,
+            "unit": "USD_billions",
+            "tolerance": 0
+          },
+          {
+            "label": "d paid dividends and dividend equivalents of $14.8 billion.",
+            "value": 14.8,
+            "unit": "USD_billions",
+            "tolerance": 0
+          }
+        ],
         "source": {
           "section": "Item 7, Management's Discussion and Analysis (Fiscal Year Highlights)",
           "page": 23
         }
       },
       {
+        "id": "aapl_2022_q8",
         "question": "How does Apple define its reportable segments for fiscal year 2022, and what geographic areas does each one cover?",
         "expected_answer": "The Company manages its business primarily on a geographic basis. The Company's reportable segments consist of the Americas, Europe, Greater China, Japan and Rest of Asia Pacific. Americas includes both North and South America. Europe includes European countries, as well as India, the Middle East and Africa. Greater China includes China mainland, Hong Kong and Taiwan. Rest of Asia Pacific includes Australia and those Asian countries not included in the Company's other reportable segments.",
+        "answer_type": "grounded",
+        "evidence_pages": [
+          25
+        ],
+        "key_figures": [],
         "source": {
           "section": "Item 7, Management's Discussion and Analysis (Segment Operating Performance)",
           "page": 25
         }
       },
       {
+        "id": "aapl_2022_q9",
         "question": "What are the main product lines Apple describes in Item 1, Business, of its fiscal 2022 Form 10-K, and what operating systems do they run on?",
         "expected_answer": "iPhone is the Company's line of smartphones based on its iOS operating system, including iPhone 14 Pro, iPhone 14, iPhone 13, iPhone SE, iPhone 12 and iPhone 11. Mac is the Company's line of personal computers based on its macOS operating system, including laptops MacBook Air and MacBook Pro, as well as desktops iMac, Mac mini, Mac Studio and Mac Pro. iPad is the Company's line of multipurpose tablets based on its iPadOS operating system, including iPad Pro, iPad Air, iPad and iPad mini. Wearables, Home and Accessories includes AirPods, Apple TV (based on tvOS), Apple Watch (based on watchOS), and Beats products, HomePod mini and accessories.",
+        "answer_type": "grounded",
+        "evidence_pages": [
+          4
+        ],
+        "key_figures": [],
         "source": {
           "section": "Item 1, Business (Products)",
           "page": 4
         }
       },
       {
+        "id": "aapl_2022_q10",
         "question": "What risk related to global and regional economic conditions does Apple disclose in the Risk Factors section of its fiscal 2022 Form 10-K?",
         "expected_answer": "The Company's operations and performance depend significantly on global and regional economic conditions and adverse economic conditions can materially adversely affect the Company's business, results of operations and financial condition. The Company has international operations with sales outside the U.S. representing a majority of the Company's total net sales, and a majority of the Company's supplier facilities, including manufacturing and assembly sites, are located outside the U.S.",
+        "answer_type": "grounded",
+        "evidence_pages": [
+          8
+        ],
+        "key_figures": [],
         "source": {
           "section": "Item 1A, Risk Factors (Macroeconomic and Industry Risks)",
           "page": 8
         }
       },
       {
+        "id": "aapl_2022_q11",
         "question": "How does Apple define its fiscal year, and when did fiscal year 2022 end?",
         "expected_answer": "The Company's fiscal year is the 52- or 53-week period that ends on the last Saturday of September. Fiscal year 2022 was the fiscal year ended September 24, 2022.",
+        "answer_type": "grounded",
+        "evidence_pages": [
+          4,
+          37
+        ],
+        "key_figures": [],
         "source": {
           "section": "Item 1, Business (Company Background)",
           "page": 4
         }
       },
       {
+        "id": "aapl_2022_q12",
         "question": "Who was Apple's independent registered public accounting firm for fiscal year 2022, and how long had it served as auditor?",
         "expected_answer": "Ernst & Young LLP was Apple's independent registered public accounting firm for fiscal year 2022. The firm stated it has served as Apple Inc.'s auditor since 2009; its report was dated October 27, 2022, San Jose, California.",
+        "answer_type": "grounded",
+        "evidence_pages": [
+          54
+        ],
+        "key_figures": [],
         "source": {
           "section": "Report of Independent Registered Public Accounting Firm",
           "page": 54
@@ -112,44 +474,279 @@
     "period": 2020,
     "questions": [
       {
+        "id": "csco_2020_q1",
         "question": "What was Cisco's total revenue in fiscal 2019 and fiscal 2020, in millions of US dollars, and what percentage change did it report?",
-        "expected_answer": "Cisco's total revenue fell 5%, from $51,904 million in fiscal 2019 to $49,301 million in fiscal 2020."
+        "expected_answer": "Cisco's total revenue fell 5%, from $51,904 million in fiscal 2019 to $49,301 million in fiscal 2020.",
+        "answer_type": "grounded",
+        "evidence_pages": [
+          52,
+          53
+        ],
+        "key_figures": [
+          {
+            "label": "total revenue FY2019",
+            "value": 51904,
+            "unit": "USD_millions",
+            "tolerance": 0
+          },
+          {
+            "label": "total revenue FY2020",
+            "value": 49301,
+            "unit": "USD_millions",
+            "tolerance": 0
+          },
+          {
+            "label": "total revenue YoY change (decline)",
+            "value": 5,
+            "unit": "percent",
+            "tolerance": 1
+          }
+        ],
+        "source": {}
       },
       {
+        "id": "csco_2020_q2",
         "question": "How did revenue from Infrastructure Platforms and Security change from fiscal 2019 to fiscal 2020, in percentage terms?",
-        "expected_answer": "Infrastructure Platforms revenue fell 10%, while Security revenue grew 12%."
+        "expected_answer": "Infrastructure Platforms revenue fell 10%, while Security revenue grew 12%.",
+        "answer_type": "grounded",
+        "evidence_pages": [
+          61
+        ],
+        "key_figures": [
+          {
+            "label": "Infrastructure Platforms revenue change",
+            "value": 10,
+            "unit": "percent",
+            "tolerance": 1
+          },
+          {
+            "label": "Security revenue change",
+            "value": 12,
+            "unit": "percent",
+            "tolerance": 1
+          }
+        ],
+        "source": {}
       },
       {
+        "id": "csco_2020_q3",
         "question": "By how many percentage points did Cisco's gross margin change in fiscal 2020, and what did management say drove the change?",
-        "expected_answer": "Gross margin rose 1.4 percentage points, from 62.9% to 64.3%. Productivity gains and product mix improved the margin, partly offset by unfavorable pricing."
+        "expected_answer": "Gross margin rose 1.4 percentage points, from 62.9% to 64.3%. Productivity gains and product mix improved the margin, partly offset by unfavorable pricing.",
+        "answer_type": "grounded",
+        "evidence_pages": [
+          62,
+          63
+        ],
+        "key_figures": [
+          {
+            "label": "total gross margin FY2019",
+            "value": 62.9,
+            "unit": "percent",
+            "tolerance": 0.1
+          },
+          {
+            "label": "total gross margin FY2020",
+            "value": 64.3,
+            "unit": "percent",
+            "tolerance": 0.1
+          },
+          {
+            "label": "gross margin change",
+            "value": 1.4,
+            "unit": "percentage_points",
+            "tolerance": 0.1
+          }
+        ],
+        "source": {}
       },
       {
+        "id": "csco_2020_q4",
         "question": "Why did diluted earnings per share rise even though net income fell in fiscal 2020?",
-        "expected_answer": "The weighted-average diluted share count fell by 199 million shares. That more than offset the 4% decline in net income, so diluted earnings per share rose from $2.61 to $2.64."
+        "expected_answer": "The weighted-average diluted share count fell by 199 million shares. That more than offset the 4% decline in net income, so diluted earnings per share rose from $2.61 to $2.64.",
+        "answer_type": "calculated",
+        "evidence_pages": [
+          53,
+          80
+        ],
+        "key_figures": [
+          {
+            "label": "diluted EPS FY2019",
+            "value": 2.61,
+            "unit": "USD_per_share",
+            "tolerance": 0.01
+          },
+          {
+            "label": "diluted EPS FY2020",
+            "value": 2.64,
+            "unit": "USD_per_share",
+            "tolerance": 0.01
+          },
+          {
+            "label": "net income YoY change (decline)",
+            "value": 4,
+            "unit": "percent",
+            "tolerance": 1
+          },
+          {
+            "label": "weighted-avg diluted share reduction (derived: FY2019 - FY2020 shares)",
+            "value": 199,
+            "unit": "million_shares",
+            "tolerance": 1
+          }
+        ],
+        "source": {}
       },
       {
+        "id": "csco_2020_q5",
         "question": "In fiscal 2020, what percentage of Cisco's total revenue came from software, and what percentage of software revenue came from subscriptions?",
-        "expected_answer": "Software accounted for 29% of Cisco's total revenue. Subscriptions accounted for 74% of its software revenue."
+        "expected_answer": "Software accounted for 29% of Cisco's total revenue. Subscriptions accounted for 74% of its software revenue.",
+        "answer_type": "grounded",
+        "evidence_pages": [
+          5
+        ],
+        "key_figures": [
+          {
+            "label": "software as % of total revenue",
+            "value": 29,
+            "unit": "percent",
+            "tolerance": 1
+          },
+          {
+            "label": "subscriptions as % of software revenue",
+            "value": 74,
+            "unit": "percent",
+            "tolerance": 1
+          }
+        ],
+        "source": {}
       },
       {
+        "id": "csco_2020_q6",
         "question": "How much contracted revenue remained to be recognized as of July 25, 2020, and approximately what share did Cisco expect to recognize over the following year?",
-        "expected_answer": "Remaining performance obligations totaled $28,354 million. Cisco expected to recognize approximately 54% over the following year."
+        "expected_answer": "Remaining performance obligations totaled $28,354 million. Cisco expected to recognize approximately 54% over the following year.",
+        "answer_type": "grounded",
+        "evidence_pages": [
+          96
+        ],
+        "key_figures": [
+          {
+            "label": "remaining performance obligations (RPO) at 2020-07-25",
+            "value": 28354,
+            "unit": "USD_millions",
+            "tolerance": 0
+          },
+          {
+            "label": "RPO expected to be recognized within one year",
+            "value": 54,
+            "unit": "percent",
+            "tolerance": 1
+          }
+        ],
+        "source": {}
       },
       {
+        "id": "csco_2020_q7",
         "question": "Which geographic segment generated the most revenue in fiscal 2020, and how much did it generate?",
-        "expected_answer": "The Americas generated $29,291 million in revenue."
+        "expected_answer": "The Americas generated $29,291 million in revenue.",
+        "answer_type": "grounded",
+        "evidence_pages": [
+          59,
+          122
+        ],
+        "key_figures": [
+          {
+            "label": "Americas segment revenue FY2020",
+            "value": 29291,
+            "unit": "USD_millions",
+            "tolerance": 0
+          }
+        ],
+        "source": {}
       },
       {
+        "id": "csco_2020_q8",
         "question": "How did Cisco reconcile operating cash flow to free cash flow for fiscal 2020, in millions of US dollars?",
-        "expected_answer": "Cisco generated $15,426 million in operating cash flow. After deducting $770 million spent on property and equipment, free cash flow was $14,656 million."
+        "expected_answer": "Cisco generated $15,426 million in operating cash flow. After deducting $770 million spent on property and equipment, free cash flow was $14,656 million.",
+        "answer_type": "grounded",
+        "evidence_pages": [
+          67
+        ],
+        "key_figures": [
+          {
+            "label": "cash from operations FY2020",
+            "value": 15426,
+            "unit": "USD_millions",
+            "tolerance": 0
+          },
+          {
+            "label": "property & equipment purchases FY2020",
+            "value": 770,
+            "unit": "USD_millions",
+            "tolerance": 0
+          },
+          {
+            "label": "free cash flow FY2020 (non-GAAP, disclosed p67)",
+            "value": 14656,
+            "unit": "USD_millions",
+            "tolerance": 0
+          }
+        ],
+        "source": {}
       },
       {
+        "id": "csco_2020_q9",
         "question": "In its fiscal 2020 capital allocation table, how much did Cisco return to shareholders through dividends and its stock repurchase program, in millions of US dollars?",
-        "expected_answer": "Cisco returned $8,635 million to shareholders through $6,016 million in dividends and $2,619 million in stock repurchases measured on the trade date."
+        "expected_answer": "Cisco returned $8,635 million to shareholders through $6,016 million in dividends and $2,619 million in stock repurchases measured on the trade date.",
+        "answer_type": "grounded",
+        "evidence_pages": [
+          68
+        ],
+        "key_figures": [
+          {
+            "label": "total returned to shareholders FY2020",
+            "value": 8635,
+            "unit": "USD_millions",
+            "tolerance": 0
+          },
+          {
+            "label": "dividends FY2020",
+            "value": 6016,
+            "unit": "USD_millions",
+            "tolerance": 0
+          },
+          {
+            "label": "stock repurchases FY2020 (trade-date)",
+            "value": 2619,
+            "unit": "USD_millions",
+            "tolerance": 0
+          }
+        ],
+        "source": {}
       },
       {
+        "id": "csco_2020_q10",
         "question": "How did Cisco help customers shift to remote work and defer technology payments during the COVID-19 pandemic?",
-        "expected_answer": "Cisco offered free access and trials for Webex and its security products to support remote work. The Cisco Capital Business Resiliency Program offered an initial 90-day payment holiday and let customers defer 95% of payments on a new product or solution until calendar 2021."
+        "expected_answer": "Cisco offered free access and trials for Webex and its security products to support remote work. The Cisco Capital Business Resiliency Program offered an initial 90-day payment holiday and let customers defer 95% of payments on a new product or solution until calendar 2021.",
+        "answer_type": "grounded",
+        "evidence_pages": [
+          55,
+          69
+        ],
+        "key_figures": [
+          {
+            "label": "Cisco Capital initial payment holiday",
+            "value": 90,
+            "unit": "days",
+            "tolerance": 0
+          },
+          {
+            "label": "share of payments deferrable until calendar 2021",
+            "value": 95,
+            "unit": "percent",
+            "tolerance": 1
+          }
+        ],
+        "source": {}
       }
     ]
   },
@@ -161,32 +758,277 @@
     "period": 2021,
     "questions": [
       {
+        "id": "flws_2021_q1",
         "question": "What is 1-800-Flowers.com's main business activity, and which product or service best represents the company?",
-        "expected_answer": "1-800-Flowers.com is a leading provider of gifts designed to help customers express, connect and celebrate, operating through three segments: Consumer Floral & Gifts, Gourmet Foods & Gift Baskets, and BloomNet. Its flagship 1-800-Flowers.com brand, built on fresh flowers and plants, best represents the company."
+        "expected_answer": "1-800-Flowers.com is a leading provider of gifts designed to help customers express, connect and celebrate, operating through three segments: Consumer Floral & Gifts, Gourmet Foods & Gift Baskets, and BloomNet. Its flagship 1-800-Flowers.com brand, built on fresh flowers and plants, best represents the company.",
+        "answer_type": "grounded",
+        "evidence_pages": [
+          3,
+          33
+        ],
+        "key_figures": [],
+        "source": {}
       },
       {
+        "id": "flws_2021_q2",
         "question": "How much revenue did 1-800-Flowers.com report for fiscal 2021, and how much did it report for the prior year?",
-        "expected_answer": "Net revenues were $2,122.2 million in fiscal 2021 (year ended June 27, 2021), compared with $1,489.6 million in fiscal 2020, an increase of 42.5%."
+        "expected_answer": "Net revenues were $2,122.2 million in fiscal 2021 (year ended June 27, 2021), compared with $1,489.6 million in fiscal 2020, an increase of 42.5%.",
+        "answer_type": "grounded",
+        "evidence_pages": [
+          3,
+          40
+        ],
+        "key_figures": [
+          {
+            "label": "net revenues FY2021 (text: 2,122,245 thousands)",
+            "value": 2122.2,
+            "unit": "USD_millions",
+            "tolerance": 0.1
+          },
+          {
+            "label": "net revenues FY2020 (text: 1,489,637 thousands)",
+            "value": 1489.6,
+            "unit": "USD_millions",
+            "tolerance": 0.1
+          },
+          {
+            "label": "net revenues YoY growth",
+            "value": 42.5,
+            "unit": "percent",
+            "tolerance": 0.1
+          }
+        ],
+        "source": {}
       },
       {
+        "id": "flws_2021_q3",
         "question": "Did 1-800-Flowers.com's operating activities generate or use cash in fiscal 2021, and in what amount?",
-        "expected_answer": "Operating activities generated cash: net cash provided by operating activities was $173.3 million in fiscal 2021, compared with $139.4 million in fiscal 2020. It came mainly from net income of $118.7 million adjusted for non-cash charges such as depreciation and amortization, plus a $57.4 million increase in accounts payable and accrued expenses, partly offset by higher inventory, prepaid expenses and trade receivables."
+        "expected_answer": "Operating activities generated cash: net cash provided by operating activities was $173.3 million in fiscal 2021, compared with $139.4 million in fiscal 2020. It came mainly from net income of $118.7 million adjusted for non-cash charges such as depreciation and amortization, plus a $57.4 million increase in accounts payable and accrued expenses, partly offset by higher inventory, prepaid expenses and trade receivables.",
+        "answer_type": "grounded",
+        "evidence_pages": [
+          46,
+          53
+        ],
+        "key_figures": [
+          {
+            "label": "net cash provided by operating activities FY2021 (OCR p53: 173,290 thousands)",
+            "value": 173.3,
+            "unit": "USD_millions",
+            "tolerance": 0.1
+          },
+          {
+            "label": "net cash provided by operating activities FY2020 (OCR p53: 139,417 thousands)",
+            "value": 139.4,
+            "unit": "USD_millions",
+            "tolerance": 0.1
+          },
+          {
+            "label": "increase in accounts payable & accrued expenses FY2021 (OCR p53: 57,397 thousands)",
+            "value": 57.4,
+            "unit": "USD_millions",
+            "tolerance": 0.1
+          },
+          {
+            "label": "net income FY2021 (text: 118,652 thousands)",
+            "value": 118.7,
+            "unit": "USD_millions",
+            "tolerance": 0.1
+          }
+        ],
+        "source": {},
+        "resolved_note": [
+          "RESOLVED via OCR. FLWS primary statements (pp.50-53) did not textualize natively (only the 'See accompanying Notes' footer did). OCR (Tesseract 5.4, 350 dpi) of p53 (Consolidated Statements of Cash Flows) recovered: 'Net cash provided by operating activities 173,290 139,417 78,100' and 'Accounts payable and accrued expenses 57,397 ...'. So 139.4 (139,417) and 57.4 (57,397) ARE grounded on p53 -- the two item-1 'misses' were an extraction gap, now closed by OCR. Corpus action: OCR FLWS pp.50-53. See out/extracted/FLWS_2021_statements_ocr.json."
+        ]
       },
       {
+        "id": "flws_2021_q4",
         "question": "What risk does 1-800-Flowers.com identify, and how does it explain that the risk could affect its operations or results?",
-        "expected_answer": "The company identifies the COVID-19 pandemic, which it says has affected and is expected to continue to affect its operations and financial results. It cites the permanent closure of 38 of its 39 Harry & David retail stores, reduced wholesale volumes in the Gourmet Foods & Gift Baskets segment, higher operating costs for safety measures and labor, and supply chain constraints such as third-party carrier capacity limits, higher delivery costs and ocean transport shortages."
+        "expected_answer": "The company identifies the COVID-19 pandemic, which it says has affected and is expected to continue to affect its operations and financial results. It cites the permanent closure of 38 of its 39 Harry & David retail stores, reduced wholesale volumes in the Gourmet Foods & Gift Baskets segment, higher operating costs for safety measures and labor, and supply chain constraints such as third-party carrier capacity limits, higher delivery costs and ocean transport shortages.",
+        "answer_type": "grounded",
+        "evidence_pages": [
+          34,
+          35
+        ],
+        "key_figures": [
+          {
+            "label": "Harry & David retail stores permanently closed",
+            "value": 38,
+            "unit": "count",
+            "tolerance": 0
+          },
+          {
+            "label": "Harry & David retail stores total",
+            "value": 39,
+            "unit": "count",
+            "tolerance": 0
+          }
+        ],
+        "source": {}
       },
       {
+        "id": "flws_2021_q5",
         "question": "How did 1-800-Flowers.com's net income change in fiscal 2021 compared with the prior year, and what main factors does management cite as the cause of the change?",
-        "expected_answer": "Net income roughly doubled, rising from $59.0 million in fiscal 2020 to $118.7 million in fiscal 2021. Management attributes the growth to revenue that rose 42.5% (26.6% excluding PersonalizationMall) as the pandemic accelerated the shift to e-commerce, to the August 2020 acquisition of PersonalizationMall, and to the momentum from its e-commerce, loyalty and BloomNet growth initiatives. Gross margin improved from 41.8% to 42.2% and operating income rose from $80.4 million to $149.1 million."
+        "expected_answer": "Net income roughly doubled, rising from $59.0 million in fiscal 2020 to $118.7 million in fiscal 2021. Management attributes the growth to revenue that rose 42.5% (26.6% excluding PersonalizationMall) as the pandemic accelerated the shift to e-commerce, to the August 2020 acquisition of PersonalizationMall, and to the momentum from its e-commerce, loyalty and BloomNet growth initiatives. Gross margin improved from 41.8% to 42.2% and operating income rose from $80.4 million to $149.1 million.",
+        "answer_type": "grounded",
+        "evidence_pages": [
+          40,
+          58,
+          69
+        ],
+        "key_figures": [
+          {
+            "label": "net income FY2020 (text: 58,998 thousands)",
+            "value": 59,
+            "unit": "USD_millions",
+            "tolerance": 0.1
+          },
+          {
+            "label": "net income FY2021 (text: 118,652 thousands)",
+            "value": 118.7,
+            "unit": "USD_millions",
+            "tolerance": 0.1
+          },
+          {
+            "label": "operating income FY2020 (text: 80,3xx thousands, p69)",
+            "value": 80.4,
+            "unit": "USD_millions",
+            "tolerance": 0.2
+          },
+          {
+            "label": "operating income FY2021 (text: 149,0xx thousands, p69)",
+            "value": 149.1,
+            "unit": "USD_millions",
+            "tolerance": 0.2
+          },
+          {
+            "label": "gross margin FY2020",
+            "value": 41.8,
+            "unit": "percent",
+            "tolerance": 0.1
+          },
+          {
+            "label": "gross margin FY2021",
+            "value": 42.2,
+            "unit": "percent",
+            "tolerance": 0.1
+          },
+          {
+            "label": "revenue growth incl. PersonalizationMall",
+            "value": 42.5,
+            "unit": "percent",
+            "tolerance": 0.1
+          },
+          {
+            "label": "revenue growth excl. PersonalizationMall",
+            "value": 26.6,
+            "unit": "percent",
+            "tolerance": 0.1
+          }
+        ],
+        "source": {}
       },
       {
+        "id": "flws_2021_q6",
         "question": "What was 1-800-Flowers.com's total debt at the end of fiscal 2021, how does it compare with the end of the prior year, and what significant payment obligations does the company have in the short term?",
-        "expected_answer": "Total debt was $181.5 million at June 27, 2021 (a $185.0 million term loan less $3.5 million of deferred financing costs), compared with $92.6 million at June 28, 2020. The revolver had no balance in either year. Of the total, $20.0 million is current (versus $5.0 million a year earlier), reflecting term loan principal due within a year, and $161.5 million is long-term."
+        "expected_answer": "Total debt was $181.5 million at June 27, 2021 (a $185.0 million term loan less $3.5 million of deferred financing costs), compared with $92.6 million at June 28, 2020. The revolver had no balance in either year. Of the total, $20.0 million is current (versus $5.0 million a year earlier), reflecting term loan principal due within a year, and $161.5 million is long-term.",
+        "answer_type": "grounded",
+        "evidence_pages": [
+          63
+        ],
+        "key_figures": [
+          {
+            "label": "total debt FY2021 (text: 181,5xx thousands)",
+            "value": 181.5,
+            "unit": "USD_millions",
+            "tolerance": 0.2
+          },
+          {
+            "label": "term loan principal (text: 185,000 thousands)",
+            "value": 185,
+            "unit": "USD_millions",
+            "tolerance": 0.1
+          },
+          {
+            "label": "deferred financing costs",
+            "value": 3.5,
+            "unit": "USD_millions",
+            "tolerance": 0.1
+          },
+          {
+            "label": "total debt FY2020",
+            "value": 92.6,
+            "unit": "USD_millions",
+            "tolerance": 0.2
+          },
+          {
+            "label": "current portion FY2021",
+            "value": 20,
+            "unit": "USD_millions",
+            "tolerance": 0.1
+          },
+          {
+            "label": "current portion FY2020",
+            "value": 5,
+            "unit": "USD_millions",
+            "tolerance": 0.1
+          },
+          {
+            "label": "long-term portion FY2021",
+            "value": 161.5,
+            "unit": "USD_millions",
+            "tolerance": 0.2
+          }
+        ],
+        "source": {}
       },
       {
+        "id": "flws_2021_q7",
         "question": "Which business segment generated the largest share of 1-800-Flowers.com's revenue in fiscal 2021, and what dependence on specific customers, suppliers, or markets does the company acknowledge as a risk?",
-        "expected_answer": "Consumer Floral & Gifts generated the most revenue, $1,025.0 million (about 48% of the total and up 72.8% from $593.2 million), ahead of Gourmet Foods & Gift Baskets at $955.6 million and BloomNet at $142.9 million. The report does not name a dependence on any specific customer, supplier or market: it says credit risk concentration is limited because of its large number of customers dispersed across the United States, with receivables mostly owed by major credit card companies. It does note that large wholesale customers were cautious during the pandemic and that third-party carrier capacity and ocean transport constraints raised costs."
+        "expected_answer": "Consumer Floral & Gifts generated the most revenue, $1,025.0 million (about 48% of the total and up 72.8% from $593.2 million), ahead of Gourmet Foods & Gift Baskets at $955.6 million and BloomNet at $142.9 million. The report does not name a dependence on any specific customer, supplier or market: it says credit risk concentration is limited because of its large number of customers dispersed across the United States, with receivables mostly owed by major credit card companies. It does note that large wholesale customers were cautious during the pandemic and that third-party carrier capacity and ocean transport constraints raised costs.",
+        "answer_type": "grounded",
+        "evidence_pages": [
+          41,
+          69
+        ],
+        "key_figures": [
+          {
+            "label": "Consumer Floral & Gifts revenue FY2021 (text: 1,025,0xx thousands)",
+            "value": 1025,
+            "unit": "USD_millions",
+            "tolerance": 0.2
+          },
+          {
+            "label": "Consumer Floral & Gifts share of total",
+            "value": 48,
+            "unit": "percent",
+            "tolerance": 1
+          },
+          {
+            "label": "Consumer Floral & Gifts YoY growth",
+            "value": 72.8,
+            "unit": "percent",
+            "tolerance": 0.1
+          },
+          {
+            "label": "Consumer Floral & Gifts revenue FY2020 (text: 593,2xx thousands)",
+            "value": 593.2,
+            "unit": "USD_millions",
+            "tolerance": 0.2
+          },
+          {
+            "label": "Gourmet Foods & Gift Baskets revenue FY2021 (text: 955,6xx thousands)",
+            "value": 955.6,
+            "unit": "USD_millions",
+            "tolerance": 0.2
+          },
+          {
+            "label": "BloomNet revenue FY2021 (text: 142,9xx thousands)",
+            "value": 142.9,
+            "unit": "USD_millions",
+            "tolerance": 0.2
+          }
+        ],
+        "source": {}
       }
     ]
   },
@@ -198,48 +1040,159 @@
     "period": 2021,
     "questions": [
       {
+        "id": "mdrx_2021_q1",
         "question": "What was Allscripts' total revenue in 2021, and how did each revenue category perform compared with the prior year?",
         "expected_answer": "Total revenue for the year ended December 31, 2021 was $1.5 billion, which remained relatively flat as compared with the year ended December 31, 2020. Software delivery, support and maintenance revenue totaled $916 million in the year ended December 31, 2021, a decrease of 1% compared to the prior year. Client services revenue totaled $587 million in the year ended December 31, 2021, an increase of 1% compared to the prior year.",
+        "answer_type": "grounded",
+        "evidence_pages": [
+          34
+        ],
+        "key_figures": [
+          {
+            "label": "total revenue 2021",
+            "value": 1.5,
+            "unit": "USD_billions",
+            "tolerance": 0
+          },
+          {
+            "label": "software delivery, support & maintenance revenue 2021",
+            "value": 916,
+            "unit": "USD_millions",
+            "tolerance": 0
+          },
+          {
+            "label": "client services revenue 2021",
+            "value": 587,
+            "unit": "USD_millions",
+            "tolerance": 0
+          },
+          {
+            "label": "YoY change per revenue category",
+            "value": 1,
+            "unit": "percent",
+            "tolerance": 0.5
+          }
+        ],
         "source": {
           "section": "Item 7, Management's Discussion and Analysis",
           "page": 34
         }
       },
       {
+        "id": "mdrx_2021_q2",
         "question": "What are Allscripts' two reportable segments, and where does each derive its revenue from?",
         "expected_answer": "The Hospitals and Large Physician Practices reportable segment derives its revenue from the sale of integrated clinical and financial management solutions, which primarily include EHR-related software, related installation, support and maintenance, outsourcing and private cloud hosting. The Veradigm reportable segment derives its revenue from payer and life sciences solutions, which are mainly targeted at payers, life sciences companies and other key healthcare stakeholders. Additionally, revenue is derived from software applications for patient engagement and the sale of EHR software to single-specialty and small and mid-sized physician practices, including related clinical, financial, administrative and operational solutions.",
+        "answer_type": "grounded",
+        "evidence_pages": [
+          9
+        ],
+        "key_figures": [],
         "source": {
           "section": "Item 1, Business (Business Organization)",
           "page": 9
         }
       },
       {
+        "id": "mdrx_2021_q3",
         "question": "How many employees did Allscripts have at the end of 2021, and in which countries were they located?",
         "expected_answer": "As of December 31, 2021, we had nearly 8,000 employees, including approximately 60% in the United States, 35% in India, 1.5% in Canada, 1% in Israel, and 2.5% in other international countries. We also engage contractors and consultants. None of our employees are covered by a collective bargaining agreement or are represented by a labor union.",
+        "answer_type": "grounded",
+        "evidence_pages": [
+          11
+        ],
+        "key_figures": [
+          {
+            "label": "total employees (nearly)",
+            "value": 8000,
+            "unit": "count",
+            "tolerance": 0
+          },
+          {
+            "label": "employees in United States",
+            "value": 60,
+            "unit": "percent",
+            "tolerance": 1
+          },
+          {
+            "label": "employees in India",
+            "value": 35,
+            "unit": "percent",
+            "tolerance": 1
+          },
+          {
+            "label": "employees in Canada",
+            "value": 1.5,
+            "unit": "percent",
+            "tolerance": 0.1
+          },
+          {
+            "label": "employees in Israel",
+            "value": 1,
+            "unit": "percent",
+            "tolerance": 0.5
+          },
+          {
+            "label": "employees elsewhere (Asia-Pacific/other)",
+            "value": 2.5,
+            "unit": "percent",
+            "tolerance": 0.1
+          }
+        ],
         "source": {
           "section": "Item 1, Business (Human Capital)",
           "page": 11
         }
       },
       {
+        "id": "mdrx_2021_q4",
         "question": "Who were Allscripts' executive officers, and since when has each held their current position?",
         "expected_answer": "The following sets forth certain information regarding our executive officers as of February 25, 2022, based on information furnished by each of them: Name Age Position Paul Black 63 Chief Executive Officer Richard Poulton 56 President and Chief Financial Officer Tejal Vakharia 49 Senior Vice President and General Counsel. Paul Black has served as our Chief Executive Officer since December 2012 and is also a member of our Board of Directors. Richard Poulton has served concurrently as both our President and Chief Financial Officer since March 2020. Mr. Poulton has served as our President since October 2015. Tejal Vakharia has served as our Senior Vice President and General Counsel since June 2020. Prior to that, Ms. Vakharia was the Senior Vice President and Chief Compliance Counsel for Allscripts.",
+        "answer_type": "grounded",
+        "evidence_pages": [
+          12
+        ],
+        "key_figures": [],
         "source": {
           "section": "Item 1, Business (Information about our Executive Officers)",
           "page": 12
         }
       },
       {
+        "id": "mdrx_2021_q5",
         "question": "What happened in 2021 with the Oversight Organization required under Practice Fusion's Deferred Prosecution Agreement?",
         "expected_answer": "On August 17, 2021, Practice Fusion's initial Oversight Organization resigned, and on August 25, 2021, Practice Fusion received a notice from the U.S. Attorney's Office for the District of Vermont stating Practice Fusion was in breach of the Deferred Prosecution Agreement due to such resignation. On September 17, 2021, Practice Fusion engaged a new Oversight Organization, and in February, 2022, Practice Fusion reached an agreement in principle with the U.S. Attorney's Office for the District of Vermont to resolve the matter without finding of a breach.",
+        "answer_type": "grounded",
+        "evidence_pages": [
+          18
+        ],
+        "key_figures": [],
         "source": {
           "section": "Item 1A, Risk Factors",
           "page": 18
         }
       },
       {
+        "id": "mdrx_2021_q6",
         "question": "Does Allscripts depend heavily on any single customer?",
         "expected_answer": "For each of the years ended December 31, 2021 and 2020, we had one client that accounted for 12% of our revenue. No other single client accounted for more than 10% of our revenue in the years ended December 31, 2021, 2020 and 2019.",
+        "answer_type": "grounded",
+        "evidence_pages": [
+          10
+        ],
+        "key_figures": [
+          {
+            "label": "largest single client share of revenue (2021 and 2020)",
+            "value": 12,
+            "unit": "percent",
+            "tolerance": 0
+          },
+          {
+            "label": "threshold no other single client exceeded",
+            "value": 10,
+            "unit": "percent",
+            "tolerance": 0
+          }
+        ],
         "source": {
           "section": "Item 1, Business (Clients)",
           "page": 10
@@ -255,57 +1208,416 @@
     "period": 2021,
     "questions": [
       {
+        "id": "msft_2021_q1",
         "question": "What was Microsoft's total revenue in fiscal 2020 and fiscal 2021, in millions of US dollars, and what percentage change did it report?",
-        "expected_answer": "Microsoft's total revenue grew 18%, from $143,015 million in fiscal 2020 to $168,088 million in fiscal 2021."
+        "expected_answer": "Microsoft's total revenue grew 18%, from $143,015 million in fiscal 2020 to $168,088 million in fiscal 2021.",
+        "answer_type": "grounded",
+        "evidence_pages": [
+          34,
+          48
+        ],
+        "key_figures": [
+          {
+            "label": "total revenue FY2020",
+            "value": 143015,
+            "unit": "USD_millions",
+            "tolerance": 0
+          },
+          {
+            "label": "total revenue FY2021",
+            "value": 168088,
+            "unit": "USD_millions",
+            "tolerance": 0
+          },
+          {
+            "label": "total revenue YoY growth",
+            "value": 18,
+            "unit": "percent",
+            "tolerance": 1
+          }
+        ],
+        "source": {}
       },
       {
+        "id": "msft_2021_q2",
         "question": "How much revenue did each of Microsoft's three segments generate in fiscal 2021, and which segment grew fastest?",
         "expected_answer": {
           "Productivity and Business Processes": "53,915 (+16%)",
           "Intelligent Cloud": "60,080 (+24%)",
           "More Personal Computing": "54,093 (+12%)",
           "note": "Amounts in US$ millions; total $168,088 million. Intelligent Cloud grew fastest, driven by Azure."
-        }
+        },
+        "answer_type": "grounded",
+        "evidence_pages": [
+          35,
+          84
+        ],
+        "key_figures": [
+          {
+            "label": "Productivity & Business Processes revenue FY2021",
+            "value": 53915,
+            "unit": "USD_millions",
+            "tolerance": 0
+          },
+          {
+            "label": "Intelligent Cloud revenue FY2021",
+            "value": 60080,
+            "unit": "USD_millions",
+            "tolerance": 0
+          },
+          {
+            "label": "More Personal Computing revenue FY2021",
+            "value": 54093,
+            "unit": "USD_millions",
+            "tolerance": 0
+          },
+          {
+            "label": "P&BP YoY growth",
+            "value": 16,
+            "unit": "percent",
+            "tolerance": 1
+          },
+          {
+            "label": "Intelligent Cloud YoY growth",
+            "value": 24,
+            "unit": "percent",
+            "tolerance": 1
+          },
+          {
+            "label": "MPC YoY growth",
+            "value": 12,
+            "unit": "percent",
+            "tolerance": 1
+          }
+        ],
+        "source": {}
       },
       {
+        "id": "msft_2021_q3",
         "question": "By how much did Azure revenue grow in fiscal 2021, and what drove the growth of the Intelligent Cloud segment?",
-        "expected_answer": "Azure revenue grew 50%, driven by growth in consumption-based services. Within Intelligent Cloud, server products and cloud services revenue increased $11.2 billion or 27%, driven by Azure."
+        "expected_answer": "Azure revenue grew 50%, driven by growth in consumption-based services. Within Intelligent Cloud, server products and cloud services revenue increased $11.2 billion or 27%, driven by Azure.",
+        "answer_type": "grounded",
+        "evidence_pages": [
+          36
+        ],
+        "key_figures": [
+          {
+            "label": "Azure revenue growth",
+            "value": 50,
+            "unit": "percent",
+            "tolerance": 1
+          },
+          {
+            "label": "server products & cloud services revenue increase",
+            "value": 11.2,
+            "unit": "USD_billions",
+            "tolerance": 0
+          },
+          {
+            "label": "server products & cloud services revenue growth",
+            "value": 27,
+            "unit": "percent",
+            "tolerance": 1
+          }
+        ],
+        "source": {}
       },
       {
+        "id": "msft_2021_q4",
         "question": "What was the operating margin of each Microsoft segment in fiscal 2021, and which segment was the most profitable?",
-        "expected_answer": "Productivity and Business Processes ~45% ($24,351M operating income / $53,915M revenue), Intelligent Cloud ~43% ($26,126M / $60,080M), and More Personal Computing ~36% ($19,439M / $54,093M). Productivity and Business Processes had the highest operating margin."
+        "expected_answer": "Productivity and Business Processes ~45% ($24,351M operating income / $53,915M revenue), Intelligent Cloud ~43% ($26,126M / $60,080M), and More Personal Computing ~36% ($19,439M / $54,093M). Productivity and Business Processes had the highest operating margin.",
+        "answer_type": "calculated",
+        "evidence_pages": [
+          35,
+          84
+        ],
+        "key_figures": [
+          {
+            "label": "P&BP operating income FY2021 (reported basis)",
+            "value": 24351,
+            "unit": "USD_millions",
+            "tolerance": 0
+          },
+          {
+            "label": "Intelligent Cloud operating income FY2021 (reported basis)",
+            "value": 26126,
+            "unit": "USD_millions",
+            "tolerance": 0
+          },
+          {
+            "label": "MPC operating income FY2021 (reported basis)",
+            "value": 19439,
+            "unit": "USD_millions",
+            "tolerance": 0
+          },
+          {
+            "label": "P&BP operating margin (derived: 24,351/53,915)",
+            "value": 45,
+            "unit": "percent",
+            "tolerance": 1
+          },
+          {
+            "label": "Intelligent Cloud operating margin (derived: 26,126/60,080)",
+            "value": 43,
+            "unit": "percent",
+            "tolerance": 1
+          },
+          {
+            "label": "MPC operating margin (derived: 19,439/54,093)",
+            "value": 36,
+            "unit": "percent",
+            "tolerance": 1
+          }
+        ],
+        "source": {}
       },
       {
+        "id": "msft_2021_q5",
         "question": "How did Microsoft's net income and diluted earnings per share change from fiscal 2020 to fiscal 2021?",
-        "expected_answer": "Net income grew 38%, from $44,281 million to $61,271 million, and diluted earnings per share grew 40%, from $5.76 to $8.05."
+        "expected_answer": "Net income grew 38%, from $44,281 million to $61,271 million, and diluted earnings per share grew 40%, from $5.76 to $8.05.",
+        "answer_type": "grounded",
+        "evidence_pages": [
+          34,
+          48
+        ],
+        "key_figures": [
+          {
+            "label": "net income FY2020",
+            "value": 44281,
+            "unit": "USD_millions",
+            "tolerance": 0
+          },
+          {
+            "label": "net income FY2021",
+            "value": 61271,
+            "unit": "USD_millions",
+            "tolerance": 0
+          },
+          {
+            "label": "diluted EPS FY2020",
+            "value": 5.76,
+            "unit": "USD_per_share",
+            "tolerance": 0.01
+          },
+          {
+            "label": "diluted EPS FY2021",
+            "value": 8.05,
+            "unit": "USD_per_share",
+            "tolerance": 0.01
+          },
+          {
+            "label": "net income YoY growth",
+            "value": 38,
+            "unit": "percent",
+            "tolerance": 1
+          },
+          {
+            "label": "diluted EPS YoY growth",
+            "value": 40,
+            "unit": "percent",
+            "tolerance": 1
+          }
+        ],
+        "source": {}
       },
       {
+        "id": "msft_2021_q6",
         "question": "What one-time tax item affected fiscal 2021 net income, and by how much did it change net income and diluted EPS?",
-        "expected_answer": "A tax benefit related to an India Supreme Court decision on withholding taxes increased net income by $620 million and diluted EPS by $0.08."
+        "expected_answer": "A tax benefit related to an India Supreme Court decision on withholding taxes increased net income by $620 million and diluted EPS by $0.08.",
+        "answer_type": "grounded",
+        "evidence_pages": [
+          35
+        ],
+        "key_figures": [
+          {
+            "label": "one-time India withholding-tax benefit to net income",
+            "value": 620,
+            "unit": "USD_millions",
+            "tolerance": 0
+          },
+          {
+            "label": "one-time benefit to diluted EPS",
+            "value": 0.08,
+            "unit": "USD_per_share",
+            "tolerance": 0.01
+          }
+        ],
+        "source": {}
       },
       {
+        "id": "msft_2021_q7",
         "question": "How much did Microsoft spend on research and development in fiscal 2021, and what share of revenue did that represent?",
-        "expected_answer": "R&D expenses were $20,716 million in fiscal 2021, up 8% from $19,269 million. That was 12% of revenue, down about 1 percentage point from 13% the prior year."
+        "expected_answer": "R&D expenses were $20,716 million in fiscal 2021, up 8% from $19,269 million. That was 12% of revenue, down about 1 percentage point from 13% the prior year.",
+        "answer_type": "grounded",
+        "evidence_pages": [
+          37,
+          48
+        ],
+        "key_figures": [
+          {
+            "label": "R&D expense FY2021",
+            "value": 20716,
+            "unit": "USD_millions",
+            "tolerance": 0
+          },
+          {
+            "label": "R&D expense FY2020",
+            "value": 19269,
+            "unit": "USD_millions",
+            "tolerance": 0
+          },
+          {
+            "label": "R&D as % of revenue",
+            "value": 12,
+            "unit": "percent",
+            "tolerance": 1
+          },
+          {
+            "label": "R&D YoY growth",
+            "value": 8,
+            "unit": "percent",
+            "tolerance": 1
+          }
+        ],
+        "source": {}
       },
       {
+        "id": "msft_2021_q8",
         "question": "How did Microsoft reconcile operating cash flow to free cash flow for fiscal 2021, in millions of US dollars?",
-        "expected_answer": "Net cash from operations was $76,740 million. After $20,622 million of additions to property and equipment, free cash flow was approximately $56,118 million."
+        "expected_answer": "Net cash from operations was $76,740 million. After $20,622 million of additions to property and equipment, free cash flow was approximately $56,118 million.",
+        "answer_type": "calculated",
+        "evidence_pages": [
+          51
+        ],
+        "key_figures": [
+          {
+            "label": "cash from operations FY2021",
+            "value": 76740,
+            "unit": "USD_millions",
+            "tolerance": 0
+          },
+          {
+            "label": "capital expenditures FY2021",
+            "value": 20622,
+            "unit": "USD_millions",
+            "tolerance": 0
+          },
+          {
+            "label": "free cash flow (derived: 76,740 - 20,622)",
+            "value": 56118,
+            "unit": "USD_millions",
+            "tolerance": 0
+          }
+        ],
+        "source": {}
       },
       {
+        "id": "msft_2021_q9",
         "question": "How much cash did Microsoft return to shareholders in fiscal 2021 through share repurchases and dividends, in millions of US dollars?",
-        "expected_answer": "Microsoft returned about $43,906 million to shareholders: $27,385 million of common stock repurchased and $16,521 million of common stock cash dividends paid."
+        "expected_answer": "Microsoft returned about $43,906 million to shareholders: $27,385 million of common stock repurchased and $16,521 million of common stock cash dividends paid.",
+        "answer_type": "calculated",
+        "evidence_pages": [
+          51
+        ],
+        "key_figures": [
+          {
+            "label": "share repurchases FY2021",
+            "value": 27385,
+            "unit": "USD_millions",
+            "tolerance": 0
+          },
+          {
+            "label": "dividends paid FY2021",
+            "value": 16521,
+            "unit": "USD_millions",
+            "tolerance": 0
+          },
+          {
+            "label": "total cash returned (derived: 27,385 + 16,521)",
+            "value": 43906,
+            "unit": "USD_millions",
+            "tolerance": 0
+          }
+        ],
+        "source": {}
       },
       {
+        "id": "msft_2021_q10",
         "question": "How many people did Microsoft employ as of June 30, 2021, and how were they split between the US and international?",
-        "expected_answer": "As of June 30, 2021, Microsoft employed approximately 181,000 people on a full-time basis: 103,000 in the United States and 78,000 internationally."
+        "expected_answer": "As of June 30, 2021, Microsoft employed approximately 181,000 people on a full-time basis: 103,000 in the United States and 78,000 internationally.",
+        "answer_type": "grounded",
+        "evidence_pages": [
+          16
+        ],
+        "key_figures": [
+          {
+            "label": "total employees",
+            "value": 181000,
+            "unit": "count",
+            "tolerance": 0
+          },
+          {
+            "label": "employees in the United States",
+            "value": 103000,
+            "unit": "count",
+            "tolerance": 0
+          },
+          {
+            "label": "employees outside the United States",
+            "value": 78000,
+            "unit": "count",
+            "tolerance": 0
+          }
+        ],
+        "source": {}
       },
       {
+        "id": "msft_2021_q11",
         "question": "How did Microsoft's commercial cloud gross margin percentage change in fiscal 2021, and what drove the change?",
-        "expected_answer": "Commercial cloud gross margin percentage increased 4 points to 71%, driven by gross margin improvement in Azure and the change in estimated useful lives of server and network equipment, offset in part by a sales mix shift to Azure."
+        "expected_answer": "Commercial cloud gross margin percentage increased 4 points to 71%, driven by gross margin improvement in Azure and the change in estimated useful lives of server and network equipment, offset in part by a sales mix shift to Azure.",
+        "answer_type": "grounded",
+        "evidence_pages": [
+          34
+        ],
+        "key_figures": [
+          {
+            "label": "commercial cloud gross margin percentage FY2021",
+            "value": 71,
+            "unit": "percent",
+            "tolerance": 1
+          },
+          {
+            "label": "commercial cloud gross margin increase",
+            "value": 4,
+            "unit": "percentage_points",
+            "tolerance": 0
+          }
+        ],
+        "source": {}
       },
       {
+        "id": "msft_2021_q12",
         "question": "How did Microsoft 365 Consumer subscribers change in fiscal 2021?",
-        "expected_answer": "Microsoft 365 Consumer subscribers increased 22%, reaching 51.9 million."
+        "expected_answer": "Microsoft 365 Consumer subscribers increased 22%, reaching 51.9 million.",
+        "answer_type": "grounded",
+        "evidence_pages": [
+          35
+        ],
+        "key_figures": [
+          {
+            "label": "Microsoft 365 Consumer subscribers",
+            "value": 51.9,
+            "unit": "million_subscribers",
+            "tolerance": 0.1
+          },
+          {
+            "label": "Microsoft 365 Consumer subscriber growth",
+            "value": 22,
+            "unit": "percent",
+            "tolerance": 1
+          }
+        ],
+        "source": {}
       }
     ]
   },
@@ -525,42 +1837,172 @@
     "period": 2020,
     "questions": [
       {
+        "id": "pega_2020_q1",
         "question": "What is the expectation of their business model on the future?",
-        "expected_answer": "Management of our transition to a more subscription-based business model."
+        "expected_answer": "Management of our transition to a more subscription-based business model.",
+        "answer_type": "grounded",
+        "evidence_pages": [
+          4,
+          5
+        ],
+        "key_figures": [],
+        "source": {}
       },
       {
+        "id": "pega_2020_q2",
         "question": "What 4 abilities will success depend on?",
         "expected_answer": [
           "Execute our marketing and sales strategies",
           "Appropriately manage our expenses as we grow our organization",
           "Effectively develop new products and enhance our existing products",
           "Incorporate acquired technologies into our applications and unified Pega Platform"
-        ]
+        ],
+        "answer_type": "grounded",
+        "evidence_pages": [
+          5
+        ],
+        "key_figures": [],
+        "source": {}
       },
       {
+        "id": "pega_2020_q3",
         "question": "Where is headquarters going to be moved to?",
-        "expected_answer": "On February 12, 2021, we entered into an agreement with our landlord to vacate our Cambridge, Massachusetts corporate headquarters on October 1, 2021, in exchange for a one-time payment to us of $18 million. We expect to enter into a new lease agreement for a facility within the greater Boston area."
+        "expected_answer": "On February 12, 2021, we entered into an agreement with our landlord to vacate our Cambridge, Massachusetts corporate headquarters on October 1, 2021, in exchange for a one-time payment to us of $18 million. We expect to enter into a new lease agreement for a facility within the greater Boston area.",
+        "answer_type": "grounded",
+        "evidence_pages": [
+          23,
+          26
+        ],
+        "key_figures": [
+          {
+            "label": "one-time payment to vacate Cambridge HQ",
+            "value": 18,
+            "unit": "USD_millions",
+            "tolerance": 0
+          }
+        ],
+        "source": {}
       },
       {
+        "id": "pega_2020_q4",
         "question": "How many employees total, and subdivided by countries?",
-        "expected_answer": "As of January 31, 2021, we had 5,776 employees, of which 2,476 were based in the Americas, 1,306 were based in Europe, 1,668 were based in India, and 326 were based elsewhere in Asia-Pacific."
+        "expected_answer": "As of January 31, 2021, we had 5,776 employees, of which 2,476 were based in the Americas, 1,306 were based in Europe, 1,668 were based in India, and 326 were based elsewhere in Asia-Pacific.",
+        "answer_type": "grounded",
+        "evidence_pages": [
+          10
+        ],
+        "key_figures": [
+          {
+            "label": "total employees at 2021-01-31",
+            "value": 5776,
+            "unit": "count",
+            "tolerance": 0
+          },
+          {
+            "label": "employees in the Americas",
+            "value": 2476,
+            "unit": "count",
+            "tolerance": 0
+          },
+          {
+            "label": "employees in Europe",
+            "value": 1306,
+            "unit": "count",
+            "tolerance": 0
+          },
+          {
+            "label": "employees in India",
+            "value": 1668,
+            "unit": "count",
+            "tolerance": 0
+          },
+          {
+            "label": "employees elsewhere in Asia-Pacific",
+            "value": 326,
+            "unit": "count",
+            "tolerance": 0
+          }
+        ],
+        "source": {}
       },
       {
+        "id": "pega_2020_q5",
         "question": "How much cash balance sits outside the US?",
-        "expected_answer": "As of December 31, 2020, $66.0 million of our cash and cash equivalents were held in our foreign subsidiaries."
+        "expected_answer": "As of December 31, 2020, $66.0 million of our cash and cash equivalents were held in our foreign subsidiaries.",
+        "answer_type": "grounded",
+        "evidence_pages": [
+          20
+        ],
+        "key_figures": [
+          {
+            "label": "cash & equivalents held in foreign subsidiaries at 2020-12-31",
+            "value": 66,
+            "unit": "USD_millions",
+            "tolerance": 0.1
+          }
+        ],
+        "source": {}
       },
       {
+        "id": "pega_2020_q6",
         "question": "What's the common stock variation for an investment of $100 of Pegasystems between 2015 and 2020 year by year?",
         "expected_answer": {
           "2015": 100,
           "2016": 131.46,
           "2017": 172.58,
           "2018": 175.44,
-          "2019": 202.66,
+          "2019": 292.66,
           "2020": 490.22
-        }
+        },
+        "answer_type": "grounded",
+        "evidence_pages": [
+          25
+        ],
+        "key_figures": [
+          {
+            "label": "$100 invested 2015 (base)",
+            "value": 100,
+            "unit": "index_value_base100",
+            "tolerance": 0.01
+          },
+          {
+            "label": "value 2016",
+            "value": 131.46,
+            "unit": "index_value_base100",
+            "tolerance": 0.01
+          },
+          {
+            "label": "value 2017",
+            "value": 172.58,
+            "unit": "index_value_base100",
+            "tolerance": 0.01
+          },
+          {
+            "label": "value 2018",
+            "value": 175.44,
+            "unit": "index_value_base100",
+            "tolerance": 0.01
+          },
+          {
+            "label": "value 2019 (CORRECTED to 292.66 per 10-K p25; gold had 202.66)",
+            "value": 292.66,
+            "unit": "index_value_base100",
+            "tolerance": 0.01
+          },
+          {
+            "label": "value 2020",
+            "value": 490.22,
+            "unit": "index_value_base100",
+            "tolerance": 0.01
+          }
+        ],
+        "source": {},
+        "flags": [
+          "CORRECTION APPLIED: gold had 2019 = 202.66; the 10-K stock-performance table on p25 reads 292.66 ($100/131.46/172.58/175.44/292.66/490.22 for 2015-2020). expected_answer in THIS validated file uses the corrected 292.66 (2<->9 transposition in the original gold)."
+        ]
       },
       {
+        "id": "pega_2020_q7",
         "question": "What amounts totals (in thousands) does the company report for 2020 on: total assets, total current liabilities, total liabilities, total revenue, total cost of revenue?",
         "expected_answer": {
           "total_assets": 1604262,
@@ -568,9 +2010,48 @@
           "total_liabilities": 1062090,
           "total_revenue": 1017517,
           "total_cost_of_revenue": 310913
-        }
+        },
+        "answer_type": "grounded",
+        "evidence_pages": [
+          38,
+          39
+        ],
+        "key_figures": [
+          {
+            "label": "total assets 2020 (p38)",
+            "value": 1604262,
+            "unit": "USD_thousands",
+            "tolerance": 0
+          },
+          {
+            "label": "total current liabilities 2020 (p38)",
+            "value": 460135,
+            "unit": "USD_thousands",
+            "tolerance": 0
+          },
+          {
+            "label": "total liabilities 2020 (p38)",
+            "value": 1062090,
+            "unit": "USD_thousands",
+            "tolerance": 0
+          },
+          {
+            "label": "total revenue 2020 (p39)",
+            "value": 1017517,
+            "unit": "USD_thousands",
+            "tolerance": 0
+          },
+          {
+            "label": "total cost of revenue 2020 (p39)",
+            "value": 310913,
+            "unit": "USD_thousands",
+            "tolerance": 0
+          }
+        ],
+        "source": {}
       },
       {
+        "id": "pega_2020_q8",
         "question": "What are the subsidiaries names and the states of jurisdiction of entity they reside in?",
         "expected_answer": {
           "Antenna Software, LLC": "Delaware",
@@ -581,7 +2062,13 @@
           "Pegasystems PTY Limited": "Australia",
           "Pegasystems Software Limited sp. z.o.o.": "Poland",
           "Pegasystems Worldwide India Private Limited": "India"
-        }
+        },
+        "answer_type": "grounded",
+        "evidence_pages": [
+          105
+        ],
+        "key_figures": [],
+        "source": {}
       }
     ]
   }

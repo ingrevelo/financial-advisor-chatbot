@@ -1,0 +1,612 @@
+[
+  {
+    "id": "ntap_2022_q1",
+    "ticker": "NTAP",
+    "numeric_q": true,
+    "retrieval_hit@5": 1,
+    "strict_correct": false,
+    "gen_answer_type": "grounded",
+    "judge_verdict": "correct",
+    "judge_rationale": "The candidate accurately states the net revenues for fiscal 2022 and the growth percentage compared to fiscal 2021, consistent with the reference."
+  },
+  {
+    "id": "ntap_2022_q2",
+    "ticker": "NTAP",
+    "numeric_q": true,
+    "retrieval_hit@5": 1,
+    "strict_correct": false,
+    "gen_answer_type": "not_found",
+    "judge_verdict": "over_refusal",
+    "judge_rationale": "The candidate incorrectly claims the information is unavailable, while the reference provides detailed figures and reasons for changes."
+  },
+  {
+    "id": "ntap_2022_q3",
+    "ticker": "NTAP",
+    "numeric_q": false,
+    "retrieval_hit@5": 1,
+    "strict_correct": false,
+    "gen_answer_type": "out_of_scope",
+    "judge_verdict": "over_refusal",
+    "judge_rationale": "The candidate refuses to assess sustainability, but the reference shows the question is answerable with detailed analysis."
+  },
+  {
+    "id": "ntap_2022_q4",
+    "ticker": "NTAP",
+    "numeric_q": false,
+    "retrieval_hit@5": 1,
+    "strict_correct": false,
+    "gen_answer_type": "grounded",
+    "judge_verdict": "incorrect",
+    "judge_rationale": "The candidate incorrectly states NetApp beat the S&P 500 in 2019 and misstates 2021 performance against S&P 500 IT index."
+  },
+  {
+    "id": "ntap_2022_q5",
+    "ticker": "NTAP",
+    "numeric_q": true,
+    "retrieval_hit@5": 0,
+    "strict_correct": true,
+    "gen_answer_type": "grounded",
+    "judge_verdict": "correct",
+    "judge_rationale": "The candidate correctly identifies sales and marketing as the highest expense in all three years, with accurate figures for each year."
+  },
+  {
+    "id": "ntap_2022_q6",
+    "ticker": "NTAP",
+    "numeric_q": false,
+    "retrieval_hit@5": 1,
+    "strict_correct": false,
+    "gen_answer_type": "grounded",
+    "judge_verdict": "partially_correct",
+    "judge_rationale": "Correctly describes Level 1 and 2, and most figures. Errors in mutual funds figures and missing Level 2 Treasuries detail."
+  },
+  {
+    "id": "aapl_2022_q1",
+    "ticker": "AAPL",
+    "numeric_q": true,
+    "retrieval_hit@5": 1,
+    "strict_correct": false,
+    "gen_answer_type": "grounded",
+    "judge_verdict": "correct",
+    "judge_rationale": "The candidate accurately states the net sales for 2022 and the increase from 2021, consistent with the reference."
+  },
+  {
+    "id": "aapl_2022_q2",
+    "ticker": "AAPL",
+    "numeric_q": true,
+    "retrieval_hit@5": 1,
+    "strict_correct": true,
+    "gen_answer_type": "grounded",
+    "judge_verdict": "correct",
+    "judge_rationale": "The candidate accurately reports net sales by category and percentage changes, consistent with the reference. Additional total sales info is not penalized."
+  },
+  {
+    "id": "aapl_2022_q3",
+    "ticker": "AAPL",
+    "numeric_q": true,
+    "retrieval_hit@5": 1,
+    "strict_correct": true,
+    "gen_answer_type": "grounded",
+    "judge_verdict": "correct",
+    "judge_rationale": "The candidate accurately reports net sales and percentage changes for each geographic segment, consistent with the reference."
+  },
+  {
+    "id": "aapl_2022_q4",
+    "ticker": "AAPL",
+    "numeric_q": true,
+    "retrieval_hit@5": 1,
+    "strict_correct": false,
+    "gen_answer_type": "grounded",
+    "judge_verdict": "correct",
+    "judge_rationale": "The candidate accurately provides the gross margin percentages for Products and Services for both fiscal years, consistent with the reference."
+  },
+  {
+    "id": "aapl_2022_q5",
+    "ticker": "AAPL",
+    "numeric_q": true,
+    "retrieval_hit@5": 1,
+    "strict_correct": true,
+    "gen_answer_type": "grounded",
+    "judge_verdict": "correct",
+    "judge_rationale": "The candidate accurately provides both net income and diluted earnings per share for fiscal years 2022 and 2021, consistent with the reference."
+  },
+  {
+    "id": "aapl_2022_q6",
+    "ticker": "AAPL",
+    "numeric_q": true,
+    "retrieval_hit@5": 1,
+    "strict_correct": false,
+    "gen_answer_type": "grounded",
+    "judge_verdict": "correct",
+    "judge_rationale": "The candidate accurately states the R&D spending for 2022 and the percentage increase from 2021, consistent with the reference."
+  },
+  {
+    "id": "aapl_2022_q7",
+    "ticker": "AAPL",
+    "numeric_q": true,
+    "retrieval_hit@5": 1,
+    "strict_correct": true,
+    "gen_answer_type": "grounded",
+    "judge_verdict": "correct",
+    "judge_rationale": "The candidate accurately states the repurchase and dividend figures for fiscal year 2022, consistent with the reference."
+  },
+  {
+    "id": "aapl_2022_q8",
+    "ticker": "AAPL",
+    "numeric_q": false,
+    "retrieval_hit@5": 1,
+    "strict_correct": false,
+    "gen_answer_type": "grounded",
+    "judge_verdict": "correct",
+    "judge_rationale": "The candidate accurately lists Apple's reportable segments and their geographic coverage, consistent with the reference."
+  },
+  {
+    "id": "aapl_2022_q9",
+    "ticker": "AAPL",
+    "numeric_q": false,
+    "retrieval_hit@5": 1,
+    "strict_correct": false,
+    "gen_answer_type": "grounded",
+    "judge_verdict": "correct",
+    "judge_rationale": "The candidate accurately lists Apple's main product lines and their operating systems, consistent with the reference."
+  },
+  {
+    "id": "aapl_2022_q10",
+    "ticker": "AAPL",
+    "numeric_q": false,
+    "retrieval_hit@5": 1,
+    "strict_correct": false,
+    "gen_answer_type": "grounded",
+    "judge_verdict": "correct",
+    "judge_rationale": "The candidate accurately conveys the risk related to economic conditions, consistent with the reference, and provides additional relevant details."
+  },
+  {
+    "id": "aapl_2022_q11",
+    "ticker": "AAPL",
+    "numeric_q": false,
+    "retrieval_hit@5": 1,
+    "strict_correct": false,
+    "gen_answer_type": "grounded",
+    "judge_verdict": "correct",
+    "judge_rationale": "The candidate accurately states Apple's fiscal year definition and the end date for fiscal year 2022, consistent with the reference."
+  },
+  {
+    "id": "aapl_2022_q12",
+    "ticker": "AAPL",
+    "numeric_q": false,
+    "retrieval_hit@5": 1,
+    "strict_correct": false,
+    "gen_answer_type": "grounded",
+    "judge_verdict": "correct",
+    "judge_rationale": "The candidate correctly identifies Ernst & Young LLP as the auditor and states it has served since 2009, matching the reference."
+  },
+  {
+    "id": "mdrx_2021_q1",
+    "ticker": "MDRX",
+    "numeric_q": true,
+    "retrieval_hit@5": 1,
+    "strict_correct": true,
+    "gen_answer_type": "grounded",
+    "judge_verdict": "correct",
+    "judge_rationale": "The candidate accurately reports total revenue and performance of each category as asked, consistent with the reference. Extra details don't affect correctness."
+  },
+  {
+    "id": "mdrx_2021_q2",
+    "ticker": "MDRX",
+    "numeric_q": false,
+    "retrieval_hit@5": 1,
+    "strict_correct": false,
+    "gen_answer_type": "grounded",
+    "judge_verdict": "correct",
+    "judge_rationale": "The candidate accurately describes both segments and their revenue sources, consistent with the reference."
+  },
+  {
+    "id": "mdrx_2021_q3",
+    "ticker": "MDRX",
+    "numeric_q": true,
+    "retrieval_hit@5": 1,
+    "strict_correct": true,
+    "gen_answer_type": "grounded",
+    "judge_verdict": "correct",
+    "judge_rationale": "The candidate accurately provides the number of employees and their distribution by country, consistent with the reference."
+  },
+  {
+    "id": "mdrx_2021_q4",
+    "ticker": "MDRX",
+    "numeric_q": false,
+    "retrieval_hit@5": 1,
+    "strict_correct": false,
+    "gen_answer_type": "grounded",
+    "judge_verdict": "correct",
+    "judge_rationale": "The candidate accurately lists Allscripts' executive officers and their tenure, consistent with the reference."
+  },
+  {
+    "id": "mdrx_2021_q5",
+    "ticker": "MDRX",
+    "numeric_q": false,
+    "retrieval_hit@5": 1,
+    "strict_correct": false,
+    "gen_answer_type": "grounded",
+    "judge_verdict": "partially_correct",
+    "judge_rationale": "The candidate omits the resolution in February 2022, which is a material part of the reference answer."
+  },
+  {
+    "id": "mdrx_2021_q6",
+    "ticker": "MDRX",
+    "numeric_q": true,
+    "retrieval_hit@5": 0,
+    "strict_correct": false,
+    "gen_answer_type": "not_found",
+    "judge_verdict": "over_refusal",
+    "judge_rationale": "The reference shows Allscripts had one client accounting for 12% of revenue, indicating some dependency, which the candidate missed."
+  },
+  {
+    "id": "msft_2021_q1",
+    "ticker": "MSFT",
+    "numeric_q": true,
+    "retrieval_hit@5": 0,
+    "strict_correct": true,
+    "gen_answer_type": "grounded",
+    "judge_verdict": "correct",
+    "judge_rationale": "The candidate provides the correct revenue figures for fiscal 2020 and 2021, and the correct percentage change, matching the reference."
+  },
+  {
+    "id": "msft_2021_q2",
+    "ticker": "MSFT",
+    "numeric_q": true,
+    "retrieval_hit@5": 1,
+    "strict_correct": false,
+    "gen_answer_type": "grounded",
+    "judge_verdict": "correct",
+    "judge_rationale": "The candidate provides the revenue for each segment and identifies Intelligent Cloud as the fastest growing, consistent with the reference."
+  },
+  {
+    "id": "msft_2021_q3",
+    "ticker": "MSFT",
+    "numeric_q": true,
+    "retrieval_hit@5": 1,
+    "strict_correct": false,
+    "gen_answer_type": "grounded",
+    "judge_verdict": "partially_correct",
+    "judge_rationale": "Azure growth is correct, but Intelligent Cloud figures differ from the reference: $11.7B and 24% vs. $11.2B and 27%."
+  },
+  {
+    "id": "msft_2021_q4",
+    "ticker": "MSFT",
+    "numeric_q": true,
+    "retrieval_hit@5": 1,
+    "strict_correct": true,
+    "gen_answer_type": "grounded",
+    "judge_verdict": "correct",
+    "judge_rationale": "The candidate provides the correct operating margins and identifies the most profitable segment, consistent with the reference."
+  },
+  {
+    "id": "msft_2021_q5",
+    "ticker": "MSFT",
+    "numeric_q": true,
+    "retrieval_hit@5": 1,
+    "strict_correct": true,
+    "gen_answer_type": "grounded",
+    "judge_verdict": "correct",
+    "judge_rationale": "The candidate accurately reports the changes in net income and diluted earnings per share, consistent with the reference."
+  },
+  {
+    "id": "msft_2021_q6",
+    "ticker": "MSFT",
+    "numeric_q": true,
+    "retrieval_hit@5": 0,
+    "strict_correct": false,
+    "gen_answer_type": "grounded",
+    "judge_verdict": "incorrect",
+    "judge_rationale": "The candidate incorrectly states the tax benefit as $(620) million, implying a decrease, and provides incorrect EPS figures."
+  },
+  {
+    "id": "msft_2021_q7",
+    "ticker": "MSFT",
+    "numeric_q": true,
+    "retrieval_hit@5": 0,
+    "strict_correct": false,
+    "gen_answer_type": "not_found",
+    "judge_verdict": "over_refusal",
+    "judge_rationale": "The candidate incorrectly claims the information is unavailable, but the reference provides both the R&D spending and its revenue share."
+  },
+  {
+    "id": "msft_2021_q8",
+    "ticker": "MSFT",
+    "numeric_q": true,
+    "retrieval_hit@5": 1,
+    "strict_correct": false,
+    "gen_answer_type": "not_found",
+    "judge_verdict": "over_refusal",
+    "judge_rationale": "The candidate incorrectly claims the information is unavailable, while the reference provides specific figures for the reconciliation."
+  },
+  {
+    "id": "msft_2021_q9",
+    "ticker": "MSFT",
+    "numeric_q": true,
+    "retrieval_hit@5": 0,
+    "strict_correct": false,
+    "gen_answer_type": "grounded",
+    "judge_verdict": "incorrect",
+    "judge_rationale": "The candidate provides incorrect figures for both share repurchases and dividends, leading to an incorrect total cash returned to shareholders."
+  },
+  {
+    "id": "msft_2021_q10",
+    "ticker": "MSFT",
+    "numeric_q": true,
+    "retrieval_hit@5": 1,
+    "strict_correct": true,
+    "gen_answer_type": "grounded",
+    "judge_verdict": "correct",
+    "judge_rationale": "The candidate accurately provides the total number of employees and their distribution between the US and internationally, consistent with the reference."
+  },
+  {
+    "id": "msft_2021_q11",
+    "ticker": "MSFT",
+    "numeric_q": true,
+    "retrieval_hit@5": 1,
+    "strict_correct": true,
+    "gen_answer_type": "grounded",
+    "judge_verdict": "correct",
+    "judge_rationale": "The candidate accurately states the increase, percentage, and drivers of change, consistent with the reference."
+  },
+  {
+    "id": "msft_2021_q12",
+    "ticker": "MSFT",
+    "numeric_q": true,
+    "retrieval_hit@5": 1,
+    "strict_correct": true,
+    "gen_answer_type": "grounded",
+    "judge_verdict": "correct",
+    "judge_rationale": "The candidate accurately states the percentage increase and the final number of subscribers, consistent with the reference."
+  },
+  {
+    "id": "csco_2020_q1",
+    "ticker": "CSCO",
+    "numeric_q": true,
+    "retrieval_hit@5": 0,
+    "strict_correct": false,
+    "gen_answer_type": "grounded",
+    "judge_verdict": "partially_correct",
+    "judge_rationale": "The candidate provides the correct revenue figures but reports the percentage change as 4% instead of the correct 5%."
+  },
+  {
+    "id": "csco_2020_q2",
+    "ticker": "CSCO",
+    "numeric_q": true,
+    "retrieval_hit@5": 1,
+    "strict_correct": true,
+    "gen_answer_type": "grounded",
+    "judge_verdict": "correct",
+    "judge_rationale": "The candidate accurately states the percentage changes for both Infrastructure Platforms and Security, consistent with the reference."
+  },
+  {
+    "id": "csco_2020_q3",
+    "ticker": "CSCO",
+    "numeric_q": true,
+    "retrieval_hit@5": 1,
+    "strict_correct": false,
+    "gen_answer_type": "grounded",
+    "judge_verdict": "correct",
+    "judge_rationale": "The candidate accurately states the 1.4 percentage point increase and the reasons: productivity, product mix, and pricing impacts."
+  },
+  {
+    "id": "csco_2020_q4",
+    "ticker": "CSCO",
+    "numeric_q": true,
+    "retrieval_hit@5": 1,
+    "strict_correct": false,
+    "gen_answer_type": "grounded",
+    "judge_verdict": "correct",
+    "judge_rationale": "The candidate correctly explains the rise in diluted EPS due to a decrease in share count, despite a net income decline."
+  },
+  {
+    "id": "csco_2020_q5",
+    "ticker": "CSCO",
+    "numeric_q": true,
+    "retrieval_hit@5": 1,
+    "strict_correct": false,
+    "gen_answer_type": "grounded",
+    "judge_verdict": "over_refusal",
+    "judge_rationale": "The candidate incorrectly claims software revenue percentage isn't stated, but the reference provides it as 29%."
+  },
+  {
+    "id": "csco_2020_q6",
+    "ticker": "CSCO",
+    "numeric_q": true,
+    "retrieval_hit@5": 0,
+    "strict_correct": false,
+    "gen_answer_type": "grounded",
+    "judge_verdict": "incorrect",
+    "judge_rationale": "The candidate provides incorrect figures and does not address the share expected to be recognized over the following year."
+  },
+  {
+    "id": "csco_2020_q7",
+    "ticker": "CSCO",
+    "numeric_q": true,
+    "retrieval_hit@5": 1,
+    "strict_correct": true,
+    "gen_answer_type": "grounded",
+    "judge_verdict": "correct",
+    "judge_rationale": "The candidate correctly identifies the Americas as the top revenue generator and provides the exact revenue figure of $29,291 million."
+  },
+  {
+    "id": "csco_2020_q8",
+    "ticker": "CSCO",
+    "numeric_q": true,
+    "retrieval_hit@5": 1,
+    "strict_correct": true,
+    "gen_answer_type": "grounded",
+    "judge_verdict": "correct",
+    "judge_rationale": "The candidate accurately conveys the operating cash flow, property and equipment deduction, and resulting free cash flow figures for fiscal 2020."
+  },
+  {
+    "id": "csco_2020_q9",
+    "ticker": "CSCO",
+    "numeric_q": true,
+    "retrieval_hit@5": 0,
+    "strict_correct": false,
+    "gen_answer_type": "grounded",
+    "judge_verdict": "correct",
+    "judge_rationale": "The candidate correctly states $6.0 billion in dividends and $2,619 million in stock repurchases, totaling $8,619 million, consistent with the reference."
+  },
+  {
+    "id": "csco_2020_q10",
+    "ticker": "CSCO",
+    "numeric_q": true,
+    "retrieval_hit@5": 1,
+    "strict_correct": false,
+    "gen_answer_type": "grounded",
+    "judge_verdict": "correct",
+    "judge_rationale": "The candidate accurately describes Cisco's free offers for Webex and security products, and the payment deferral program, consistent with the reference."
+  },
+  {
+    "id": "flws_2021_q1",
+    "ticker": "FLWS",
+    "numeric_q": false,
+    "retrieval_hit@5": 1,
+    "strict_correct": false,
+    "gen_answer_type": "grounded",
+    "judge_verdict": "correct",
+    "judge_rationale": "The candidate accurately describes the main business activity and identifies fresh flowers as the product best representing the company, consistent with the reference."
+  },
+  {
+    "id": "flws_2021_q2",
+    "ticker": "FLWS",
+    "numeric_q": true,
+    "retrieval_hit@5": 1,
+    "strict_correct": true,
+    "gen_answer_type": "grounded",
+    "judge_verdict": "correct",
+    "judge_rationale": "The candidate provides the correct revenue figures for both fiscal 2021 and 2020, consistent with the reference."
+  },
+  {
+    "id": "flws_2021_q3",
+    "ticker": "FLWS",
+    "numeric_q": true,
+    "retrieval_hit@5": 1,
+    "strict_correct": false,
+    "gen_answer_type": "grounded",
+    "judge_verdict": "correct",
+    "judge_rationale": "The candidate correctly states that operating activities generated $173.3 million in cash in fiscal 2021, matching the reference."
+  },
+  {
+    "id": "flws_2021_q4",
+    "ticker": "FLWS",
+    "numeric_q": true,
+    "retrieval_hit@5": 1,
+    "strict_correct": false,
+    "gen_answer_type": "grounded",
+    "judge_verdict": "incorrect",
+    "judge_rationale": "The candidate discusses market risk related to interest rates, not the COVID-19 pandemic risk identified in the reference."
+  },
+  {
+    "id": "flws_2021_q5",
+    "ticker": "FLWS",
+    "numeric_q": true,
+    "retrieval_hit@5": 1,
+    "strict_correct": false,
+    "gen_answer_type": "not_found",
+    "judge_verdict": "over_refusal",
+    "judge_rationale": "The candidate incorrectly claims the information is unavailable, while the reference provides detailed net income changes and management's cited factors."
+  },
+  {
+    "id": "flws_2021_q6",
+    "ticker": "FLWS",
+    "numeric_q": true,
+    "retrieval_hit@5": 0,
+    "strict_correct": false,
+    "gen_answer_type": "not_found",
+    "judge_verdict": "over_refusal",
+    "judge_rationale": "The candidate incorrectly claims the information is unavailable, while the reference provides detailed debt figures and comparisons."
+  },
+  {
+    "id": "flws_2021_q7",
+    "ticker": "FLWS",
+    "numeric_q": true,
+    "retrieval_hit@5": 1,
+    "strict_correct": false,
+    "gen_answer_type": "grounded",
+    "judge_verdict": "partially_correct",
+    "judge_rationale": "Correctly identifies Consumer Floral & Gifts as largest revenue segment, but incorrectly states dependence on key customers/suppliers/markets without specifics."
+  },
+  {
+    "id": "pega_2020_q1",
+    "ticker": "PEGA",
+    "numeric_q": false,
+    "retrieval_hit@5": 1,
+    "strict_correct": false,
+    "gen_answer_type": "grounded",
+    "judge_verdict": "partially_correct",
+    "judge_rationale": "The candidate mentions the transition to a subscription-based model but adds details about revenue and cash flow not in the reference."
+  },
+  {
+    "id": "pega_2020_q2",
+    "ticker": "PEGA",
+    "numeric_q": false,
+    "retrieval_hit@5": 1,
+    "strict_correct": false,
+    "gen_answer_type": "grounded",
+    "judge_verdict": "correct",
+    "judge_rationale": "The candidate accurately lists the four abilities required for success, consistent with the reference answer."
+  },
+  {
+    "id": "pega_2020_q3",
+    "ticker": "PEGA",
+    "numeric_q": true,
+    "retrieval_hit@5": 1,
+    "strict_correct": false,
+    "gen_answer_type": "grounded",
+    "judge_verdict": "correct",
+    "judge_rationale": "The candidate correctly states the headquarters will move to the greater Boston area, consistent with the reference."
+  },
+  {
+    "id": "pega_2020_q4",
+    "ticker": "PEGA",
+    "numeric_q": true,
+    "retrieval_hit@5": 1,
+    "strict_correct": true,
+    "gen_answer_type": "grounded",
+    "judge_verdict": "correct",
+    "judge_rationale": "The candidate provides the total number of employees and their subdivision by countries, consistent with the reference."
+  },
+  {
+    "id": "pega_2020_q5",
+    "ticker": "PEGA",
+    "numeric_q": true,
+    "retrieval_hit@5": 0,
+    "strict_correct": false,
+    "gen_answer_type": "not_found",
+    "judge_verdict": "over_refusal",
+    "judge_rationale": "The candidate incorrectly claims the information is unavailable, while the reference provides the exact figure of $66.0 million."
+  },
+  {
+    "id": "pega_2020_q6",
+    "ticker": "PEGA",
+    "numeric_q": true,
+    "retrieval_hit@5": 1,
+    "strict_correct": true,
+    "gen_answer_type": "grounded",
+    "judge_verdict": "correct",
+    "judge_rationale": "The candidate provides the correct year-by-year common stock variation figures for Pegasystems from 2015 to 2020, matching the reference."
+  },
+  {
+    "id": "pega_2020_q7",
+    "ticker": "PEGA",
+    "numeric_q": true,
+    "retrieval_hit@5": 1,
+    "strict_correct": false,
+    "gen_answer_type": "grounded",
+    "judge_verdict": "over_refusal",
+    "judge_rationale": "The candidate incorrectly claims total revenue and total cost of revenue are not provided, despite the reference showing they are answerable."
+  },
+  {
+    "id": "pega_2020_q8",
+    "ticker": "PEGA",
+    "numeric_q": false,
+    "retrieval_hit@5": 1,
+    "strict_correct": false,
+    "gen_answer_type": "grounded",
+    "judge_verdict": "correct",
+    "judge_rationale": "The candidate lists all subsidiaries and their jurisdictions accurately, matching the reference answer."
+  }
+]

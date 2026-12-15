@@ -4,44 +4,279 @@
   "period": 2020,
   "questions": [
     {
+      "id": "csco_2020_q1",
       "question": "What was Cisco's total revenue in fiscal 2019 and fiscal 2020, in millions of US dollars, and what percentage change did it report?",
-      "expected_answer": "Cisco's total revenue fell 5%, from $51,904 million in fiscal 2019 to $49,301 million in fiscal 2020."
+      "expected_answer": "Cisco's total revenue fell 5%, from $51,904 million in fiscal 2019 to $49,301 million in fiscal 2020.",
+      "answer_type": "grounded",
+      "evidence_pages": [
+        52,
+        53
+      ],
+      "key_figures": [
+        {
+          "label": "total revenue FY2019",
+          "value": 51904,
+          "unit": "USD_millions",
+          "tolerance": 0
+        },
+        {
+          "label": "total revenue FY2020",
+          "value": 49301,
+          "unit": "USD_millions",
+          "tolerance": 0
+        },
+        {
+          "label": "total revenue YoY change (decline)",
+          "value": 5,
+          "unit": "percent",
+          "tolerance": 1
+        }
+      ],
+      "source": {}
     },
     {
+      "id": "csco_2020_q2",
       "question": "How did revenue from Infrastructure Platforms and Security change from fiscal 2019 to fiscal 2020, in percentage terms?",
-      "expected_answer": "Infrastructure Platforms revenue fell 10%, while Security revenue grew 12%."
+      "expected_answer": "Infrastructure Platforms revenue fell 10%, while Security revenue grew 12%.",
+      "answer_type": "grounded",
+      "evidence_pages": [
+        61
+      ],
+      "key_figures": [
+        {
+          "label": "Infrastructure Platforms revenue change",
+          "value": 10,
+          "unit": "percent",
+          "tolerance": 1
+        },
+        {
+          "label": "Security revenue change",
+          "value": 12,
+          "unit": "percent",
+          "tolerance": 1
+        }
+      ],
+      "source": {}
     },
     {
+      "id": "csco_2020_q3",
       "question": "By how many percentage points did Cisco's gross margin change in fiscal 2020, and what did management say drove the change?",
-      "expected_answer": "Gross margin rose 1.4 percentage points, from 62.9% to 64.3%. Productivity gains and product mix improved the margin, partly offset by unfavorable pricing."
+      "expected_answer": "Gross margin rose 1.4 percentage points, from 62.9% to 64.3%. Productivity gains and product mix improved the margin, partly offset by unfavorable pricing.",
+      "answer_type": "grounded",
+      "evidence_pages": [
+        62,
+        63
+      ],
+      "key_figures": [
+        {
+          "label": "total gross margin FY2019",
+          "value": 62.9,
+          "unit": "percent",
+          "tolerance": 0.1
+        },
+        {
+          "label": "total gross margin FY2020",
+          "value": 64.3,
+          "unit": "percent",
+          "tolerance": 0.1
+        },
+        {
+          "label": "gross margin change",
+          "value": 1.4,
+          "unit": "percentage_points",
+          "tolerance": 0.1
+        }
+      ],
+      "source": {}
     },
     {
+      "id": "csco_2020_q4",
       "question": "Why did diluted earnings per share rise even though net income fell in fiscal 2020?",
-      "expected_answer": "The weighted-average diluted share count fell by 199 million shares. That more than offset the 4% decline in net income, so diluted earnings per share rose from $2.61 to $2.64."
+      "expected_answer": "The weighted-average diluted share count fell by 199 million shares. That more than offset the 4% decline in net income, so diluted earnings per share rose from $2.61 to $2.64.",
+      "answer_type": "calculated",
+      "evidence_pages": [
+        53,
+        80
+      ],
+      "key_figures": [
+        {
+          "label": "diluted EPS FY2019",
+          "value": 2.61,
+          "unit": "USD_per_share",
+          "tolerance": 0.01
+        },
+        {
+          "label": "diluted EPS FY2020",
+          "value": 2.64,
+          "unit": "USD_per_share",
+          "tolerance": 0.01
+        },
+        {
+          "label": "net income YoY change (decline)",
+          "value": 4,
+          "unit": "percent",
+          "tolerance": 1
+        },
+        {
+          "label": "weighted-avg diluted share reduction (derived: FY2019 - FY2020 shares)",
+          "value": 199,
+          "unit": "million_shares",
+          "tolerance": 1
+        }
+      ],
+      "source": {}
     },
     {
+      "id": "csco_2020_q5",
       "question": "In fiscal 2020, what percentage of Cisco's total revenue came from software, and what percentage of software revenue came from subscriptions?",
-      "expected_answer": "Software accounted for 29% of Cisco's total revenue. Subscriptions accounted for 74% of its software revenue."
+      "expected_answer": "Software accounted for 29% of Cisco's total revenue. Subscriptions accounted for 74% of its software revenue.",
+      "answer_type": "grounded",
+      "evidence_pages": [
+        5
+      ],
+      "key_figures": [
+        {
+          "label": "software as % of total revenue",
+          "value": 29,
+          "unit": "percent",
+          "tolerance": 1
+        },
+        {
+          "label": "subscriptions as % of software revenue",
+          "value": 74,
+          "unit": "percent",
+          "tolerance": 1
+        }
+      ],
+      "source": {}
     },
     {
+      "id": "csco_2020_q6",
       "question": "How much contracted revenue remained to be recognized as of July 25, 2020, and approximately what share did Cisco expect to recognize over the following year?",
-      "expected_answer": "Remaining performance obligations totaled $28,354 million. Cisco expected to recognize approximately 54% over the following year."
+      "expected_answer": "Remaining performance obligations totaled $28,354 million. Cisco expected to recognize approximately 54% over the following year.",
+      "answer_type": "grounded",
+      "evidence_pages": [
+        96
+      ],
+      "key_figures": [
+        {
+          "label": "remaining performance obligations (RPO) at 2020-07-25",
+          "value": 28354,
+          "unit": "USD_millions",
+          "tolerance": 0
+        },
+        {
+          "label": "RPO expected to be recognized within one year",
+          "value": 54,
+          "unit": "percent",
+          "tolerance": 1
+        }
+      ],
+      "source": {}
     },
     {
+      "id": "csco_2020_q7",
       "question": "Which geographic segment generated the most revenue in fiscal 2020, and how much did it generate?",
-      "expected_answer": "The Americas generated $29,291 million in revenue."
+      "expected_answer": "The Americas generated $29,291 million in revenue.",
+      "answer_type": "grounded",
+      "evidence_pages": [
+        59,
+        122
+      ],
+      "key_figures": [
+        {
+          "label": "Americas segment revenue FY2020",
+          "value": 29291,
+          "unit": "USD_millions",
+          "tolerance": 0
+        }
+      ],
+      "source": {}
     },
     {
+      "id": "csco_2020_q8",
       "question": "How did Cisco reconcile operating cash flow to free cash flow for fiscal 2020, in millions of US dollars?",
-      "expected_answer": "Cisco generated $15,426 million in operating cash flow. After deducting $770 million spent on property and equipment, free cash flow was $14,656 million."
+      "expected_answer": "Cisco generated $15,426 million in operating cash flow. After deducting $770 million spent on property and equipment, free cash flow was $14,656 million.",
+      "answer_type": "grounded",
+      "evidence_pages": [
+        67
+      ],
+      "key_figures": [
+        {
+          "label": "cash from operations FY2020",
+          "value": 15426,
+          "unit": "USD_millions",
+          "tolerance": 0
+        },
+        {
+          "label": "property & equipment purchases FY2020",
+          "value": 770,
+          "unit": "USD_millions",
+          "tolerance": 0
+        },
+        {
+          "label": "free cash flow FY2020 (non-GAAP, disclosed p67)",
+          "value": 14656,
+          "unit": "USD_millions",
+          "tolerance": 0
+        }
+      ],
+      "source": {}
     },
     {
+      "id": "csco_2020_q9",
       "question": "In its fiscal 2020 capital allocation table, how much did Cisco return to shareholders through dividends and its stock repurchase program, in millions of US dollars?",
-      "expected_answer": "Cisco returned $8,635 million to shareholders through $6,016 million in dividends and $2,619 million in stock repurchases measured on the trade date."
+      "expected_answer": "Cisco returned $8,635 million to shareholders through $6,016 million in dividends and $2,619 million in stock repurchases measured on the trade date.",
+      "answer_type": "grounded",
+      "evidence_pages": [
+        68
+      ],
+      "key_figures": [
+        {
+          "label": "total returned to shareholders FY2020",
+          "value": 8635,
+          "unit": "USD_millions",
+          "tolerance": 0
+        },
+        {
+          "label": "dividends FY2020",
+          "value": 6016,
+          "unit": "USD_millions",
+          "tolerance": 0
+        },
+        {
+          "label": "stock repurchases FY2020 (trade-date)",
+          "value": 2619,
+          "unit": "USD_millions",
+          "tolerance": 0
+        }
+      ],
+      "source": {}
     },
     {
+      "id": "csco_2020_q10",
       "question": "How did Cisco help customers shift to remote work and defer technology payments during the COVID-19 pandemic?",
-      "expected_answer": "Cisco offered free access and trials for Webex and its security products to support remote work. The Cisco Capital Business Resiliency Program offered an initial 90-day payment holiday and let customers defer 95% of payments on a new product or solution until calendar 2021."
+      "expected_answer": "Cisco offered free access and trials for Webex and its security products to support remote work. The Cisco Capital Business Resiliency Program offered an initial 90-day payment holiday and let customers defer 95% of payments on a new product or solution until calendar 2021.",
+      "answer_type": "grounded",
+      "evidence_pages": [
+        55,
+        69
+      ],
+      "key_figures": [
+        {
+          "label": "Cisco Capital initial payment holiday",
+          "value": 90,
+          "unit": "days",
+          "tolerance": 0
+        },
+        {
+          "label": "share of payments deferrable until calendar 2021",
+          "value": 95,
+          "unit": "percent",
+          "tolerance": 1
+        }
+      ],
+      "source": {}
     }
   ]
 }

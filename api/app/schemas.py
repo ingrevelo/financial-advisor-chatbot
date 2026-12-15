@@ -31,13 +31,6 @@ from app.settings import get_settings
 # ---- Request ----------------------------------------------------------------
 
 
-class ChatFilters(BaseModel):
-    """Optional retrieval filters. Part of the contract, ignored in the MVP."""
-
-    ticker: str | None = Field(default=None, examples=["AAPL"])
-    year: int | None = Field(default=None, examples=[2022])
-
-
 class ChatRequest(BaseModel):
     """Body of POST /chat."""
 
@@ -58,18 +51,12 @@ class ChatRequest(BaseModel):
         ),
         examples=["3f1c2a9e-7d4b-4e0a-9b51-2c6f8d0e4a17"],
     )
-    filters: ChatFilters | None = Field(
-        default=None,
-        description="Optional. Accepted and ignored in the MVP.",
-    )
-
     model_config = ConfigDict(
         json_schema_extra={
             "examples": [
                 {
                     "question": "What was Apple's total net sales in fiscal year 2022?",
                     "session_id": "3f1c2a9e-7d4b-4e0a-9b51-2c6f8d0e4a17",
-                    "filters": {"ticker": "AAPL", "year": 2022},
                 }
             ]
         }
@@ -215,6 +202,23 @@ CHAT_RESPONSES = {
     },
     422: {
         "description": "Invalid request: empty or too long question, or a missing field. Code `invalid_request`.",
+        "content": {"application/json": {"schema": _ref(ErrorResponse)}},
+    },
+    # The status of each code is in app/errors.py (STATUS_BY_CODE).
+    500: {
+        "description": "Unexpected failure inside the API. Code `internal_error`.",
+        "content": {"application/json": {"schema": _ref(ErrorResponse)}},
+    },
+    502: {
+        "description": "The chat model or the retrieval failed. Code `llm_error` or `retrieval_error`.",
+        "content": {"application/json": {"schema": _ref(ErrorResponse)}},
+    },
+    503: {
+        "description": "The pipeline is not available, or OpenAI rate-limited it. Code `pipeline_unavailable` or `upstream_rate_limited`.",
+        "content": {"application/json": {"schema": _ref(ErrorResponse)}},
+    },
+    504: {
+        "description": "OpenAI or the database took too long. Code `upstream_timeout`.",
         "content": {"application/json": {"schema": _ref(ErrorResponse)}},
     },
 }

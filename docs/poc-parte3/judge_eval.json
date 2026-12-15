@@ -1,0 +1,58 @@
+{
+  "judge_model": "gpt-4o",
+  "n_questions": 61,
+  "verdict_distribution_all": {
+    "correct": 40,
+    "over_refusal": 10,
+    "incorrect": 5,
+    "partially_correct": 6
+  },
+  "n_retrieval_hit@5": 50,
+  "verdict_given_hit": {
+    "correct": 37,
+    "over_refusal": 6,
+    "incorrect": 2,
+    "partially_correct": 5
+  },
+  "answer_accuracy_given_hit_judge": 0.79,
+  "strict_accuracy_given_hit": 0.34,
+  "numeric_hit": {
+    "n": 35,
+    "verdict_distribution": {
+      "correct": 27,
+      "over_refusal": 5,
+      "partially_correct": 2,
+      "incorrect": 1
+    },
+    "judge_accuracy": 0.8
+  },
+  "strict_wrong_but_retrieval_hit": {
+    "n": 33,
+    "judge_recovers_as_correct_or_partial": 25,
+    "judge_confirms_wrong": 8,
+    "over_refusals": [
+      "ntap_2022_q2",
+      "ntap_2022_q3",
+      "msft_2021_q8",
+      "csco_2020_q5",
+      "flws_2021_q5",
+      "pega_2020_q7"
+    ],
+    "incorrect": [
+      "ntap_2022_q4",
+      "flws_2021_q4"
+    ]
+  },
+  "over_refusals_all": [
+    "ntap_2022_q2",
+    "ntap_2022_q3",
+    "mdrx_2021_q6",
+    "msft_2021_q7",
+    "msft_2021_q8",
+    "csco_2020_q5",
+    "flws_2021_q5",
+    "flws_2021_q6",
+    "pega_2020_q5",
+    "pega_2020_q7"
+  ]
+}
