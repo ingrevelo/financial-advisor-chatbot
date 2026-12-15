@@ -157,6 +157,22 @@ Este es el punto nuevo: **generamos la respuesta** con `gpt-4o-mini` y el **prom
 3. **Evidencia multi-página**: `recall@k` (¿apareció *alguna* página de evidencia?) **sobre-estima** cuando la respuesta necesita 2 páginas (pega_q7). Conviene una métrica "todas las páginas de evidencia recuperadas".
 4. **La métrica de respuesta necesita mejor oráculo**: el "todas las cifras del gold presentes" confunde *incompleto* con *incorrecto* y penaliza por no recitar cifras que la pregunta no pide. Propuesta: marcar en el gold la(s) **cifra(s) objetivo por pregunta**, o usar un **LLM-juez**.
 
+### 5.1 Automatización del juicio con LLM-juez (implementado)
+
+La propuesta del inciso 4 ya está hecha: [`docs/poc-parte3/llm_judge.py`](poc-parte3/llm_judge.py) puntúa cada respuesta generada contra el gold con un **modelo juez `gpt-4o`** (distinto del que responde, `gpt-4o-mini`, para reducir el sesgo de auto-evaluación), devolviendo `correct` / `partially_correct` / `incorrect` / `over_refusal` + justificación. Los veredictos se cachean en disco (re-correr es gratis). Esto reemplaza la clasificación manual de los 18 casos por una medición repetible.
+
+**Estricto vs juez, dado el chunk correcto en las 35 numéricas:**
+
+| Oráculo | Accuracy | Detalle |
+|---|---|---|
+| Scorer estricto ("todas las cifras del gold") | **0.49** (17/35) | sobre-cuenta: penaliza cifras no pedidas |
+| LLM-juez (`gpt-4o`) | **0.80** (28/35) | recupera 10 "falsos fallos", confirma 6 reales |
+
+- **Confirma la lectura manual (~77%) sin intervención humana:** de los 18 "chunk bien / respuesta mal" del scorer, el juez recupera ~12 y confirma 6.
+- **Sobre-rechazo = falla dominante:** 10 sobre-rechazos en las 61 preguntas; **5 de los 6 fallos numéricos reales** son sobre-rechazo. Refuerza la recomendación sobre suavizar el guardrail en preguntas de síntesis (§6).
+- **Concordancia con la auditoría manual:** 5 de 8 casos compartidos; las diferencias (aapl_q1, csco_q10, msft_q3) el juez las dio por correctas/parciales — divergencia esperable entre dos oráculos.
+- **Caveat:** el juez es otro oráculo con su propio error; conviene spot-chequear sus veredictos y, para producción, fijar un set pequeño de etiquetas humanas como "gold del juez". Agregados en [`judge_eval.json`](poc-parte3/judge_eval.json) y detalle por pregunta en [`judge_detail.json`](poc-parte3/judge_detail.json).
+
 ---
 
 ## 6. Recomendaciones accionables

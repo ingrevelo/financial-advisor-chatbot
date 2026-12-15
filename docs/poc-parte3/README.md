@@ -11,11 +11,15 @@ Material de respaldo del informe [`../FACT-PoC-Parte3-Feedback-Mentor-ES.md`](..
 | `generation_detail.json` | Las 61 respuestas generadas (`gpt-4o-mini`) con su `answer_type`, conteo de cifras presentes y el flag `retrieval_hit@5`. Insumo de la auditoría del §5. |
 | `block_d_mentor.py` | Script principal: construye chunks, embebe (cacheado), corre los barridos/métricas y genera+puntúa las respuestas. |
 | `inspect_fails.py` | Vuelca los casos "chunk correcto / respuesta incorrecta" con sus cifras gold y la respuesta, para la clasificación manual del §5. |
+| `llm_judge.py` | **LLM-juez** que automatiza esa clasificación manual: puntúa cada respuesta generada contra el gold (veredicto `correct`/`partially_correct`/`incorrect`/`over_refusal`) con un modelo juez (`gpt-4o`), con caché en disco. |
+| `judge_eval.json` | Agregados del juez: distribución de veredictos, accuracy dado `retrieval_hit@5`, comparación estricto-vs-juez y lista de sobre-rechazos. |
+| `judge_detail.json` | Veredicto + justificación del juez por cada una de las 61 preguntas. |
 
 ## Cómo se produjo
 
 - **Embeddings:** `text-embedding-3-small` a 1536 dims.
 - **Generación:** `gpt-4o-mini`, temperatura 0, con el **prompt de producción** importado de `api/app/rag/prompt.py` (no un proxy).
+- **Juez:** `gpt-4o`, temperatura 0 (modelo distinto al que responde, para reducir el sesgo de auto-evaluación).
 - **Gold:** 61 preguntas validadas, 7 empresas (NTAP·AAPL·MDRX·MSFT·CSCO·FLWS·PEGA).
 - **Honestidad:** a OpenAI solo se envió texto de chunks de 10-K públicos. Ningún secreto (OpenAI/AWS) se imprimió ni se versionó; las claves viven solo en el `.env` local.
 
