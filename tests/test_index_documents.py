@@ -174,20 +174,35 @@ class FakeCursor:
 
     def execute(self, sql, params=None):
         self.conn.executed.append(sql)
+        self.conn.params.append(params)
 
     def executemany(self, sql, rows):
+        if self.conn.fail_on_write:
+            raise RuntimeError("write failed")
         self.conn.batches.append(list(rows))
+
+    def fetchall(self):
+        return self.conn.rows
 
 
 class FakeConn:
-    def __init__(self):
-        self.executed, self.batches, self.commits = [], [], 0
+    def __init__(self, rows=(), fail_on_write=False):
+        self.executed, self.params, self.batches = [], [], []
+        self.commits = self.rollbacks = 0
+        self.rows = list(rows)
+        self.fail_on_write = fail_on_write
 
     def cursor(self):
         return FakeCursor(self)
 
     def commit(self):
         self.commits += 1
+
+    def rollback(self):
+        self.rollbacks += 1
+
+    def deleted_files(self):
+        return [p[0] for sql, p in zip(self.executed, self.params) if sql == ix.DELETE_DOCUMENT_SQL]
 
 
 def fake_embedder(dims=3):
@@ -201,7 +216,7 @@ def fake_embedder(dims=3):
     return embed
 
 
-def test_index_chunks_batches_embeds_and_commits_each_batch():
+def test_index_chunks_embeds_in_batches_and_writes_the_document_in_one_transaction():
     conn, embed = FakeConn(), fake_embedder()
     chunks = [make_chunk(i) for i in range(5)]
 
@@ -209,8 +224,68 @@ def test_index_chunks_batches_embeds_and_commits_each_batch():
 
     assert total == 5
     assert [len(c) for c in embed.calls] == [2, 2, 1]
-    assert [len(b) for b in conn.batches] == [2, 2, 1]
-    assert conn.commits == 3
+    # Delete the old rows, then write all five, then one commit.
+    assert conn.deleted_files() == ["NASDAQ_NTAP_2022.pdf"]
+    assert [len(b) for b in conn.batches] == [5]
+    assert conn.commits == 1
+
+
+def test_index_chunks_replaces_each_document_separately():
+    conn, embed = FakeConn(), fake_embedder()
+    chunks = [make_chunk(0), make_chunk(1), make_chunk(0, source_file="NASDAQ_MSFT_2021.pdf")]
+
+    assert ix.index_chunks(chunks, conn, embed, batch_size=10) == 3
+
+    # A batch of embeddings never mixes two documents.
+    assert [len(c) for c in embed.calls] == [2, 1]
+    assert conn.deleted_files() == ["NASDAQ_NTAP_2022.pdf", "NASDAQ_MSFT_2021.pdf"]
+    assert [len(b) for b in conn.batches] == [2, 1]
+    assert conn.commits == 2
+
+
+def test_index_chunks_does_not_delete_a_file_twice_in_one_run(caplog):
+    conn = FakeConn()
+    other = "NASDAQ_MSFT_2021.pdf"
+    chunks = [make_chunk(0), make_chunk(0, source_file=other), make_chunk(1)]
+
+    with caplog.at_level("WARNING"):
+        assert ix.index_chunks(chunks, conn, fake_embedder()) == 3
+
+    # NTAP comes back after MSFT: its second part is added, not a second delete.
+    assert conn.deleted_files() == ["NASDAQ_NTAP_2022.pdf", other]
+    assert [len(b) for b in conn.batches] == [1, 1, 1]
+    assert "appears again" in caplog.text
+
+
+def test_index_chunks_failed_embedding_leaves_the_document_untouched():
+    conn = FakeConn()
+
+    def broken_embed(texts):
+        raise RuntimeError("openai down")
+
+    with pytest.raises(RuntimeError):
+        ix.index_chunks([make_chunk(0)], conn, broken_embed)
+
+    assert conn.executed == []
+    assert conn.commits == 0
+
+
+def test_replace_document_rolls_back_when_the_write_fails():
+    conn = FakeConn(fail_on_write=True)
+    chunks = [make_chunk(0)]
+
+    with pytest.raises(RuntimeError):
+        ix.replace_document(conn, "NASDAQ_NTAP_2022.pdf", chunks, [[1.0, 1.0, 1.0]])
+
+    assert conn.rollbacks == 1
+    assert conn.commits == 0
+
+
+def test_replace_document_without_delete_only_upserts():
+    conn = FakeConn()
+    ix.replace_document(conn, "NASDAQ_NTAP_2022.pdf", [make_chunk(0)], [[1.0, 1.0, 1.0]], delete_old=False)
+    assert conn.deleted_files() == []
+    assert [len(b) for b in conn.batches] == [1]
 
 
 def test_upsert_rows_match_columns():
@@ -235,7 +310,55 @@ def test_ensure_schema_uses_configured_dimensions():
     assert "vector(512)" in ddl
     assert "CREATE EXTENSION IF NOT EXISTS vector" in ddl
     assert "vector_cosine_ops" in ddl
+    assert "(source_file)" in ddl
     assert conn.commits == 1
+
+
+# ---- companies.json --------------------------------------------------------
+
+
+def test_build_companies_maps_rows_and_handles_missing_years():
+    rows = [("MSFT", "Microsoft Corp.", [2021, 2023]), ("NTAP", "NetApp, Inc.", None)]
+    assert ix.build_companies(rows) == [
+        {"ticker": "MSFT", "company": "Microsoft Corp.", "years": [2021, 2023]},
+        {"ticker": "NTAP", "company": "NetApp, Inc.", "years": []},
+    ]
+
+
+def test_companies_sql_covers_whole_table_and_skips_rows_without_ticker():
+    sql = " ".join(ix.COMPANIES_SQL.split())
+    assert f"FROM {ix.TABLE}" in sql
+    assert "ticker IS NOT NULL" in sql
+    assert "GROUP BY ticker" in sql
+
+
+def test_write_companies_writes_json_and_leaves_no_temp_file(tmp_path):
+    path = tmp_path / "out" / "companies.json"
+    companies = [{"ticker": "NTAP", "company": "NetApp, Inc.", "years": [2022]}]
+
+    ix.write_companies(companies, path)
+
+    assert json.loads(path.read_text(encoding="utf-8")) == companies
+    assert [p.name for p in path.parent.iterdir()] == ["companies.json"]
+
+
+def test_write_companies_replaces_previous_file(tmp_path):
+    path = tmp_path / "companies.json"
+    ix.write_companies([{"ticker": "OLD", "company": None, "years": []}], path)
+    ix.write_companies([], path)
+    assert json.loads(path.read_text(encoding="utf-8")) == []
+
+
+def test_export_companies_reads_the_table_and_writes_the_file(tmp_path):
+    conn = FakeConn(rows=[("NTAP", "NetApp, Inc.", [2022, 2023])])
+    path = tmp_path / "companies.json"
+
+    assert ix.export_companies(conn, path) == 1
+
+    assert conn.executed == [ix.COMPANIES_SQL]
+    assert json.loads(path.read_text(encoding="utf-8")) == [
+        {"ticker": "NTAP", "company": "NetApp, Inc.", "years": [2022, 2023]}
+    ]
 
 
 # ---- Integration (real Postgres + pgvector) --------------------------------
@@ -266,3 +389,56 @@ def test_index_into_real_pgvector_is_idempotent():
             # Nearest neighbour by cosine distance works.
             cur.execute(f"SELECT id FROM {ix.TABLE} ORDER BY embedding <=> %s LIMIT 1", (ix._to_vector([7.0] * dims),))
             assert cur.fetchone() is not None
+
+
+@pytest.mark.skipif(not TEST_DB, reason="set TEST_DATABASE_URL to run against a real pgvector")
+def test_reindexing_with_fewer_chunks_leaves_no_leftovers():
+    dims = 3
+    other = "NASDAQ_MSFT_2021.pdf"
+    with ix.connect(TEST_DB) as conn:
+        with conn.cursor() as cur:
+            cur.execute(f"DROP TABLE IF EXISTS {ix.TABLE}")
+        conn.commit()
+        ix.ensure_schema(conn, dims)
+
+        # First run: 4 small chunks of NTAP (on different pages) and 1 of MSFT.
+        first = [make_chunk(i, page=30 + i) for i in range(4)]
+        ix.index_chunks(first + [make_chunk(0, source_file=other)], conn, fake_embedder(dims))
+
+        # New chunking: NTAP now has 2 bigger chunks, with different ids.
+        second = [make_chunk(i, page=30 + 2 * i, text=f"big chunk {i}") for i in range(2)]
+        assert ix.index_chunks(second, conn, fake_embedder(dims)) == 2
+
+        with conn.cursor() as cur:
+            cur.execute(f"SELECT source_file, content FROM {ix.TABLE} ORDER BY source_file, content")
+            assert cur.fetchall() == [
+                (other, "chunk 0"),
+                ("NASDAQ_NTAP_2022.pdf", "big chunk 0"),
+                ("NASDAQ_NTAP_2022.pdf", "big chunk 1"),
+            ]
+
+
+@pytest.mark.skipif(not TEST_DB, reason="set TEST_DATABASE_URL to run against a real pgvector")
+def test_companies_catalog_from_real_pgvector(tmp_path):
+    dims = 3
+    with ix.connect(TEST_DB) as conn:
+        with conn.cursor() as cur:
+            cur.execute(f"DROP TABLE IF EXISTS {ix.TABLE}")
+        conn.commit()
+        ix.ensure_schema(conn, dims)
+
+        chunks = [
+            make_chunk(0),
+            make_chunk(1, year=2023, source_file="NASDAQ_NTAP_2023.pdf"),
+            make_chunk(0, ticker="MSFT", company="Microsoft Corp.", year=2021, source_file="NASDAQ_MSFT_2021.pdf"),
+            make_chunk(0, ticker=None, company=None, source_file="unknown.pdf"),
+        ]
+        ix.index_chunks(chunks, conn, fake_embedder(dims))
+
+        path = tmp_path / "companies.json"
+        assert ix.export_companies(conn, path) == 2
+
+    assert json.loads(path.read_text(encoding="utf-8")) == [
+        {"ticker": "MSFT", "company": "Microsoft Corp.", "years": [2021]},
+        {"ticker": "NTAP", "company": "NetApp, Inc.", "years": [2022, 2023]},
+    ]

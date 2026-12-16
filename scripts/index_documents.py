@@ -6,9 +6,14 @@ Takes the chunks produced by `preprocess.py`, generates an embedding for each on
 in the `rag.chunks` table. Embedding calls are batched and retried with
 exponential backoff on rate limits (RPM/TPM) and transient errors.
 
-Re-running is safe: every chunk has a deterministic id built from
-(source_file, page, chunk_index), so indexing the same chunk again updates
-its row instead of duplicating it.
+Re-running is safe: each document (`source_file`) replaces its previous rows
+in one transaction, so re-indexing a file after a new extraction or chunking
+leaves exactly its new chunks, with no leftovers. Every chunk also has a
+deterministic id built from (source_file, page, chunk_index).
+
+After indexing, it writes `data/companies.json` (override with
+`--companies-out`): the catalog of every company in the table, which the API
+serves at GET /companies.
 
 Input: one or more JSONL files, one chunk per line. Required keys: `text`,
 `source_file`. Known optional keys: `page`, `chunk_index`, `company`,
@@ -34,6 +39,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import itertools
 import json
 import logging
 import os
@@ -51,6 +57,9 @@ TABLE = f"{SCHEMA}.chunks"
 DEFAULT_MODEL = "text-embedding-3-small"
 DEFAULT_DIMENSIONS = 1536
 DEFAULT_BATCH_SIZE = 100
+# Catalog of indexed companies, read by the API's GET /companies (issue #40).
+# data/ is the folder docker-compose mounts into the ingestion container.
+DEFAULT_COMPANIES_PATH = Path(__file__).resolve().parents[1] / "data" / "companies.json"
 
 # Columns with a fixed place in the table. Every other input key goes to `metadata`.
 KNOWN_FIELDS = ("text", "source_file", "page", "chunk_index", "company", "ticker", "year")
@@ -232,6 +241,8 @@ def schema_sql(dimensions: int) -> List[str]:
         f"CREATE INDEX IF NOT EXISTS chunks_embedding_hnsw ON {TABLE} USING hnsw (embedding vector_cosine_ops)",
         # Lets the retriever filter by company/year before the vector search.
         f"CREATE INDEX IF NOT EXISTS chunks_ticker_year ON {TABLE} (ticker, year)",
+        # Re-indexing a document deletes its previous rows by source_file.
+        f"CREATE INDEX IF NOT EXISTS chunks_source_file ON {TABLE} (source_file)",
     ]
 
 
@@ -248,6 +259,9 @@ ON CONFLICT (id) DO UPDATE SET
     metadata    = EXCLUDED.metadata,
     indexed_at  = now()
 """
+
+
+DELETE_DOCUMENT_SQL = f"DELETE FROM {TABLE} WHERE source_file = %s"
 
 
 def ensure_schema(conn: Any, dimensions: int) -> None:
@@ -287,15 +301,6 @@ def _to_vector(embedding: Sequence[float]) -> Any:
     return Vector(list(embedding))
 
 
-def upsert_chunks(conn: Any, chunks: Sequence[Chunk], embeddings: Sequence[Sequence[float]]) -> int:
-    """Insert or update a batch of chunks in one transaction. Returns rows written."""
-    rows = upsert_rows(chunks, embeddings)
-    with conn.cursor() as cur:
-        cur.executemany(UPSERT_SQL, rows)
-    conn.commit()
-    return len(rows)
-
-
 def connect(database_url: str) -> Any:
     import psycopg
     from pgvector.psycopg import register_vector
@@ -314,29 +319,126 @@ def connect(database_url: str) -> Any:
 # ---------------------------------------------------------------------------
 
 
+def replace_document(
+    conn: Any,
+    source_file: str,
+    chunks: Sequence[Chunk],
+    embeddings: Sequence[Sequence[float]],
+    *,
+    delete_old: bool = True,
+) -> int:
+    """Store one document's chunks in a single transaction. Returns rows written.
+
+    With `delete_old`, the document's previous rows are deleted first, so chunks
+    left over from an earlier extraction or chunking (a different number of chunks,
+    or different ids) do not stay in the table. If anything fails, the transaction
+    is rolled back and the document keeps its previous rows.
+    """
+    rows = upsert_rows(chunks, embeddings)
+    try:
+        with conn.cursor() as cur:
+            if delete_old:
+                cur.execute(DELETE_DOCUMENT_SQL, (source_file,))
+            cur.executemany(UPSERT_SQL, rows)
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    return len(rows)
+
+
 def index_chunks(
     chunks: Iterable[Chunk],
     conn: Any,
     embed: Embedder,
     batch_size: int = DEFAULT_BATCH_SIZE,
 ) -> int:
-    """Embed and store chunks batch by batch. Returns the number of chunks written.
+    """Embed and store chunks document by document. Returns the number of chunks written.
 
-    Each batch is committed on its own, so a crash loses at most one batch and
-    a re-run picks up where it left off (already-stored chunks are overwritten).
+    Chunks are grouped by `source_file` (consecutive chunks of the same file form
+    one document). Each document is embedded in batches of `batch_size` and then
+    replaces that file's rows in one transaction: re-indexing a file leaves exactly
+    its new chunks. A crash loses at most the document being written, which keeps
+    its previous rows.
+
+    If a file shows up again later in the input (not right after its other chunks),
+    its new chunks are added without deleting, so the earlier part is not lost.
     """
     total = 0
-    for batch in batched(chunks, batch_size):
-        embeddings = embed([c.text for c in batch])
-        total += upsert_chunks(conn, batch, embeddings)
-        logger.info("indexed %d chunks (batch of %d)", total, len(batch))
+    replaced: set = set()
+    for source_file, group in itertools.groupby(chunks, key=lambda c: c.source_file):
+        doc = list(group)
+        embeddings: List[List[float]] = []
+        for batch in batched(doc, batch_size):
+            embeddings.extend(embed([c.text for c in batch]))
+
+        first_time = source_file not in replaced
+        if not first_time:
+            logger.warning("%s appears again later in the input: adding its chunks without deleting", source_file)
+        total += replace_document(conn, source_file, doc, embeddings, delete_old=first_time)
+        replaced.add(source_file)
+        logger.info("indexed %s: %d chunks (%d in total)", source_file, len(doc), total)
     return total
+
+
+# ---------------------------------------------------------------------------
+# Company catalog (companies.json)
+# ---------------------------------------------------------------------------
+
+# One row per ticker over the whole table, not just this run: indexing is
+# incremental, so the catalog must list everything already stored.
+# min(company) keeps the name deterministic if chunks spell it differently.
+COMPANIES_SQL = f"""
+SELECT ticker,
+       min(company) AS company,
+       array_agg(DISTINCT year ORDER BY year) FILTER (WHERE year IS NOT NULL) AS years
+FROM {TABLE}
+WHERE ticker IS NOT NULL AND ticker <> ''
+GROUP BY ticker
+ORDER BY ticker
+"""
+
+
+def build_companies(rows: Iterable[Sequence[Any]]) -> List[dict]:
+    """Turn (ticker, company, years) rows into the companies.json entries."""
+    return [
+        {"ticker": ticker, "company": company, "years": [int(y) for y in (years or [])]}
+        for ticker, company, years in rows
+    ]
+
+
+def fetch_companies(conn: Any) -> List[dict]:
+    """Companies currently indexed in the vector table."""
+    with conn.cursor() as cur:
+        cur.execute(COMPANIES_SQL)
+        return build_companies(cur.fetchall())
+
+
+def write_companies(companies: Sequence[dict], path: Path) -> None:
+    """Write the catalog atomically, so a reader never sees a half-written file."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(json.dumps(list(companies), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    os.replace(tmp, path)
+
+
+def export_companies(conn: Any, path: Path) -> int:
+    """Write companies.json from the table. Returns the number of companies."""
+    companies = fetch_companies(conn)
+    write_companies(companies, path)
+    return len(companies)
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
     parser = argparse.ArgumentParser(description="Embed chunks and store them in Postgres/pgvector.")
     parser.add_argument("inputs", nargs="+", type=Path, help="JSONL files with one chunk per line")
     parser.add_argument("--batch-size", type=int, default=DEFAULT_BATCH_SIZE)
+    parser.add_argument(
+        "--companies-out",
+        type=Path,
+        default=DEFAULT_COMPANIES_PATH,
+        help=f"where to write the catalog of indexed companies (default: {DEFAULT_COMPANIES_PATH})",
+    )
     args = parser.parse_args(argv)
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
@@ -363,8 +465,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     with connect(database_url) as conn:
         ensure_schema(conn, dimensions)
         total = index_chunks(read_chunks(args.inputs), conn, openai_embedder(model, dimensions), args.batch_size)
+        n_companies = export_companies(conn, args.companies_out)
 
     logger.info("done: %d chunks indexed into %s (%s, %d dims)", total, TABLE, model, dimensions)
+    logger.info("wrote %d companies to %s", n_companies, args.companies_out)
     return 0
 
 
