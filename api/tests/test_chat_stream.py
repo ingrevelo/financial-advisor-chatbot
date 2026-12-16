@@ -41,7 +41,7 @@ def body(question: str = "Revenue?") -> ChatRequest:
 
 
 def collect(pipeline, timeout_s: int = 5):
-    """Drain start_generation: the SSE events, and the error that ended it if any."""
+    """Drain start_generation: the pipeline events, and the error that ended it if any."""
 
     async def run():
         out = []
@@ -90,7 +90,7 @@ def test_error_midstream_ends_with_an_error_event():
 
 def test_timeout_midstream_ends_with_upstream_timeout():
     out, error = collect(Hangs(), timeout_s=1)
-    assert out[0].startswith("event: sources")
+    assert isinstance(out[0], Sources)
     assert error.code == "upstream_timeout"
     assert "1 seconds" in error.message
 
@@ -113,7 +113,7 @@ def test_generation_finishes_when_nobody_reads_it():
         return [e async for e in events]  # everything was kept for a reader
 
     out = asyncio.run(run())
-    assert out[-1].startswith("event: done")
+    assert isinstance(out[-1], Done)
     assert not _generations
 
 

@@ -9,7 +9,7 @@ Owner: API role.
 
 import asyncio
 import logging
-from collections.abc import AsyncIterator, Callable
+from collections.abc import AsyncIterator
 from dataclasses import asdict
 
 from fastapi import APIRouter, Request
@@ -67,9 +67,8 @@ async def _generate(
     body: ChatRequest,
     queue: asyncio.Queue,
     timeout_s: int,
-    encode: Callable,
 ) -> None:
-    """Run the pipeline to its end and put each event, encoded, in `queue`.
+    """Run the pipeline to its end and put each event in `queue`.
 
     It never reads from the connection, so it keeps going if the client leaves.
     A failure goes into the queue as the exception, and `None` always closes it.
@@ -78,7 +77,7 @@ async def _generate(
         async with asyncio.timeout(timeout_s):
             # History comes with API-9; the request has no filters in the MVP.
             async for event in pipeline.stream_answer(body.question, (), None):
-                queue.put_nowait(encode(event))
+                queue.put_nowait(event)
     except TimeoutError:
         queue.put_nowait(
             RagError("upstream_timeout", f"The answer took longer than {timeout_s} seconds.")
@@ -92,19 +91,17 @@ async def _generate(
 
 
 def start_generation(
-    pipeline: RagPipeline, body: ChatRequest, timeout_s: int, encode: Callable = to_sse
-) -> AsyncIterator:
+    pipeline: RagPipeline, body: ChatRequest, timeout_s: int
+) -> AsyncIterator[PipelineEvent]:
     """Start the answer as a background task; return its events as they arrive.
-
-    Events come as SSE strings unless another `encode` is given.
-    """
+"""
     # Unbounded on purpose: an answer is a few KB, so the task never waits for a reader.
     queue: asyncio.Queue = asyncio.Queue()
-    task = asyncio.create_task(_generate(pipeline, body, queue, timeout_s, encode))
+    task = asyncio.create_task(_generate(pipeline, body, queue, timeout_s))
     _generations.add(task)
     task.add_done_callback(_generations.discard)
 
-    async def events() -> AsyncIterator:
+    async def events() -> AsyncIterator[PipelineEvent]:
         while (item := await queue.get()) is not None:
             if isinstance(item, Exception):
                 raise item
@@ -136,7 +133,7 @@ async def chat(body: ChatRequest, request: Request):
     """
     pipeline = _ready_pipeline(request)
     events = start_generation(pipeline, body, get_settings().request_timeout_s)
-    return await stream_events(events)
+    return await stream_events(to_sse(e) async for e in events)
 
 
 @router.post(
@@ -151,9 +148,7 @@ async def chat_sync(body: ChatRequest, request: Request):
 
     Any failure is an HTTP error, even one that /chat would report midstream.
     """
-    events = start_generation(
-        _ready_pipeline(request), body, get_settings().request_timeout_s, encode=lambda e: e
-    )
+    events = start_generation(_ready_pipeline(request), body, get_settings().request_timeout_s)
     sources, tokens, done = [], [], False
     async for event in events:
         match event:
