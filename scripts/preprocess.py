@@ -13,7 +13,8 @@ Qué hace (cada regla cuenta lo que quita, en `doc["cleaning"]`, para poder medi
      NBSP / ligaduras / espacios múltiples y saltos de línea excesivos.
   3. Páginas-tabla (>= 40 % de sus líneas terminan en cifra; también estados financieros leídos por OCR): se linealizan como
      `etiqueta: valor (año)` y salen enteras como un chunk (`is_table=True`). Partirlas cada
-     500 palabras separaría etiquetas de sus cifras.
+     500 palabras separaría etiquetas de sus cifras. Si la página abre con el título de un
+     estado financiero, el chunk lleva `statement_type` (ver `detect_statement_type`).
   4. Texto corrido: ventanas de `size_tokens` palabras con `overlap` (equivalente a
      `DocumentSplitter(split_by="word")` de Haystack), SIEMPRE dentro de una página: así
      cada chunk tiene un `page` exacto para citar y para `evidence_pages` del eval.
@@ -54,6 +55,7 @@ MIN_REPEAT_FRACTION = 0.15  # ... y en >= 15 % de las páginas del documento
 MAX_TABLE_WORDS = 1500      # una tabla más larga se parte por filas (caso límite)
 TABLE_PAGE_RATIO = 0.4      # una página es "de tabla" si >= 40 % de sus líneas terminan en cifra
 MIN_TABLE_LINES = 8
+TITLE_LINES = 6             # el título de un estado financiero está entre las primeras líneas de su página
 
 _PAGE_NUM_RE = re.compile(r"^\s*(?:page\s+)?\d{1,3}(?:\s*(?:of|/)\s*\d{1,3})?\s*$", re.I)
 _DOT_LEADER_RE = re.compile(r"(?:\s*\.){4,}")
@@ -62,6 +64,23 @@ _YEAR_RE = re.compile(r"^(?:FY\s*)?((?:19|20)\d{2})$", re.I)
 _ITEM_RE = re.compile(r"^\s*item\s+(\d{1,2}[a-c]?)\s*[.:\-–—]?\s*(.*)$", re.I)
 _TRANS = str.maketrans({" ": " ", " ": " ", "​": "", "ﬁ": "fi", "ﬂ": "fl",
                         "ﬀ": "ff", "’": "'", "‘": "'", "“": '"', "”": '"'})
+# Títulos de los estados financieros. Se comparan con la línea ENTERA, así una mención en
+# una frase ("... in our consolidated balance sheets") o una línea del índice no cuentan.
+_QUALIFIER = r"(?:(?:condensed|consolidated|combined) )"
+_OF = r"statements? of "
+_STATEMENT_TITLES = {
+    statement_type: re.compile(pattern)
+    for statement_type, pattern in {
+        # sin calificativo, "Balance Sheet" suele ser el encabezado de una columna de una nota
+        "balance_sheet": rf"{_QUALIFIER}+balance sheets?|{_QUALIFIER}*{_OF}financial (?:position|condition)",
+        "income_statement": rf"{_QUALIFIER}+income statements?|{_QUALIFIER}*{_OF}(?:operations|income|earnings|loss)"
+                            r"(?: and comprehensive (?:income|loss|earnings))?",
+        "cash_flow": rf"{_QUALIFIER}*{_OF}cash flows?",
+        "equity": rf"{_QUALIFIER}*{_OF}(?:changes in )?(?:[a-z ]+ and )?(?:(?:stockholders|shareholders|shareowners)'? )?"
+                  r"(?:equity|deficit)(?: and comprehensive (?:income|loss))?",
+        "other": rf"{_QUALIFIER}*{_OF}comprehensive (?:income|loss|earnings)",
+    }.items()
+}
 
 ITEM_TITLES = {
     "1": "Business", "1A": "Risk Factors", "1B": "Unresolved Staff Comments", "1C": "Cybersecurity",
@@ -161,6 +180,21 @@ def is_table_page(text: str) -> bool:
     return numeric_line_ratio(text) >= TABLE_PAGE_RATIO
 
 
+def detect_statement_type(text: str) -> str | None:
+    """Qué estado financiero abre la página (`chunk_schema.STATEMENT_TYPES`), o None.
+
+    Ante la duda devuelve None: el campo es opcional y una etiqueta equivocada desviaría el
+    boost de tablas del retriever. Una página que nombra varios estados (el índice) no tiene tipo.
+    """
+    lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
+    found = set()
+    for line in lines[:TITLE_LINES]:
+        title = re.sub(r"\([^)]*\)?|\b(?:continued|unaudited)\b", " ", line.lower())
+        title = " ".join(title.split()).strip(" -–—:,.")
+        found.update(t for t, pattern in _STATEMENT_TITLES.items() if pattern.fullmatch(title))
+    return found.pop() if len(found) == 1 else None
+
+
 def linearize_lines(text: str) -> str:
     """Página-tabla (una fila por línea) -> filas `etiqueta: valor (año)`.
 
@@ -254,7 +288,7 @@ def chunk_document(
             section = detect_section(text) or section
         n = 0
 
-        def emit(body: str, is_table: bool) -> None:
+        def emit(body: str, is_table: bool, statement_type: str | None = None) -> None:
             nonlocal n
             if not body.strip():
                 return
@@ -263,21 +297,24 @@ def chunk_document(
                                   **base, "page": page, "is_table": is_table, "is_ocr": is_ocr}
             if structural and section:
                 ch["section"] = section
+            if statement_type:
+                ch["statement_type"] = statement_type
             chunks.append(ch)
 
         if text and is_table_page(text):
             # Página de cifras (estado financiero, nota): una fila por línea, un solo chunk de tabla.
             rows = linearize_lines(text).splitlines()
+            kind = detect_statement_type(text)
             group: list[str] = []
             words = 0
             for ln in rows:
                 w = len(ln.split())
                 if group and words + w > MAX_TABLE_WORDS:  # caso límite: tabla enorme, se parte por filas
-                    emit("\n".join(group), True)
+                    emit("\n".join(group), True, kind)
                     group, words = [], 0
                 group.append(ln)
                 words += w
-            emit("\n".join(group), True)
+            emit("\n".join(group), True, kind)
             continue
         for piece in split_words(text, size_tokens, overlap):
             emit(piece, False)

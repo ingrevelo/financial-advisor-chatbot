@@ -211,3 +211,60 @@ def test_full_pipeline_from_pdf_to_valid_chunks(tmp_path):
     assert [r["page"] for r in rows] == [1, 2, 3, 4]
     assert all("RUNNING HEADER" not in r["text"] for r in rows)      # encabezado repetido: fuera
     assert all(chunk_schema.is_valid_chunk(r) for r in rows)
+
+
+# ---------------------------------------------------------------- statement_type
+_ROWS = "\n".join(f"Line {i} 1,000 2,000" for i in range(10))
+
+
+@pytest.mark.parametrize("title,expected", [
+    ("CONSOLIDATED BALANCE SHEETS", "balance_sheet"),
+    ("Condensed Consolidated Balance Sheet (continued)", "balance_sheet"),
+    ("Consolidated Statements of Financial Position", "balance_sheet"),
+    ("CONSOLIDATED STATEMENTS OF INCOME", "income_statement"),
+    ("Consolidated Statements of Operations and Comprehensive Loss", "income_statement"),
+    ("CONSOLIDATED STATEMENTS OF OPERATIONS AND COMPREHENSIVE INCOME (LOSS)", "income_statement"),
+    ("Consolidated Statements of Earnings (In millions)", "income_statement"),
+    ("Consolidated Income Statements", "income_statement"),
+    ("CONSOLIDATED STATEMENTS OF CASH FLOWS", "cash_flow"),
+    ("Consolidated Statements of Cash Flows — (Continued)", "cash_flow"),
+    ("CONSOLIDATED STATEMENTS OF STOCKHOLDERS' EQUITY", "equity"),
+    ("Consolidated Statements of Changes in Shareholders' Deficit", "equity"),
+    ("CONSOLIDATED STATEMENTS OF COMPREHENSIVE INCOME", "other"),
+])
+def test_statement_title_at_the_top_of_a_page_gives_its_type(title, expected):
+    assert preprocess.detect_statement_type(f"NETAPP, INC.\n{title}\n{_ROWS}") == expected
+
+
+@pytest.mark.parametrize("page", [
+    # the index of the financial statements: titles followed by page numbers
+    "INDEX TO CONSOLIDATED FINANCIAL STATEMENTS\nConsolidated Balance Sheets as of April 29, 2022 54\n"
+    "Consolidated Statements of Income for the years ended April 29, 2022 55\n" + _ROWS,
+    # a bare list of the statements (Item 15): several types, so no single one applies
+    "Financial Statements\nConsolidated Balance Sheets\nConsolidated Statements of Income\n" + _ROWS,
+    # notes that only mention a statement in a sentence
+    "The following table presents cash as reported in our consolidated balance sheets:\n" + _ROWS,
+    "Statements of cash flows additional information (in millions):\n" + _ROWS,
+    # a column header of a note, not a statement title
+    "Derivative instruments\nBalance Sheet\n" + _ROWS,
+    # a title far down the page belongs to something else
+    _ROWS + "\nCONSOLIDATED STATEMENTS OF CASH FLOWS",
+    "",
+])
+def test_pages_that_are_not_a_statement_get_no_type(page):
+    assert preprocess.detect_statement_type(page) is None
+
+
+def test_only_table_chunks_are_labelled_with_the_statement_type():
+    statement = f"NETAPP, INC.\nCONSOLIDATED STATEMENTS OF CASH FLOWS\n{_ROWS}"
+    prose = "CONSOLIDATED STATEMENTS OF CASH FLOWS\nThe statements are discussed below in words only."
+    note = f"Goodwill by segment\n{_ROWS}"
+    doc = {"ticker": "NTAP", "year": 2022,
+           "pages": [{"page": n, "text": text} for n, text in enumerate((statement, prose, note), start=1)]}
+
+    by_page = {c["page"]: c for c in preprocess.chunk_document(doc)}
+
+    assert by_page[1]["is_table"] and by_page[1]["statement_type"] == "cash_flow"
+    assert not by_page[2]["is_table"] and "statement_type" not in by_page[2]
+    assert by_page[3]["is_table"] and "statement_type" not in by_page[3]
+    assert all(chunk_schema.is_valid_chunk(c) for c in by_page.values())

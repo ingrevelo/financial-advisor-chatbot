@@ -56,6 +56,7 @@ def test_missing_required_var_names_it(env):
         ("MAX_QUESTION_CHARS", "a lot"),
         ("HISTORY_TURNS", "-1"),
         ("REQUEST_TIMEOUT_S", "-5"),
+        ("TOP_K", "0"),
         ("RRF_K", "0"),
         ("PIPELINE_MODE", "pinecone"),
     ],
@@ -71,10 +72,12 @@ def test_values_come_from_env(env):
     env.setenv("PIPELINE_MODE", "real")
     env.setenv("OPENAI_API_KEY", "sk-test")
     env.setenv("MAX_OUTPUT_TOKENS", "250")
+    env.setenv("TOP_K", "8")
     env.setenv("RRF_K", "40")
     s = load()
     assert s.pipeline_mode == "real"
     assert s.max_output_tokens == 250
+    assert s.top_k == 8
     assert s.rrf_k == 40
 
 
