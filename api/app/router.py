@@ -15,7 +15,7 @@ from dataclasses import asdict
 from fastapi import APIRouter, Request
 from fastapi.responses import StreamingResponse
 
-from app.errors import stream_events
+from app.errors import INTERNAL_ERROR_MESSAGE, error_response, stream_events
 from app.pipeline import (
     Done,
     PipelineEvent,
@@ -154,11 +154,16 @@ async def chat_sync(body: ChatRequest, request: Request):
     events = start_generation(
         _ready_pipeline(request), body, get_settings().request_timeout_s, encode=lambda e: e
     )
-    sources, tokens = [], []
+    sources, tokens, done = [], [], False
     async for event in events:
         match event:
             case Sources():
                 sources = [asdict(s) for s in event.sources]
             case Token():
                 tokens.append(event.text)
+            case Done():
+                done = True
+    if not done:
+        logger.error("Pipeline ended without a Done event")
+        return error_response("internal_error", INTERNAL_ERROR_MESSAGE)
     return {"answer": "".join(tokens), "sources": sources}

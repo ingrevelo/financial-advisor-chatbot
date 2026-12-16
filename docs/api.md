@@ -260,7 +260,7 @@ curl -X POST localhost:8000/chat/sync \
 {
   "answer": "Total net sales were $394,328 million in fiscal year 2022, up 8% from fiscal year 2021.",
   "sources": [
-    {"company": "Apple Inc.", "ticker": "AAPL", "year": 2022, "page": 24, "source_file": "NASDAQ_AAPL_2022.pdf", "score": 0.83}
+    {"company": "Apple Inc.", "ticker": "AAPL", "year": 2022, "page": 24, "source_file": "NASDAQ_AAPL_2022.pdf", "score": null}
   ]
 }
 ```
