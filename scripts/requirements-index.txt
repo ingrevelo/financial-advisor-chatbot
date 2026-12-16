@@ -1,0 +1,6 @@
+# Dependencies for scripts/index_documents.py (Milestone 4 — indexing into Postgres/pgvector).
+#   pip install -r scripts/requirements-index.txt
+openai>=1.40
+psycopg[binary]>=3.1
+pgvector>=0.3
+python-dotenv

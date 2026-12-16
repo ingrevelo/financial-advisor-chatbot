@@ -36,7 +36,10 @@ SKELETONS = [
     (preprocess, ["clean_document", "chunk_document", "chunk_corpus"]),
     (index_documents, ["embed_chunks", "upsert_chunks", "index_corpus"]),
 ]
-_SKELETON_FUNCS = [(mod, name) for mod, names in SKELETONS for name in names]
+# index_documents is implemented (ING-5): its behaviour is tested in
+# tests/test_index_documents.py, so only the scripts still to write must raise.
+IMPLEMENTED = {index_documents}
+_SKELETON_FUNCS = [(mod, name) for mod, names in SKELETONS if mod not in IMPLEMENTED for name in names]
 
 
 def test_the_three_scripts_import_with_stdlib_only():
