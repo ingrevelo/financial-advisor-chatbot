@@ -17,7 +17,9 @@ async def connect(database_url: str) -> asyncpg.Pool:
 
     Raises if the server cannot be reached or the URL is not a Postgres URL.
     """
-    pool = await asyncpg.create_pool(database_url, min_size=1, timeout=5)
+    pool = await asyncpg.create_pool(
+        database_url, min_size=1, timeout=5, server_settings={"search_path": SCHEMA}
+    )
     try:
         await pool.execute(f"CREATE SCHEMA IF NOT EXISTS {SCHEMA}")
     except Exception:

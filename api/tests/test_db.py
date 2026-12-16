@@ -52,6 +52,8 @@ def test_connect_creates_the_api_schema(database_url):
         pool = await db.connect(database_url)
         try:
             assert await _api_schemas(pool) == 1
+            # Unqualified names must not land in public, next to the vectors.
+            assert await pool.fetchval("SELECT current_schema()") == "api"
         finally:
             await pool.close()
 
@@ -71,6 +73,14 @@ def test_connect_again_keeps_the_existing_schema(database_url):
             await second.close()
 
     asyncio.run(run())
+
+
+@needs_postgres
+def test_api_starts_connected(monkeypatch, database_url):
+    monkeypatch.setattr(get_settings(), "database_url", database_url)
+
+    with TestClient(app):
+        assert app.state.db is not None
 
 
 @pytest.mark.parametrize(

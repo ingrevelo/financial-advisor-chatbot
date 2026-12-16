@@ -204,8 +204,10 @@ and a test checks that both lists match.
 
 `PIPELINE_MODE=mock` (opt in; the default is `real`) answers every question with
 the same sample sources and tokens, with a short pause between them. It needs no
-OpenAI key and no database (`DATABASE_URL` must still be set, as in
-`.env.example`, but nothing connects to it). `PIPELINE_MODE=real` switches to the real pipeline.
+OpenAI key, and the answers don't use the database. `DATABASE_URL` must still be
+set, as in `.env.example`: the API connects to it at startup (see
+[Database connection](#database-connection)) and, without a database, logs the
+error and keeps answering. `PIPELINE_MODE=real` switches to the real pipeline.
 
 To simulate a failure, put a marker anywhere in the question:
 
