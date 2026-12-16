@@ -13,16 +13,21 @@ Owner: UI role.
 """
 
 import json
+import logging
 import re
 from collections.abc import AsyncIterable, AsyncIterator, Iterable, Iterator
 from dataclasses import dataclass
 from typing import Any
+from urllib.parse import quote
 
 import httpx
+
+logger = logging.getLogger(__name__)
 
 # Retrieval + generation can take a while; the demo target is ~10 s per answer.
 CHAT_TIMEOUT_SECONDS = 60.0
 HEALTH_TIMEOUT_SECONDS = 2.0
+CANCEL_TIMEOUT_SECONDS = 2.0
 
 
 # Wording for each error code the API sends as {"error": {"code", "message"}} (ticket API-3).
@@ -90,6 +95,16 @@ async def ask_stream(question: str, session_id: str, api_url: str) -> AsyncItera
         if not response_started:
             raise ChatError(f"Cannot reach the API at {api_url}. Is it running?") from error
         raise ChatError("The connection to the API was lost while it was answering. Try again.") from error
+
+
+async def cancel(session_id: str, api_url: str) -> None:
+    """Ask the API to stop the answer of this conversation. Best effort: never raises."""
+    url = f"{api_url.rstrip('/')}/sessions/{quote(session_id, safe='')}/cancel"
+    try:
+        async with httpx.AsyncClient(timeout=CANCEL_TIMEOUT_SECONDS) as client:
+            (await client.post(url)).raise_for_status()
+    except httpx.HTTPError:
+        logger.warning("Could not cancel the answer in the API", exc_info=True)
 
 
 LINE_BREAK = re.compile(r"\r\n|\r|\n")

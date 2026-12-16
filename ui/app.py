@@ -139,6 +139,14 @@ async def on_settings_update(settings):
     cl.user_session.set("demo_mode", settings["demo_mode"])
 
 
+@cl.on_stop
+async def on_stop():
+    # Only the Stop button gets here. The API keeps generating when a connection
+    # drops (a closed window), so stopping it takes an explicit request.
+    if not cl.user_session.get("demo_mode"):
+        await api_client.cancel(cl.user_session.get("session_id"), API_URL)
+
+
 STOPPED_NOTE = "\n\n*Stopped. The answer is incomplete.*"
 INTERRUPTED_NOTE = "\n\n**The answer was interrupted.** "
 REFUSAL_LABELS = {
