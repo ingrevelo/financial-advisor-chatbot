@@ -182,7 +182,7 @@ async def chat_sync(body: ChatRequest, request: Request):
 
 
 @router.post(
-    "/sessions/{session_id}/cancel",
+    "/sessions/{session_id:path}/cancel",  # any non-empty string, "/" too
     status_code=204,
     response_class=Response,
     # Declared so the spec shows the API's error body, not FastAPI's default 422.

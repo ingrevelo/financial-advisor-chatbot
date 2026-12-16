@@ -82,6 +82,19 @@ def test_cancel_before_the_first_event_is_not_an_error(monkeypatch):
     run(monkeypatch, pipeline, scenario)
 
 
+def test_cancel_works_with_a_slash_in_the_session_id(monkeypatch):
+    pipeline = Endless()
+
+    async def scenario(client):
+        answer = ask(client, "a/b")
+        await until(lambda: pipeline.started)
+        await client.post("/sessions/a%2Fb/cancel")
+        await answer
+        assert pipeline.cancelled == 1
+
+    run(monkeypatch, pipeline, scenario)
+
+
 def test_cancel_leaves_other_conversations_running(monkeypatch):
     pipeline = Endless()
 
@@ -97,7 +110,7 @@ def test_cancel_leaves_other_conversations_running(monkeypatch):
     run(monkeypatch, pipeline, scenario)
 
 
-@pytest.mark.parametrize("session_id", ["unknown", "3f1c2a9e-7d4b-4e0a-9b51-2c6f8d0e4a17"])
+@pytest.mark.parametrize("session_id", ["unknown", "a%2Fb"])
 def test_cancel_with_nothing_running_is_a_204(monkeypatch, session_id):
     async def scenario(client):
         assert (await client.post(f"/sessions/{session_id}/cancel")).status_code == 204
