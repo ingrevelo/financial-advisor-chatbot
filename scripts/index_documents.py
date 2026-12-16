@@ -1,160 +1,120 @@
 """
-Milestone 4 — embed chunks and upsert them into the vector store (Postgres + pgvector).
+Phase 4 (ING-5) — embed the chunks and store them in Postgres + pgvector.
 
-Takes the chunks produced by `preprocess.py`, generates an embedding for each one
-(OpenAI `text-embedding-3-small` by default) and stores text + vector + metadata
-in the `rag.chunks` table. Embedding calls are batched and retried with
-exponential backoff on rate limits (RPM/TPM) and transient errors.
+Reads the chunks in `data/chunks/*.jsonl` (contract: scripts/chunk_schema.py and
+docs/FACT-Chunk-Schema.md), embeds each one with OpenAI (`text-embedding-3-small`,
+1536 dims by default) and stores text + vector + metadata in the `rag.chunks`
+table, for the retriever (ING-6) to search by similarity and filter by company/year.
 
-Re-running is safe: each document (`source_file`) replaces its previous rows
-in one transaction, so re-indexing a file after a new extraction or chunking
-leaves exactly its new chunks, with no leftovers. Every chunk also has a
-deterministic id built from (source_file, page, chunk_index).
-
-After indexing, it writes `data/companies.json` (override with
-`--companies-out`): the catalog of every company in the table, which the API
-serves at GET /companies.
-
-Input: one or more JSONL files, one chunk per line. Required keys: `text`,
-`source_file`. Known optional keys: `page`, `chunk_index`, `company`,
-`ticker`, `year`. Any other key is kept in the `metadata` JSONB column, so the
-chunking output can grow without a schema change.
-
-    {"text": "...", "source_file": "NASDAQ_NTAP_2022.pdf", "page": 35,
-     "chunk_index": 2, "company": "NetApp, Inc.", "ticker": "NTAP", "year": 2022}
+How it works:
+  - Every chunk is validated with chunk_schema.validate_chunk before anything is
+    embedded: one bad chunk stops the run without spending on OpenAI.
+  - Embedding calls go in batches and retry with exponential backoff on rate limits
+    (RPM/TPM) and transient errors.
+  - The table is written document by document (`source_file`): each document's
+    previous rows are deleted and its new chunks inserted in one transaction, so
+    re-indexing after a new extraction or chunking leaves no leftover chunks. The
+    key of each row is `chunk_id`.
+  - The table has a generated `tsvector` column with a GIN index, so the retriever
+    can run BM25-style full-text search next to the vector search (hybrid + RRF).
+  - After indexing, it writes `data/companies.json` (override with --companies-out):
+    the catalog of every company in the table, served by the API at GET /companies.
 
 Usage:
 
     pip install -r scripts/requirements-index.txt
-    python scripts/index_documents.py data/chunks/*.jsonl
-    python scripts/index_documents.py data/chunks/ntap.jsonl --batch-size 50
+    python scripts/index_documents.py                       # reads data/chunks/
+    python scripts/index_documents.py --chunks otra/carpeta --batch-size 64
 
 Configuration (environment or repo-root `.env`): DATABASE_URL, OPENAI_API_KEY,
 OPENAI_EMBEDDING_MODEL, OPENAI_EMBEDDING_DIMENSIONS.
 
-Owner: Indexing & Vector DB role (rol 4).
+openai, psycopg and pgvector are imported lazily inside the functions, so the
+module imports with the standard library only (CI collects it without them).
+
+Owner: rol 4 (indexado).
 """
 
 from __future__ import annotations
 
 import argparse
-import hashlib
-import itertools
 import json
 import logging
 import os
 import random
 import sys
 import time
-from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Callable, Iterable, Iterator, List, Optional, Sequence
+from typing import Any, Callable, Dict, Iterable, List, Optional, Sequence
+
+from chunk_schema import validate_chunk
 
 logger = logging.getLogger("index_documents")
 
-SCHEMA = "rag"
-TABLE = f"{SCHEMA}.chunks"
-DEFAULT_MODEL = "text-embedding-3-small"
-DEFAULT_DIMENSIONS = 1536
-DEFAULT_BATCH_SIZE = 100
+REPO_ROOT = Path(__file__).resolve().parents[1]
+CHUNKS_DIR = REPO_ROOT / "data" / "chunks"
 # Catalog of indexed companies, read by the API's GET /companies (issue #40).
 # data/ is the folder docker-compose mounts into the ingestion container.
-DEFAULT_COMPANIES_PATH = Path(__file__).resolve().parents[1] / "data" / "companies.json"
+DEFAULT_COMPANIES_PATH = REPO_ROOT / "data" / "companies.json"
 
-# Columns with a fixed place in the table. Every other input key goes to `metadata`.
-KNOWN_FIELDS = ("text", "source_file", "page", "chunk_index", "company", "ticker", "year")
+SCHEMA = "rag"
+TABLE = f"{SCHEMA}.chunks"
+EMBEDDING_MODEL = "text-embedding-3-small"
+DEFAULT_DIMENSIONS = 1536
+DEFAULT_BATCH_SIZE = 128
 
 # Takes a batch of texts, returns one vector per text in the same order.
 Embedder = Callable[[Sequence[str]], List[List[float]]]
 
 
 # ---------------------------------------------------------------------------
-# Chunk model
+# Loading and validation
 # ---------------------------------------------------------------------------
 
 
-@dataclass
-class Chunk:
-    """One piece of a document, ready to be embedded and stored."""
+def load_chunks(chunks_dir: Path = CHUNKS_DIR) -> List[Dict[str, Any]]:
+    """Load and validate the chunks of every .jsonl file in `chunks_dir`.
 
-    text: str
-    source_file: str
-    page: Optional[int] = None
-    chunk_index: int = 0
-    company: Optional[str] = None
-    ticker: Optional[str] = None
-    year: Optional[int] = None
-    metadata: dict = field(default_factory=dict)
-
-    @classmethod
-    def from_dict(cls, data: dict) -> "Chunk":
-        """Build a chunk from one input record; unknown keys land in `metadata`."""
-        text = data.get("text")
-        if not isinstance(text, str) or not text.strip():
-            raise ValueError("chunk needs a non-empty 'text'")
-        source_file = data.get("source_file")
-        if not isinstance(source_file, str) or not source_file.strip():
-            raise ValueError("chunk needs a non-empty 'source_file'")
-
-        extra = {k: v for k, v in data.items() if k not in KNOWN_FIELDS and k != "metadata"}
-        nested = data.get("metadata") or {}
-        if not isinstance(nested, dict):
-            raise ValueError("'metadata' must be an object")
-
-        return cls(
-            text=text,
-            source_file=source_file,
-            page=_optional_int(data.get("page"), "page"),
-            chunk_index=_optional_int(data.get("chunk_index"), "chunk_index") or 0,
-            company=data.get("company"),
-            ticker=data.get("ticker"),
-            year=_optional_int(data.get("year"), "year"),
-            metadata={**nested, **extra},
-        )
-
-    @property
-    def id(self) -> str:
-        """Deterministic id: the same chunk always maps to the same row."""
-        key = f"{self.source_file}|{self.page}|{self.chunk_index}"
-        return hashlib.sha256(key.encode("utf-8")).hexdigest()
+    Each chunk is checked with chunk_schema.validate_chunk. Raises ValueError,
+    naming the file and line, on the first invalid line or on a `chunk_id` that
+    appears twice (two chunks with one id would overwrite each other).
+    """
+    chunks: List[Dict[str, Any]] = []
+    seen: Dict[str, str] = {}
+    for path in sorted(Path(chunks_dir).glob("*.jsonl")):
+        for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            line = line.strip()
+            if not line:
+                continue
+            where = f"{path.name}:{n}"
+            try:
+                chunk = json.loads(line)
+            except json.JSONDecodeError as exc:
+                raise ValueError(f"{where} is not valid JSON: {exc}") from None
+            errors = validate_chunk(chunk)
+            if errors:
+                raise ValueError(f"{where} invalid chunk: {errors}")
+            if chunk["chunk_id"] in seen:
+                raise ValueError(f"{where} repeats chunk_id {chunk['chunk_id']!r} (first seen at {seen[chunk['chunk_id']]})")
+            seen[chunk["chunk_id"]] = where
+            chunks.append(chunk)
+    return chunks
 
 
-def _optional_int(value: Any, name: str) -> Optional[int]:
-    if value is None or value == "":
-        return None
-    if isinstance(value, bool):
-        raise ValueError(f"'{name}' must be an integer, got {value!r}")
-    try:
-        return int(value)
-    except (TypeError, ValueError):
-        raise ValueError(f"'{name}' must be an integer, got {value!r}") from None
+def group_by_document(chunks: Iterable[Dict[str, Any]]) -> Dict[str, List[Dict[str, Any]]]:
+    """Chunks grouped by `source_file`, keeping the input order."""
+    documents: Dict[str, List[Dict[str, Any]]] = {}
+    for chunk in chunks:
+        documents.setdefault(chunk["source_file"], []).append(chunk)
+    return documents
 
 
-def read_chunks(paths: Iterable[Path]) -> Iterator[Chunk]:
-    """Yield chunks from JSONL files. Bad lines are logged and skipped."""
-    for path in paths:
-        with open(path, encoding="utf-8") as fh:
-            for line_no, line in enumerate(fh, start=1):
-                if not line.strip():
-                    continue
-                try:
-                    yield Chunk.from_dict(json.loads(line))
-                except (json.JSONDecodeError, ValueError) as exc:
-                    logger.warning("%s:%d skipped: %s", path, line_no, exc)
-
-
-def batched(items: Iterable[Any], size: int) -> Iterator[list]:
-    """Split an iterable into lists of at most `size` items."""
+def batched(items: Sequence[Any], size: int) -> Iterable[Sequence[Any]]:
+    """Split a sequence into slices of at most `size` items."""
     if size < 1:
         raise ValueError("batch size must be >= 1")
-    batch: list = []
-    for item in items:
-        batch.append(item)
-        if len(batch) == size:
-            yield batch
-            batch = []
-    if batch:
-        yield batch
+    for start in range(0, len(items), size):
+        yield items[start:start + size]
 
 
 # ---------------------------------------------------------------------------
@@ -212,6 +172,35 @@ def openai_embedder(model: str, dimensions: int, api_key: Optional[str] = None) 
     return embed
 
 
+def default_dimensions() -> int:
+    """Embedding size from OPENAI_EMBEDDING_DIMENSIONS, 1536 when unset (as in api settings)."""
+    return int(os.getenv("OPENAI_EMBEDDING_DIMENSIONS") or DEFAULT_DIMENSIONS)
+
+
+def embed_chunks(
+    chunks: List[Dict[str, Any]],
+    model: str = EMBEDDING_MODEL,
+    dims: Optional[int] = None,
+    batch_size: int = DEFAULT_BATCH_SIZE,
+    *,
+    embed: Optional[Embedder] = None,
+) -> List[List[float]]:
+    """Embed the `text` of each chunk, in batches of `batch_size`, with backoff.
+
+    Returns one vector per chunk, in order. `dims=None` reads
+    OPENAI_EMBEDDING_DIMENSIONS (1536 by default); 512 truncates (Matryoshka).
+    `embed` replaces the OpenAI client (tests, or one client reused across calls).
+    """
+    if embed is None:
+        embed = openai_embedder(model, dims or default_dimensions())
+    vectors: List[List[float]] = []
+    for batch in batched(chunks, batch_size):
+        vectors.extend(embed([c["text"] for c in batch]))
+    if len(vectors) != len(chunks):
+        raise ValueError(f"got {len(vectors)} embeddings for {len(chunks)} chunks")
+    return vectors
+
+
 # ---------------------------------------------------------------------------
 # Database
 # ---------------------------------------------------------------------------
@@ -224,81 +213,123 @@ def schema_sql(dimensions: int) -> List[str]:
         f"CREATE SCHEMA IF NOT EXISTS {SCHEMA}",
         f"""
         CREATE TABLE IF NOT EXISTS {TABLE} (
-            id           TEXT PRIMARY KEY,
-            content      TEXT NOT NULL,
-            embedding    vector({int(dimensions)}) NOT NULL,
-            source_file  TEXT NOT NULL,
-            page         INTEGER,
-            chunk_index  INTEGER NOT NULL DEFAULT 0,
-            company      TEXT,
-            ticker       TEXT,
-            year         INTEGER,
-            metadata     JSONB NOT NULL DEFAULT '{{}}'::jsonb,
-            indexed_at   TIMESTAMPTZ NOT NULL DEFAULT now()
+            chunk_id       TEXT PRIMARY KEY,
+            content        TEXT NOT NULL,
+            embedding      vector({int(dimensions)}) NOT NULL,
+            content_tsv    tsvector GENERATED ALWAYS AS (to_tsvector('english', content)) STORED,
+            source_file    TEXT NOT NULL,
+            page           INTEGER NOT NULL,
+            company        TEXT NOT NULL,
+            ticker         TEXT NOT NULL,
+            year           INTEGER NOT NULL,
+            is_table       BOOLEAN NOT NULL,
+            is_ocr         BOOLEAN NOT NULL,
+            section        TEXT,
+            statement_type TEXT,
+            indexed_at     TIMESTAMPTZ NOT NULL DEFAULT now()
         )
         """,
         # Cosine distance (`<=>`) is the right metric for OpenAI embeddings.
         f"CREATE INDEX IF NOT EXISTS chunks_embedding_hnsw ON {TABLE} USING hnsw (embedding vector_cosine_ops)",
-        # Lets the retriever filter by company/year before the vector search.
+        # Full-text (BM25-style) half of the hybrid search.
+        f"CREATE INDEX IF NOT EXISTS chunks_content_tsv ON {TABLE} USING gin (content_tsv)",
+        # Fetches one document's chunks fast (exact search inside a 10-K).
         f"CREATE INDEX IF NOT EXISTS chunks_ticker_year ON {TABLE} (ticker, year)",
         # Re-indexing a document deletes its previous rows by source_file.
         f"CREATE INDEX IF NOT EXISTS chunks_source_file ON {TABLE} (source_file)",
     ]
 
 
-UPSERT_SQL = f"""
-INSERT INTO {TABLE}
-    (id, content, embedding, source_file, page, chunk_index, company, ticker, year, metadata)
-VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
-ON CONFLICT (id) DO UPDATE SET
-    content     = EXCLUDED.content,
-    embedding   = EXCLUDED.embedding,
-    company     = EXCLUDED.company,
-    ticker      = EXCLUDED.ticker,
-    year        = EXCLUDED.year,
-    metadata    = EXCLUDED.metadata,
-    indexed_at  = now()
+# Shape of the embedding column if the table exists, NULL otherwise.
+EXISTING_EMBEDDING_SQL = f"""
+SELECT format_type(a.atttypid, a.atttypmod)
+FROM pg_attribute a
+WHERE a.attrelid = to_regclass('{TABLE}') AND a.attname = 'embedding'
 """
 
+EXISTING_HAS_CHUNK_ID_SQL = f"""
+SELECT count(*) FROM pg_attribute
+WHERE attrelid = to_regclass('{TABLE}') AND attname = 'chunk_id'
+"""
+
+UPSERT_SQL = f"""
+INSERT INTO {TABLE}
+    (chunk_id, content, embedding, source_file, page, company, ticker, year,
+     is_table, is_ocr, section, statement_type)
+VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+ON CONFLICT (chunk_id) DO UPDATE SET
+    content        = EXCLUDED.content,
+    embedding      = EXCLUDED.embedding,
+    source_file    = EXCLUDED.source_file,
+    page           = EXCLUDED.page,
+    company        = EXCLUDED.company,
+    ticker         = EXCLUDED.ticker,
+    year           = EXCLUDED.year,
+    is_table       = EXCLUDED.is_table,
+    is_ocr         = EXCLUDED.is_ocr,
+    section        = EXCLUDED.section,
+    statement_type = EXCLUDED.statement_type,
+    indexed_at     = now()
+"""
 
 DELETE_DOCUMENT_SQL = f"DELETE FROM {TABLE} WHERE source_file = %s"
 
 
 def ensure_schema(conn: Any, dimensions: int) -> None:
-    """Create the extension, schema, table and indexes if they don't exist."""
+    """Create the extension, schema, table and indexes if they don't exist.
+
+    Raises RuntimeError if the table already exists with another shape: vectors
+    of another size, or a table from an earlier version of this script. In both
+    cases the table has to be dropped and everything re-indexed.
+    """
     with conn.cursor() as cur:
+        cur.execute(EXISTING_EMBEDDING_SQL)
+        row = cur.fetchone()
+        existing = row[0] if row else None
+        if existing is not None:
+            if existing != f"vector({int(dimensions)})":
+                raise RuntimeError(
+                    f"{TABLE}.embedding is {existing} but the configured size is {dimensions}: "
+                    f"drop the table (DROP TABLE {TABLE}) and re-index everything."
+                )
+            cur.execute(EXISTING_HAS_CHUNK_ID_SQL)
+            if not cur.fetchone()[0]:
+                raise RuntimeError(
+                    f"{TABLE} was created by an earlier version of this script (no chunk_id column): "
+                    f"drop it (DROP TABLE {TABLE}) and re-index."
+                )
         for statement in schema_sql(dimensions):
             cur.execute(statement)
     conn.commit()
-
-
-def upsert_rows(chunks: Sequence[Chunk], embeddings: Sequence[Sequence[float]]) -> List[tuple]:
-    """Parameter tuples for UPSERT_SQL, one per chunk."""
-    if len(chunks) != len(embeddings):
-        raise ValueError(f"got {len(embeddings)} embeddings for {len(chunks)} chunks")
-    from psycopg.types.json import Jsonb
-
-    return [
-        (
-            c.id,
-            c.text,
-            _to_vector(e),
-            c.source_file,
-            c.page,
-            c.chunk_index,
-            c.company,
-            c.ticker,
-            c.year,
-            Jsonb(c.metadata),
-        )
-        for c, e in zip(chunks, embeddings)
-    ]
 
 
 def _to_vector(embedding: Sequence[float]) -> Any:
     from pgvector import Vector
 
     return Vector(list(embedding))
+
+
+def upsert_rows(chunks: Sequence[Dict[str, Any]], embeddings: Sequence[Sequence[float]]) -> List[tuple]:
+    """Parameter tuples for UPSERT_SQL, one per chunk."""
+    if len(chunks) != len(embeddings):
+        raise ValueError(f"got {len(embeddings)} embeddings for {len(chunks)} chunks")
+    return [
+        (
+            c["chunk_id"],
+            c["text"],
+            _to_vector(e),
+            c["source_file"],
+            c["page"],
+            c["company"],
+            c["ticker"],
+            c["year"],
+            c["is_table"],
+            c["is_ocr"],
+            c.get("section"),
+            c.get("statement_type"),
+        )
+        for c, e in zip(chunks, embeddings)
+    ]
 
 
 def connect(database_url: str) -> Any:
@@ -314,31 +345,22 @@ def connect(database_url: str) -> Any:
     return conn
 
 
-# ---------------------------------------------------------------------------
-# Orchestration
-# ---------------------------------------------------------------------------
-
-
 def replace_document(
     conn: Any,
     source_file: str,
-    chunks: Sequence[Chunk],
+    chunks: Sequence[Dict[str, Any]],
     embeddings: Sequence[Sequence[float]],
-    *,
-    delete_old: bool = True,
 ) -> int:
-    """Store one document's chunks in a single transaction. Returns rows written.
+    """Replace one document's rows with `chunks`, in one transaction. Returns rows written.
 
-    With `delete_old`, the document's previous rows are deleted first, so chunks
-    left over from an earlier extraction or chunking (a different number of chunks,
-    or different ids) do not stay in the table. If anything fails, the transaction
-    is rolled back and the document keeps its previous rows.
+    Deletes the document's previous rows first, so chunks left over from an earlier
+    extraction or chunking do not stay in the table. If anything fails, the
+    transaction is rolled back and the document keeps its previous rows.
     """
     rows = upsert_rows(chunks, embeddings)
     try:
         with conn.cursor() as cur:
-            if delete_old:
-                cur.execute(DELETE_DOCUMENT_SQL, (source_file,))
+            cur.execute(DELETE_DOCUMENT_SQL, (source_file,))
             cur.executemany(UPSERT_SQL, rows)
         conn.commit()
     except Exception:
@@ -347,38 +369,47 @@ def replace_document(
     return len(rows)
 
 
-def index_chunks(
-    chunks: Iterable[Chunk],
-    conn: Any,
-    embed: Embedder,
-    batch_size: int = DEFAULT_BATCH_SIZE,
+def upsert_chunks(
+    chunks: List[Dict[str, Any]],
+    embeddings: List[List[float]],
+    conn_url: Optional[str] = None,
+    *,
+    conn: Any = None,
 ) -> int:
-    """Embed and store chunks document by document. Returns the number of chunks written.
+    """Store chunks with their embeddings in pgvector. Returns rows written.
 
-    Chunks are grouped by `source_file` (consecutive chunks of the same file form
-    one document). Each document is embedded in batches of `batch_size` and then
-    replaces that file's rows in one transaction: re-indexing a file leaves exactly
-    its new chunks. A crash loses at most the document being written, which keeps
-    its previous rows.
+    Works per document: for every `source_file` in `chunks`, its previous rows are
+    replaced by the given ones in one transaction. So `chunks` must hold every chunk
+    of each document it touches. Re-running with the same chunks leaves the same
+    table (the key is `chunk_id`).
 
-    If a file shows up again later in the input (not right after its other chunks),
-    its new chunks are added without deleting, so the earlier part is not lost.
+    Uses `conn` if given; otherwise connects to `conn_url` (DATABASE_URL by default)
+    and creates the table and indexes if they don't exist.
     """
-    total = 0
-    replaced: set = set()
-    for source_file, group in itertools.groupby(chunks, key=lambda c: c.source_file):
-        doc = list(group)
-        embeddings: List[List[float]] = []
-        for batch in batched(doc, batch_size):
-            embeddings.extend(embed([c.text for c in batch]))
+    if len(chunks) != len(embeddings):
+        raise ValueError(f"got {len(embeddings)} embeddings for {len(chunks)} chunks")
+    if not chunks:
+        return 0
+    vector_of = {c["chunk_id"]: e for c, e in zip(chunks, embeddings)}
 
-        first_time = source_file not in replaced
-        if not first_time:
-            logger.warning("%s appears again later in the input: adding its chunks without deleting", source_file)
-        total += replace_document(conn, source_file, doc, embeddings, delete_old=first_time)
-        replaced.add(source_file)
-        logger.info("indexed %s: %d chunks (%d in total)", source_file, len(doc), total)
-    return total
+    def write(target: Any) -> int:
+        total = 0
+        for source_file, doc in group_by_document(chunks).items():
+            total += replace_document(target, source_file, doc, [vector_of[c["chunk_id"]] for c in doc])
+        return total
+
+    if conn is not None:
+        return write(conn)
+    with connect(_database_url(conn_url)) as own:
+        ensure_schema(own, len(embeddings[0]))
+        return write(own)
+
+
+def _database_url(explicit: Optional[str]) -> str:
+    url = explicit or os.getenv("DATABASE_URL")
+    if not url:
+        raise RuntimeError("DATABASE_URL is not set (environment or .env).")
+    return url
 
 
 # ---------------------------------------------------------------------------
@@ -391,9 +422,8 @@ def index_chunks(
 COMPANIES_SQL = f"""
 SELECT ticker,
        min(company) AS company,
-       array_agg(DISTINCT year ORDER BY year) FILTER (WHERE year IS NOT NULL) AS years
+       array_agg(DISTINCT year ORDER BY year) AS years
 FROM {TABLE}
-WHERE ticker IS NOT NULL AND ticker <> ''
 GROUP BY ticker
 ORDER BY ticker
 """
@@ -429,9 +459,62 @@ def export_companies(conn: Any, path: Path) -> int:
     return len(companies)
 
 
+# ---------------------------------------------------------------------------
+# Orchestration
+# ---------------------------------------------------------------------------
+
+
+def index_corpus(
+    chunks_dir: Path = CHUNKS_DIR,
+    dims: Optional[int] = None,
+    *,
+    database_url: Optional[str] = None,
+    model: Optional[str] = None,
+    batch_size: int = DEFAULT_BATCH_SIZE,
+    companies_out: Optional[Path] = DEFAULT_COMPANIES_PATH,
+    embed: Optional[Embedder] = None,
+    conn: Any = None,
+) -> int:
+    """Run load_chunks -> embed_chunks -> upsert_chunks over the whole corpus.
+
+    Validates every chunk first, then embeds and writes one document at a time, so
+    memory holds one document's vectors and a crash loses at most that document
+    (which keeps its previous rows). Ends by writing companies.json, unless
+    `companies_out` is None. Returns the number of chunks written.
+    """
+    chunks = load_chunks(chunks_dir)
+    if not chunks:
+        logger.warning("no chunks found in %s: nothing to index", chunks_dir)
+        return 0
+    documents = group_by_document(chunks)
+    logger.info("%d valid chunks in %d documents", len(chunks), len(documents))
+
+    dims = dims or default_dimensions()
+    model = model or os.getenv("OPENAI_EMBEDDING_MODEL") or EMBEDDING_MODEL
+    embed = embed or openai_embedder(model, dims)
+
+    def run(target: Any) -> int:
+        ensure_schema(target, dims)
+        total = 0
+        for source_file, doc in documents.items():
+            vectors = embed_chunks(doc, model, dims, batch_size, embed=embed)
+            total += replace_document(target, source_file, doc, vectors)
+            logger.info("indexed %s: %d chunks (%d in total)", source_file, len(doc), total)
+        if companies_out is not None:
+            n = export_companies(target, companies_out)
+            logger.info("wrote %d companies to %s", n, companies_out)
+        return total
+
+    if conn is not None:
+        return run(conn)
+    with connect(_database_url(database_url)) as own:
+        return run(own)
+
+
 def main(argv: Optional[Sequence[str]] = None) -> int:
-    parser = argparse.ArgumentParser(description="Embed chunks and store them in Postgres/pgvector.")
-    parser.add_argument("inputs", nargs="+", type=Path, help="JSONL files with one chunk per line")
+    parser = argparse.ArgumentParser(description="ING-5: embed the chunks and store them in Postgres/pgvector.")
+    parser.add_argument("--chunks", type=Path, default=CHUNKS_DIR, help="folder with the chunk .jsonl files")
+    parser.add_argument("--dims", type=int, default=None, help="embedding size (default: OPENAI_EMBEDDING_DIMENSIONS or 1536)")
     parser.add_argument("--batch-size", type=int, default=DEFAULT_BATCH_SIZE)
     parser.add_argument(
         "--companies-out",
@@ -442,33 +525,22 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     args = parser.parse_args(argv)
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-
     try:
         from dotenv import load_dotenv
 
-        load_dotenv(Path(__file__).resolve().parents[1] / ".env")
+        load_dotenv(REPO_ROOT / ".env")
     except ImportError:
         pass
 
-    database_url = os.environ.get("DATABASE_URL")
-    if not database_url:
-        parser.error("DATABASE_URL is not set")
-    if not os.environ.get("OPENAI_API_KEY"):
-        parser.error("OPENAI_API_KEY is not set")
-    model = os.environ.get("OPENAI_EMBEDDING_MODEL", DEFAULT_MODEL)
-    dimensions = int(os.environ.get("OPENAI_EMBEDDING_DIMENSIONS", DEFAULT_DIMENSIONS))
-
-    missing = [p for p in args.inputs if not p.is_file()]
-    if missing:
-        parser.error(f"input not found: {', '.join(map(str, missing))}")
-
-    with connect(database_url) as conn:
-        ensure_schema(conn, dimensions)
-        total = index_chunks(read_chunks(args.inputs), conn, openai_embedder(model, dimensions), args.batch_size)
-        n_companies = export_companies(conn, args.companies_out)
-
-    logger.info("done: %d chunks indexed into %s (%s, %d dims)", total, TABLE, model, dimensions)
-    logger.info("wrote %d companies to %s", n_companies, args.companies_out)
+    if not (os.getenv("OPENAI_API_KEY") or "").strip().startswith("sk-"):
+        logger.error("OPENAI_API_KEY is not set to a real key (environment or .env).")
+        return 2
+    try:
+        total = index_corpus(args.chunks, args.dims, batch_size=args.batch_size, companies_out=args.companies_out)
+    except (ValueError, RuntimeError) as exc:
+        logger.error("%s", exc)
+        return 1
+    logger.info("done: %d chunks indexed into %s", total, TABLE)
     return 0
 
 

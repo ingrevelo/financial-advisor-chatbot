@@ -30,11 +30,12 @@ jobs:
             ui/requirements.txt
             api/requirements.txt
             auth/requirements.txt
+            scripts/requirements-index.txt
 
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r ui/requirements.txt -r api/requirements.txt -r auth/requirements.txt pytest
+          pip install -r ui/requirements.txt -r api/requirements.txt -r auth/requirements.txt -r scripts/requirements-index.txt pytest
 
       - name: Run the test suite
         run: pytest -q
