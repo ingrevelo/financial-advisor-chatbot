@@ -41,6 +41,7 @@ def test_the_sample_file_has_several_chunks():
     assert any(c["is_table"] for c in chunks)
     assert any(c["is_ocr"] for c in chunks)
     assert any("section" not in c for c in chunks)  # the optional field is truly optional
+    assert any(c.get("statement_type") for c in chunks)  # statement_type exercised on a table chunk
 
 
 def test_every_sample_chunk_is_valid():
@@ -91,3 +92,23 @@ def test_value_rules_catch_empty_text_and_bad_page_and_year():
 @pytest.mark.parametrize("bad", [None, 42, "a string", ["list"]])
 def test_non_objects_are_rejected(bad):
     assert chunk_schema.validate_chunk(bad)  # non-empty error list
+
+
+def test_statement_type_valid_value_is_accepted():
+    chunk = next(c for c in _sample_chunks() if c["is_table"])
+    chunk["statement_type"] = "cash_flow"
+    assert chunk_schema.validate_chunk(chunk) == []
+
+
+def test_statement_type_unknown_value_is_rejected():
+    chunk = next(c for c in _sample_chunks() if c["is_table"])
+    chunk["statement_type"] = "profit_and_loss"  # not in the controlled set
+    errors = chunk_schema.validate_chunk(chunk)
+    assert any("statement_type" in e for e in errors)
+
+
+def test_statement_type_only_applies_to_table_chunks():
+    chunk = next(c for c in _sample_chunks() if not c["is_table"])
+    chunk["statement_type"] = "income_statement"  # valid value, but not a table chunk
+    errors = chunk_schema.validate_chunk(chunk)
+    assert any("statement_type" in e for e in errors)
