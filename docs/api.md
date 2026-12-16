@@ -241,3 +241,31 @@ curl -N -X POST localhost:8000/chat \
 
 Then open <http://localhost:8000/docs>: `ChatRequest`, `Source` and the four
 events are listed under **Schemas**.
+
+---
+
+## `POST /chat/sync`
+
+The answer of `/chat` as a single JSON body, to try the API by hand or from
+scripts. It takes the same [request](#request) and runs the same pipeline, with
+the same `REQUEST_TIMEOUT_S`. The UI uses `/chat`.
+
+```bash
+curl -X POST localhost:8000/chat/sync \
+  -H 'Content-Type: application/json' \
+  -d '{"question": "What was Apple'"'"'s total net sales in fiscal year 2022?", "session_id": "abc"}'
+```
+
+```json
+{
+  "answer": "Total net sales were $394,328 million in fiscal year 2022, up 8% from fiscal year 2021.",
+  "sources": [
+    {"company": "Apple Inc.", "ticker": "AAPL", "year": 2022, "page": 24, "source_file": "NASDAQ_AAPL_2022.pdf", "score": 0.83}
+  ]
+}
+```
+
+`answer` is the text of every `token` joined, and `sources` is the data of the
+`sources` event. [Errors](#errors) have the same codes and body as in `/chat`,
+always as an HTTP status: nothing is sent until the answer is complete, so a
+failure midway returns no partial answer.

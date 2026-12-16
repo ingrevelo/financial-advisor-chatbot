@@ -159,6 +159,16 @@ class ErrorResponse(BaseModel):
     )
 
 
+# ---- POST /chat/sync --------------------------------------------------------
+
+
+class ChatResponse(BaseModel):
+    """Body of POST /chat/sync: the whole answer of /chat."""
+
+    answer: str = Field(examples=["Total net sales were $394,328 million."])
+    sources: list[Source]
+
+
 # ---- OpenAPI description of /chat's responses ------------------------------
 
 

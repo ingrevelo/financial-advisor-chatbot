@@ -100,6 +100,85 @@
         }
       }
     },
+    "/chat/sync": {
+      "post": {
+        "summary": "Ask a question and get the whole answer",
+        "description": "/chat for scripts and manual tests: the same answer as one JSON body.\n\nAny failure is an HTTP error, even one that /chat would report midstream.",
+        "operationId": "chat_sync_chat_sync_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request: empty or too long question, or a missing field. Code `invalid_request`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected failure inside the API. Code `internal_error`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "The chat model or the retrieval failed. Code `llm_error` or `retrieval_error`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The pipeline is not available, or OpenAI rate-limited it. Code `pipeline_unavailable` or `upstream_rate_limited`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "OpenAI or the database took too long. Code `upstream_timeout`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/health": {
       "get": {
         "summary": "Health",
@@ -158,6 +237,31 @@
             "session_id": "3f1c2a9e-7d4b-4e0a-9b51-2c6f8d0e4a17"
           }
         ]
+      },
+      "ChatResponse": {
+        "properties": {
+          "answer": {
+            "type": "string",
+            "title": "Answer",
+            "examples": [
+              "Total net sales were $394,328 million."
+            ]
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/Source"
+            },
+            "type": "array",
+            "title": "Sources"
+          }
+        },
+        "type": "object",
+        "required": [
+          "answer",
+          "sources"
+        ],
+        "title": "ChatResponse",
+        "description": "Body of POST /chat/sync: the whole answer of /chat."
       },
       "Source": {
         "description": "One citation: a page of an annual report that the answer is based on.",
