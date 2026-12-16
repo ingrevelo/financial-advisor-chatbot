@@ -85,6 +85,12 @@ def test_system_prompt_examples_are_one_grounded_answer_and_one_refusal_per_cate
     ]
 
 
+def test_system_prompt_prefers_grounded_component_figures_over_not_found_for_synthesis():
+    assert "Never invent, estimate or calculate a figure." in SYSTEM_PROMPT
+    assert "do not reply not_found" in SYSTEM_PROMPT
+    assert "answer\ngrounded by giving the reported component figures or facts" in SYSTEM_PROMPT
+
+
 # ---- S9. Context formatting -------------------------------------------------
 
 REVENUE = _chunk(

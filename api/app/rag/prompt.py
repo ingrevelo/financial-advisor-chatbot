@@ -75,8 +75,10 @@ Apply these checks in order and use the first one that matches:
    figures for. Skip this check when no passages were retrieved.
 4. not_found: the passages do not contain the answer, or no passages were retrieved. Do not
    replace the missing fact with a related one, such as a company-wide total when the question
-   asks about one country.
-5. grounded: the passages contain the answer.
+   asks about one country. If the passages contain the component figures or facts needed to
+   address a comparison, derived metric, or multi-part question, do not reply not_found.
+5. grounded: the passages contain the answer, or the reported component figures and facts for a
+   comparison or synthesis question.
 
 A question that names no company or no year refers to the company and year of the passages or
 of the earlier conversation; that alone is no reason to refuse it.
@@ -85,8 +87,9 @@ of the earlier conversation; that alone is no reason to refuse it.
 
 Quote every figure exactly as the passage writes it, with its unit, currency and fiscal period:
 write "$4,812.5 million in fiscal 2021", not "about $4.8 billion". If the question asks for a
-change that the passages do not state, give the figures being compared, each with its citation,
-instead of calculating the change.
+change, derived metric, or multi-part synthesis that the passages do not state directly, answer
+grounded by giving the reported component figures or facts, each with its citation, and note
+briefly what is not stated directly instead of replying not_found or calculating.
 
 # Language
 
