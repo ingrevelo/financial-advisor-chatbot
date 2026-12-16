@@ -69,7 +69,7 @@ come in this order:
 |---|---|---|---|
 | `sources` | Once, first | A list of sources, possibly empty | `SourcesEvent` (list of `Source`) |
 | `token` | Once per piece of the answer | `{"text": string}`, to append to the text so far | `TokenEvent` |
-| `done` | Once, last, when the answer is complete | `{}` | `DoneEvent` |
+| `done` | Once, last, when the answer is complete | `{"answer_type": string}`, one of `grounded`, `not_found`, `out_of_scope`. Unless `grounded`, discard the sources | `DoneEvent` |
 | `error` | Instead of `done`, if something fails after the stream started | `{"code": string, "message": string}` | `ErrorEvent` |
 
 `Source`:
@@ -99,7 +99,7 @@ event: token
 data: {"text": " up 8% from fiscal year 2021."}
 
 event: done
-data: {}
+data: {"answer_type": "grounded"}
 
 ```
 
@@ -198,6 +198,7 @@ To simulate a failure, put a marker anywhere in the question:
 |---|---|
 | `mock:<code>` | Fails before the first event |
 | `mock:<code>:midstream` | Fails after `sources` and one `token` |
+| `mock:out_of_scope`, `mock:not_found` | Refuses: empty `sources`, the refusal text, and that `answer_type` in `done` |
 
 `<code>` is `pipeline_unavailable`, `upstream_rate_limited`, `llm_error`,
 `retrieval_error`, `upstream_timeout` or `internal_error`. For example:

@@ -6,7 +6,7 @@ order:
 
     event: sources   data: [Source, ...]                  once, first
     event: token     data: {"text": "..."}                one per token
-    event: done      data: {}                             once, last
+    event: done      data: {"answer_type": "grounded"}     once, last
 
 If something fails after the stream has started (the status is already 200),
 the stream ends with:
@@ -26,6 +26,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, RootModel, field_validator
 
+from app.rag.contract import AnswerType
 from app.settings import get_settings
 
 # ---- Request ----------------------------------------------------------------
@@ -105,9 +106,14 @@ class TokenEvent(BaseModel):
 
 
 class DoneEvent(BaseModel):
-    """`event: done`. Sent once, last, when the answer is complete. Empty body."""
+    """`event: done`. Sent once, last, when the answer is complete."""
 
     model_config = ConfigDict(extra="forbid")
+
+    answer_type: AnswerType = Field(
+        description="Outcome of the answer. Unless `grounded`, show no sources.",
+        examples=["grounded"],
+    )
 
 
 ErrorCode = Literal[
@@ -184,7 +190,7 @@ SSE_EXAMPLE = (
     "event: token\n"
     'data: {"text": " $394,328 million."}\n\n'
     "event: done\n"
-    "data: {}\n\n"
+    'data: {"answer_type": "grounded"}\n\n'
 )
 
 CHAT_RESPONSES = {
