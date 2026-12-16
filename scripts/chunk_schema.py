@@ -30,10 +30,19 @@ REQUIRED_FIELDS: dict[str, tuple[type, ...]] = {
 
 # Optional fields (present only with structural parsing of 10-K Items).
 OPTIONAL_FIELDS: dict[str, tuple[type, ...]] = {
-    "section": (str,),       # e.g. "Item 8 - Financial Statements"
+    "section": (str,),         # e.g. "Item 8 - Financial Statements"
+    "statement_type": (str,),  # which financial statement a table is; routes the gated table boost (ING-6)
 }
 
 ALLOWED_FIELDS = set(REQUIRED_FIELDS) | set(OPTIONAL_FIELDS)
+
+# Allowed values for the optional statement_type. Only meaningful on table chunks
+# (is_table=true); lets the retriever route its gated table boost by statement type,
+# e.g. send a cash-flow question to cash_flow tables. Captured at ingestion time so the
+# ~198 PDFs don't need reprocessing to add it later.
+STATEMENT_TYPES = frozenset(
+    {"income_statement", "balance_sheet", "cash_flow", "equity", "other"}
+)
 
 _MIN_YEAR, _MAX_YEAR = 1990, 2100
 
@@ -56,7 +65,8 @@ def validate_chunk(chunk: Any) -> list[str]:
 
     Checks presence and type of every required field, the type of any known
     optional field, rejects unknown fields, and applies a few value rules
-    (non-empty text/chunk_id, page >= 1, year within a sane range). Pure and
+    (non-empty text/chunk_id, page >= 1, year within a sane range, and
+    statement_type within the allowed set and only on table chunks). Pure and
     dependency-free so it can run anywhere in the pipeline.
     """
     if not isinstance(chunk, dict):
@@ -91,6 +101,12 @@ def validate_chunk(chunk: Any) -> list[str]:
         errors.append("field 'page' must be >= 1")
     if _matches(chunk.get("year"), (int,)) and not (_MIN_YEAR <= chunk["year"] <= _MAX_YEAR):
         errors.append(f"field 'year' looks out of range ({_MIN_YEAR}-{_MAX_YEAR})")
+    statement_type = chunk.get("statement_type")
+    if isinstance(statement_type, str):
+        if statement_type not in STATEMENT_TYPES:
+            errors.append(f"field 'statement_type' must be one of {sorted(STATEMENT_TYPES)}")
+        if chunk.get("is_table") is False:
+            errors.append("field 'statement_type' only applies to table chunks (is_table=true)")
 
     return errors
 

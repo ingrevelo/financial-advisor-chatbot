@@ -1,6 +1,7 @@
 # FACT — Esquema del chunk (contrato fase 3 ↔ fase 4)
 
 > **Estado:** contrato **congelado** (ING-2). Base: [`FACT-Ingestion-Proposal.md`](FACT-Ingestion-Proposal.md) §4.
+> **Cambio aditivo (no-breaking, sigue v1.0):** se sumó el campo opcional `statement_type` para enrutar el boost de tablas, capturándolo en la ingesta y así no reprocesar el corpus más adelante.
 > **Implementación:** [`scripts/chunk_schema.py`](../scripts/chunk_schema.py) · **Muestra:** [`tests/fixtures/chunks_sample.jsonl`](../tests/fixtures/chunks_sample.jsonl) · **Test:** `tests/test_chunk_schema.py`.
 
 Este es el formato de un chunk: la unidad que produce la **limpieza + chunking** (fase 3, ING-3) y que consume el **indexado** (fase 4, ING-5). Lo congelamos primero —como hicimos con el contrato `/chat`— para que el indexado se construya contra chunks de muestra mientras se afina el chunker, sin bloquearse mutuamente.
@@ -21,6 +22,7 @@ Un chunk es un objeto JSON (una línea en los archivos `data/chunks/*.jsonl`).
 | `is_table` | `bool` | ✅ | `true` si el chunk es una tabla financiera (linealizada). |
 | `is_ocr` | `bool` | ✅ | `true` si el texto vino de OCR (página escaneada). |
 | `section` | `str` | opcional | Item del 10-K, p. ej. `Item 8 - Financial Statements`. Solo con parseo estructural. |
+| `statement_type` | `str` | opcional | Tipo de estado financiero de la tabla: `income_statement`, `balance_sheet`, `cash_flow`, `equity`, `other`. Enruta el **boost de tablas *gated*** del retriever (ING-6). Solo en chunks de tabla (`is_table=true`). |
 
 **Para qué sirven los metadatos:** (a) **citar** la fuente — calzan con `sources[]` del contrato del API (company, ticker, year, page, source_file); (b) **filtrar** la búsqueda (p. ej. "solo Apple 2022") antes del paso vectorial.
 
@@ -31,6 +33,7 @@ Un chunk es un objeto JSON (una línea en los archivos `data/chunks/*.jsonl`).
 - `year` dentro de `1990–2100`.
 - No se permiten campos desconocidos (atrapa typos como `pagina` o `isTable`).
 - `is_table` / `is_ocr` deben ser booleanos (no `0`/`1`): el validador mantiene `bool` e `int` separados.
+- `statement_type`, si está presente, debe ser uno de `income_statement | balance_sheet | cash_flow | equity | other`, y solo aplica a chunks de tabla (`is_table=true`).
 
 ## Uso
 
