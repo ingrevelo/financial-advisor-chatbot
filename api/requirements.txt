@@ -4,6 +4,7 @@ uvicorn[standard]
 pydantic
 pydantic-settings
 python-dotenv
+asyncpg
 # --- RAG stack (uncomment/pin as the pipeline is built) ---
 # haystack-ai
 # openai

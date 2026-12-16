@@ -25,6 +25,21 @@ python scripts/export_openapi.py
 
 ---
 
+## Database connection
+
+The API stores its data in the shared Postgres, in its own schema, `api`, which
+it creates at startup if it is missing.
+
+| Variable | Required | What it is |
+|---|---|---|
+| `DATABASE_URL` | yes | `postgresql://user:password@host:5432/database`. Docker Compose builds it from `POSTGRES_USER`, `POSTGRES_PASSWORD` and `POSTGRES_DB`. Avoid `@`, `:` and `/` in the password. |
+| `TEST_DATABASE_URL` | tests only | A server where the tests may create and drop databases. Without it, the tests that need Postgres are skipped. |
+
+If the database is not available at startup, the API still starts and logs
+`Database not available`. It does not retry: restart it once the database is up.
+
+---
+
 ## Contract A: `POST /chat`
 
 The UI sends a question as JSON. The API answers with a stream of
