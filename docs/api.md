@@ -221,6 +221,25 @@ or `error` event) is API-5 and API-3.
 - The disconnected client does not get the answer back yet: keeping it for
   later is the chat history (API-8, API-9).
 
+### Stop an answer: `POST /sessions/{session_id}/cancel`
+
+Closing the connection does not stop the generation; this does. It cancels the
+answer being generated for that `session_id`, so no more tokens are asked from
+OpenAI. It always answers `204` with no body, also when nothing is running. The
+UI calls it from Chainlit's Stop button.
+
+```bash
+curl -i -X POST localhost:8000/sessions/abc/cancel
+```
+
+```text
+HTTP/1.1 204 No Content
+```
+
+The `/chat` stream of the cancelled answer ends without `done` or `error`, after
+an SSE comment (`: cancelled`), which clients ignore. The running answers are
+tracked in memory, so this assumes a single API process.
+
 ### Try it
 
 ```bash

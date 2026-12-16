@@ -288,3 +288,18 @@ def test_the_default_run_needs_neither_the_accounts_nor_the_history_modules():
     assert app.AUTH_URL == "" and app.HISTORY_DATABASE_URL == ""
     assert not hasattr(app, "accounts") and not hasattr(app, "history")
     assert mock_api.ask_stream  # the demo stream is what the default run uses with UI_MOCK
+
+
+@pytest.mark.parametrize("demo_mode, expected", [(False, [("thread-1", app.API_URL)]), (True, [])])
+def test_the_stop_button_cancels_the_answer_in_the_api(chat, monkeypatch, demo_mode, expected):
+    chat.session["demo_mode"] = demo_mode
+    cancelled = []
+
+    async def cancel(session_id, api_url):
+        cancelled.append((session_id, api_url))
+
+    monkeypatch.setattr(app.api_client, "cancel", cancel)
+
+    asyncio.run(app.on_stop())
+
+    assert cancelled == expected
