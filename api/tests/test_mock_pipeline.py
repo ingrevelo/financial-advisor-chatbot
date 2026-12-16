@@ -70,6 +70,16 @@ def test_mock_has_the_signature_of_the_contract(pipeline):
     asyncio.run(pipeline.aclose())
 
 
+@pytest.mark.parametrize("answer_type", ["out_of_scope", "not_found"])
+def test_mock_simulates_each_refusal(pipeline, answer_type):
+    events = asyncio.run(collect_events(pipeline, f"Revenue? mock:{answer_type}"))
+    validate_event_stream(events)
+    sources, token, done = events
+    assert sources.sources == ()
+    assert token.text
+    assert done.answer_type == answer_type
+
+
 @pytest.mark.parametrize("code", RAG_ERROR_CODES)
 def test_mock_simulates_each_error_before_the_first_event(pipeline, code):
     events, error = run(pipeline, f"Revenue? mock:{code}")

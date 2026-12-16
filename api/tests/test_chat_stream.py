@@ -71,7 +71,7 @@ def test_events_come_in_order_and_match_the_contract():
     assert set(names[1:-1]) == {"token"} and len(names) > 2
     for name, data in events:
         STREAM_EVENTS[name].model_validate(data)
-    assert events[-1][1] == {}
+    assert events[-1][1] == {"answer_type": "grounded"}
 
 
 def test_error_before_the_first_event_is_an_http_error():

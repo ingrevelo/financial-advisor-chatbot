@@ -200,10 +200,18 @@ def test_token_event():
     assert json.loads(TokenEvent(text="Apple").model_dump_json()) == {"text": "Apple"}
 
 
-def test_done_event_is_empty():
-    assert DoneEvent().model_dump_json() == "{}"
+@pytest.mark.parametrize("answer_type", ["grounded", "not_found", "out_of_scope"])
+def test_done_event_carries_the_answer_type(answer_type):
+    event = DoneEvent(answer_type=answer_type)
+    assert json.loads(event.model_dump_json()) == {"answer_type": answer_type}
+
+
+@pytest.mark.parametrize(
+    "fields", [{}, {"answer_type": "maybe"}, {"answer_type": "grounded", "answer": "extra"}]
+)
+def test_done_event_rejects_anything_else(fields):
     with pytest.raises(ValidationError):
-        DoneEvent(answer="no extra fields")
+        DoneEvent(**fields)
 
 
 def test_error_event_codes():

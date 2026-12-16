@@ -8,7 +8,8 @@ A question containing a marker simulates a failure (see docs/api.md):
     mock:<code>:midstream   fails after the sources and the first token
 
 <code> is one of RAG_ERROR_CODES, or internal_error for an exception that is
-not a RagError.
+not a RagError. A question ending in mock:out_of_scope or mock:not_found gets
+that refusal: no sources, the refusal text and that answer_type.
 
 Owner: API role.
 """
@@ -28,10 +29,17 @@ from app.rag import (
     Sources,
     Token,
 )
+from app.rag.refusals import NOT_FOUND_EN, OUT_OF_SCOPE_EN
 
 DELAY_S = 0.05  # pause before each event, so the UI sees the answer arrive
 
 _MARKER = re.compile(rf"mock:({'|'.join((*RAG_ERROR_CODES, 'internal_error'))})(:midstream)?$")
+
+_REFUSALS = {
+    "out_of_scope": OUT_OF_SCOPE_EN.format(min_year=2019, max_year=2022),  # sample years
+    "not_found": NOT_FOUND_EN,
+}
+_REFUSAL_MARKER = re.compile(rf"mock:({'|'.join(_REFUSALS)})$")
 
 _SOURCES = Sources(
     sources=(
@@ -70,6 +78,9 @@ class MockPipeline:
     ) -> AsyncGenerator[PipelineEvent, None]:
         marker = _MARKER.search(question)
         events = (_SOURCES, *map(Token, _TOKENS), Done("grounded"))
+        if refusal := _REFUSAL_MARKER.search(question):
+            answer_type = refusal.group(1)
+            events = (Sources(sources=()), Token(_REFUSALS[answer_type]), Done(answer_type))
         if marker:
             code, midstream = marker.groups()
             events = events[:2] if midstream else ()

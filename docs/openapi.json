@@ -43,7 +43,7 @@
                     }
                   }
                 },
-                "example": "event: sources\ndata: [{\"company\": \"Apple Inc.\", \"ticker\": \"AAPL\", \"year\": 2022, \"page\": 24, \"source_file\": \"NASDAQ_AAPL_2022.pdf\", \"score\": 0.83}]\n\nevent: token\ndata: {\"text\": \"Total net sales were\"}\n\nevent: token\ndata: {\"text\": \" $394,328 million.\"}\n\nevent: done\ndata: {}\n\n"
+                "example": "event: sources\ndata: [{\"company\": \"Apple Inc.\", \"ticker\": \"AAPL\", \"year\": 2022, \"page\": 24, \"source_file\": \"NASDAQ_AAPL_2022.pdf\", \"score\": 0.83}]\n\nevent: token\ndata: {\"text\": \"Total net sales were\"}\n\nevent: token\ndata: {\"text\": \" $394,328 million.\"}\n\nevent: done\ndata: {\"answer_type\": \"grounded\"}\n\n"
               }
             }
           },
@@ -259,8 +259,25 @@
       },
       "DoneEvent": {
         "additionalProperties": false,
-        "description": "`event: done`. Sent once, last, when the answer is complete. Empty body.",
-        "properties": {},
+        "description": "`event: done`. Sent once, last, when the answer is complete.",
+        "properties": {
+          "answer_type": {
+            "description": "Outcome of the answer. Unless `grounded`, show no sources.",
+            "enum": [
+              "grounded",
+              "not_found",
+              "out_of_scope"
+            ],
+            "examples": [
+              "grounded"
+            ],
+            "title": "Answer Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "answer_type"
+        ],
         "title": "DoneEvent",
         "type": "object"
       },

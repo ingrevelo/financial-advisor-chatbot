@@ -57,7 +57,7 @@ def to_sse(event: PipelineEvent) -> str:
         case Token():
             name, data = "token", TokenEvent(text=event.text)
         case Done():
-            name, data = "done", DoneEvent()
+            name, data = "done", DoneEvent(answer_type=event.answer_type)
     return f"event: {name}\ndata: {data.model_dump_json()}\n\n"
 
 

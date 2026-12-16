@@ -95,7 +95,7 @@ How each event maps to contract A:
 |---|---|
 | `Sources(sources)` | `event: sources`, `data: [Source, ...]` |
 | `Token(text)` | `event: token`, `data: {"text": "..."}` |
-| `Done(answer_type)` | `event: done` (see open point (a) below) |
+| `Done(answer_type)` | `event: done`, `data: {"answer_type": "..."}` |
 | `RagError` raised | contract A's error with the same `code` and `message` |
 
 ## Errors
@@ -206,14 +206,10 @@ of the three allowed values; I4 is a rule for the consumer.
 
 ## Open points for the API role
 
-- **(a) `answer_type` travels in `done`.** `Done` carries the authoritative
-  `answer_type`, and the UI needs it to apply I4. Contract A's `done` event has
-  an empty body today (`DoneEvent` forbids extra fields), so carrying it to the
-  UI needs a contract A change.
-- **(b) Import `RagError` from here.** `RagError` and its codes are defined in
+- **(a) Import `RagError` from here.** `RagError` and its codes are defined in
   `app.rag.contract` and re-exported by `app.pipeline`. The API should import it
   instead of declaring its own, so there is a single list of pipeline error
   codes.
-- **(c) Chunks always carry `company`, `ticker` and `year`.** `RetrievedChunk`
+- **(b) Chunks always carry `company`, `ticker` and `year`.** `RetrievedChunk`
   and `Source` require them (no defaults), because every citation shows them.
   Every row of `rag.chunks` must have them filled.
