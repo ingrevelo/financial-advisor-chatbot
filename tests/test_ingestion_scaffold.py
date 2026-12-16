@@ -38,7 +38,7 @@ SKELETONS = [
 ]
 # index_documents is implemented (ING-5): its behaviour is tested in
 # tests/test_index_documents.py, so only the scripts still to write must raise.
-IMPLEMENTED = {index_documents}
+IMPLEMENTED = {index_documents, extract_text, preprocess}
 _SKELETON_FUNCS = [(mod, name) for mod, names in SKELETONS if mod not in IMPLEMENTED for name in names]
 
 
