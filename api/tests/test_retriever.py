@@ -32,10 +32,14 @@ class FakeCursor:
 
 
 class FakeConnection:
-    """Answers each query by its kind: dense, full text or fetch."""
+    """Answers each query by its kind: dense, full text or fetch.
+
+    `dense` and `full_text` hold chunk ids, or `(chunk_id, statement_type)` pairs
+    for tables.
+    """
 
     def __init__(self, dense, full_text, rows, error=None):
-        self.answers = {"dense": [(i,) for i in dense], "full_text": [(i,) for i in full_text], "fetch": rows}
+        self.answers = {"dense": _candidates(dense), "full_text": _candidates(full_text), "fetch": rows}
         self.error = error
         self.queries = []  # (kind, sql text, params)
         self.in_transaction = False
@@ -53,6 +57,10 @@ class FakeConnection:
         if self.error is not None and kind != "set":
             raise self.error
         return FakeCursor(self.answers.get(kind, []))
+
+
+def _candidates(entries):
+    return [entry if isinstance(entry, tuple) else (entry, None) for entry in entries]
 
 
 def _kind(text):
@@ -86,8 +94,10 @@ class FakeEmbedder:
         return VECTOR
 
 
-def retrieve(conn, filters=RetrievalFilters(), top_k=5, rrf_k=20, embedder=None):
-    retriever = HybridRetriever(FakePool(conn), embedder or FakeEmbedder(), top_k=top_k, rrf_k=rrf_k)
+def retrieve(conn, filters=RetrievalFilters(), top_k=5, rrf_k=20, embedder=None, table_boost=False):
+    retriever = HybridRetriever(
+        FakePool(conn), embedder or FakeEmbedder(), top_k=top_k, rrf_k=rrf_k, table_boost=table_boost
+    )
     return asyncio.run(retriever.retrieve(QUESTION, filters))
 
 
@@ -234,3 +244,31 @@ def test_embedding_error_passes_through_without_querying():
         retrieve(conn, embedder=FakeEmbedder(error=error))
     assert info.value is error
     assert conn.queries == []
+
+
+# QUESTION asks for revenues, so it is classified as income_statement. With
+# k=20 the table is 3rd (1/23 = 0.043); +0.03 puts it above "text" (1/21 = 0.048).
+# The balance sheet table is not boosted and stays last.
+BOOST_CASE = dict(
+    dense=["text", "risk", ("table", "income_statement"), ("balance", "balance_sheet")],
+    full_text=[],
+    rows=[row("text"), row("risk"), row("table"), row("balance")],
+)
+
+
+def test_table_boost_moves_the_matching_table_up():
+    chunks = retrieve(FakeConnection(**BOOST_CASE), table_boost=True)
+    assert [c.content for c in chunks] == ["text of table", "text of text", "text of risk", "text of balance"]
+
+
+def test_table_boost_off_keeps_the_fused_order():
+    chunks = retrieve(FakeConnection(**BOOST_CASE))
+    assert [c.content for c in chunks] == ["text of text", "text of risk", "text of table", "text of balance"]
+
+
+def test_searches_read_the_statement_type():
+    conn = FakeConnection(dense=[], full_text=[], rows=[])
+    retrieve(conn)
+    for kind in ("dense", "full_text"):
+        [(text, _)] = queries_of(conn, kind)
+        assert "SELECT chunk_id, statement_type " in text

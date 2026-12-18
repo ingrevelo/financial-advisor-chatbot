@@ -14,6 +14,9 @@ them, and the best `top_k` are read back with their content. `score` is the
 cosine similarity of every returned chunk, also the ones only the full-text
 search found, as docs/rag-contract.md defines it. RRF decides the order.
 
+With `table_boost` on, a question about one financial statement adds
+TABLE_BOOST to that statement's tables after fusion (app.rag.table_boost).
+
 Filters by `ticker` and `year` apply to both searches. With a filter, Postgres
 may use the HNSW index, take about 40 candidates from the whole table and only
 then filter, returning fewer chunks than asked. `hnsw.iterative_scan` makes it
@@ -34,6 +37,7 @@ from psycopg import sql
 
 from app.rag import RagError, RetrievalFilters, RetrievedChunk
 from app.rag.fusion import reciprocal_rank_fusion
+from app.rag.table_boost import boost_tables, classify_question
 
 logger = logging.getLogger(__name__)
 
@@ -47,7 +51,7 @@ CANDIDATES = 50
 _ITERATIVE_SCAN = "SET LOCAL hnsw.iterative_scan = relaxed_order"
 
 _DENSE = sql.SQL(
-    "SELECT chunk_id FROM {table} {where} "
+    "SELECT chunk_id, statement_type FROM {table} {where} "
     "ORDER BY embedding <=> %(vector)s::vector LIMIT %(limit)s"
 )
 
@@ -55,7 +59,7 @@ _DENSE = sql.SQL(
 # by OR (|), is cast back to tsquery: the lexemes are already stemmed and quoted.
 _FULL_TEXT = sql.SQL(
     "WITH q AS (SELECT replace(plainto_tsquery('english', %(question)s)::text, '&', '|')::tsquery AS query) "
-    "SELECT chunk_id FROM {table}, q {where} "
+    "SELECT chunk_id, statement_type FROM {table}, q {where} "
     "ORDER BY ts_rank(content_tsv, q.query) DESC, chunk_id LIMIT %(limit)s"
 )
 
@@ -80,14 +84,22 @@ class HybridRetriever:
     """Finds the `top_k` chunks of `rag.chunks` that best answer a question.
 
     The pool and the embedder are passed in, so the app builds them at startup
-    and tests pass fakes.
+    and tests pass fakes. `table_boost` comes from TABLE_BOOST_ENABLED.
     """
 
-    def __init__(self, pool: ConnectionPool, embedder: Embedder, top_k: int, rrf_k: int) -> None:
+    def __init__(
+        self,
+        pool: ConnectionPool,
+        embedder: Embedder,
+        top_k: int,
+        rrf_k: int,
+        table_boost: bool = False,
+    ) -> None:
         self._pool = pool
         self._embedder = embedder
         self._top_k = top_k
         self._rrf_k = rrf_k
+        self._table_boost = table_boost
 
     async def retrieve(self, question: str, filters: RetrievalFilters) -> list[RetrievedChunk]:
         """Return up to `top_k` chunks, best first. Empty if nothing matches.
@@ -103,10 +115,18 @@ class HybridRetriever:
         try:
             async with self._pool.connection() as conn, conn.transaction():
                 await conn.execute(_ITERATIVE_SCAN)
-                dense = await _ids(conn, _DENSE.format(table=TABLE, where=where), params)
-                full_text = await _ids(conn, _FULL_TEXT.format(table=TABLE, where=where), params)
+                dense = await _candidates(conn, _DENSE.format(table=TABLE, where=where), params)
+                full_text = await _candidates(
+                    conn, _FULL_TEXT.format(table=TABLE, where=where), params
+                )
 
-                fused = reciprocal_rank_fusion([dense, full_text], k=self._rrf_k)
+                fused = reciprocal_rank_fusion(
+                    [[chunk_id for chunk_id, _ in dense], [chunk_id for chunk_id, _ in full_text]],
+                    k=self._rrf_k,
+                )
+                route = classify_question(question) if self._table_boost else None
+                if route is not None:
+                    fused = boost_tables(fused, dict(dense + full_text), route)
                 top_ids = [chunk_id for chunk_id, _ in fused[: self._top_k]]
                 if not top_ids:
                     return []
@@ -146,9 +166,12 @@ def _vector_literal(vector: Sequence[float]) -> str:
     return "[" + ",".join(repr(float(x)) for x in vector) + "]"
 
 
-async def _ids(conn: Any, query: sql.Composable, params: dict[str, Any]) -> list[str]:
+async def _candidates(
+    conn: Any, query: sql.Composable, params: dict[str, Any]
+) -> list[tuple[str, str | None]]:
+    """`(chunk_id, statement_type)` rows of one search, best first."""
     cursor = await conn.execute(query, params)
-    return [row[0] for row in await cursor.fetchall()]
+    return [(row[0], row[1]) for row in await cursor.fetchall()]
 
 
 def _to_chunk(row: Sequence[Any]) -> RetrievedChunk:

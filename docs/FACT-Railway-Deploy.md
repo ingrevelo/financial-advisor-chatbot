@@ -42,7 +42,7 @@ Cargar en **Railway → Service → Variables**. 🔒 = secret (nunca al repo).
 - 🔒 `DATABASE_URL` — **requerida**, la API no arranca sin ella (usá el Postgres de Railway, ver §6).
 - `PIPELINE_MODE` — `mock` por ahora (sin OpenAI/DB reales); `real` cuando enchufemos el pipeline.
 - 🔒 `OPENAI_API_KEY`, `OPENAI_EMBEDDING_MODEL`, `OPENAI_EMBEDDING_DIMENSIONS` (1536), `OPENAI_CHAT_MODEL` — requeridas en `real`.
-- `TOP_K` (5), `RRF_K` (20), `MAX_QUESTION_CHARS`, `MAX_OUTPUT_TOKENS`, `REQUEST_TIMEOUT_S`, `HISTORY_TURNS`.
+- `TOP_K` (5), `RRF_K` (20), `TABLE_BOOST_ENABLED` (false), `MAX_QUESTION_CHARS`, `MAX_OUTPUT_TOKENS`, `REQUEST_TIMEOUT_S`, `HISTORY_TURNS`.
 - 🔒 `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_S3_BUCKET`, `AWS_S3_PREFIX` — solo si este servicio lee de S3 (normalmente es `ingestion`).
 
 **UI (Chainlit)**
