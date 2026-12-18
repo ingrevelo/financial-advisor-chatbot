@@ -15,7 +15,7 @@ The retriever finds the `top_k` passages of `rag.chunks` that best answer a ques
 1. The question is embedded once, with the same model and dimensions used to index (`OPENAI_EMBEDDING_MODEL`, `OPENAI_EMBEDDING_DIMENSIONS`).
 2. Two searches run in one transaction, with the same `ticker`/`year` filters. Each returns 50 candidates.
    - **Dense:** cosine distance to `embedding`, on the HNSW index.
-   - **Full text:** `content_tsv` against the question's words joined with OR, ranked with `ts_rank`. A chunk does not need every word, as with BM25 in the PoC.
+   - **Full text:** `content_tsv` against the question's words joined with OR, ranked with `ts_rank`. A chunk needs at least one word, not all of them, as with BM25 in the PoC.
 3. RRF merges both lists: each chunk earns `1 / (RRF_K + rank)` per list it appears in.
 4. With the table boost on, matching tables get 0.03 more (see below).
 5. The best `TOP_K` are read back. Each `RetrievedChunk` carries `company`, `ticker`, `year`, `page` and `source_file` for the citations. `score` is the cosine similarity, also for chunks only the full-text search found, as [`rag-contract.md`](rag-contract.md) defines it.
@@ -76,8 +76,14 @@ pytest api/tests/test_retriever.py api/tests/test_rag_table_boost.py api/tests/t
 
 They fake Postgres and OpenAI: no database or API key needed.
 
+[`test_retriever_pg.py`](../api/tests/test_retriever_pg.py) runs the SQL against a real pgvector, with hand-made vectors and no OpenAI. It runs only when `TEST_DATABASE_URL` is set, and it drops `rag.chunks`: use a throwaway container.
+
+```bash
+docker run -d --name fact-retriever-test -p 5434:5432 -e POSTGRES_PASSWORD=postgres pgvector/pgvector:0.8.1-pg17
+TEST_DATABASE_URL=postgresql://postgres:postgres@localhost:5434/postgres pytest api/tests/test_retriever_pg.py
+docker rm -f fact-retriever-test
+```
+
 ## Pending
 
-- Run the SQL against a database with the indexed companies.
-- Measure recall@5 and numeric@5 over [`tests/eval/`](../tests/eval/). ING-6 asks for recall@5 ≥ 0.82 and numeric@5 ≥ 0.83. Compare with the boost on and off.
-- A test against a small test index.
+- Measure recall@5 and numeric@5 over [`tests/eval/`](../tests/eval/), with the 7 companies indexed. ING-6 asks for recall@5 ≥ 0.82 and numeric@5 ≥ 0.83. Compare with the boost on and off. It needs a real `OPENAI_API_KEY`.

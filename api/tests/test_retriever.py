@@ -206,27 +206,33 @@ def test_full_text_search_joins_words_with_or():
 
 
 @pytest.mark.parametrize(
-    "filters, where, expected",
+    "filters, conditions, expected",
     [
-        (RetrievalFilters(), None, {}),
-        (RetrievalFilters(ticker="NTAP"), "WHERE ticker = %(ticker)s ", {"ticker": "NTAP"}),
-        (RetrievalFilters(year=2022), "WHERE year = %(year)s ", {"year": 2022}),
+        (RetrievalFilters(), "", {}),
+        (RetrievalFilters(ticker="NTAP"), "ticker = %(ticker)s", {"ticker": "NTAP"}),
+        (RetrievalFilters(year=2022), "year = %(year)s", {"year": 2022}),
         (
             RetrievalFilters(ticker="NTAP", year=2022),
-            "WHERE ticker = %(ticker)s AND year = %(year)s ",
+            "ticker = %(ticker)s AND year = %(year)s",
             {"ticker": "NTAP", "year": 2022},
         ),
     ],
 )
-def test_filters_apply_to_both_searches(filters, where, expected):
+def test_filters_apply_to_both_searches(filters, conditions, expected):
     conn = FakeConnection(dense=[], full_text=[], rows=[])
     retrieve(conn, filters=filters)
-    for kind in ("dense", "full_text"):
-        [(text, params)] = queries_of(conn, kind)
-        if where is None:
-            assert "WHERE" not in text
-        else:
-            assert where in text
+
+    [(dense_text, dense_params)] = queries_of(conn, "dense")
+    if conditions:
+        assert f"WHERE {conditions} ORDER BY" in dense_text
+    else:
+        assert "WHERE" not in dense_text
+
+    [(full_text, full_params)] = queries_of(conn, "full_text")
+    words = "WHERE content_tsv @@ q.query"
+    assert (f"{words} AND {conditions} ORDER BY" if conditions else f"{words} ORDER BY") in full_text
+
+    for params in (dense_params, full_params):
         for key, value in expected.items():
             assert params[key] == value
         assert ("ticker" in params) == ("ticker" in expected)

@@ -57,11 +57,15 @@ _DENSE = sql.SQL(
 
 # plainto_tsquery joins the words with AND (&). Its text form, with & replaced
 # by OR (|), is cast back to tsquery: the lexemes are already stemmed and quoted.
+# Its WHERE always has `content_tsv @@ q.query` (_MATCHES_WORDS): chunks with
+# none of the words are left out instead of ranked last.
 _FULL_TEXT = sql.SQL(
     "WITH q AS (SELECT replace(plainto_tsquery('english', %(question)s)::text, '&', '|')::tsquery AS query) "
     "SELECT chunk_id, statement_type FROM {table}, q {where} "
     "ORDER BY ts_rank(content_tsv, q.query) DESC, chunk_id LIMIT %(limit)s"
 )
+
+_MATCHES_WORDS = sql.SQL("content_tsv @@ q.query")
 
 _FETCH = sql.SQL(
     "SELECT chunk_id, content, company, ticker, year, source_file, page, "
@@ -112,6 +116,7 @@ class HybridRetriever:
         """
         vector = _vector_literal(await self._embedder.embed(question))
         where, params = _where(filters)
+        full_text_where, _ = _where(filters, _MATCHES_WORDS)
         params |= {"vector": vector, "question": question, "limit": CANDIDATES}
 
         try:
@@ -119,7 +124,7 @@ class HybridRetriever:
                 await conn.execute(_ITERATIVE_SCAN)
                 dense = await _candidates(conn, _DENSE.format(table=TABLE, where=where), params)
                 full_text = await _candidates(
-                    conn, _FULL_TEXT.format(table=TABLE, where=where), params
+                    conn, _FULL_TEXT.format(table=TABLE, where=full_text_where), params
                 )
 
                 fused = reciprocal_rank_fusion(
@@ -152,9 +157,11 @@ class HybridRetriever:
         await self._pool.close()
 
 
-def _where(filters: RetrievalFilters) -> tuple[sql.Composable, dict[str, Any]]:
-    """The WHERE clause for the filters that are set, and its parameters."""
-    conditions: list[sql.Composable] = []
+def _where(
+    filters: RetrievalFilters, *extra: sql.Composable
+) -> tuple[sql.Composable, dict[str, Any]]:
+    """The WHERE clause for `extra` and the filters that are set, and its parameters."""
+    conditions: list[sql.Composable] = list(extra)
     params: dict[str, Any] = {}
     if filters.ticker is not None:
         conditions.append(sql.SQL("ticker = %(ticker)s"))
