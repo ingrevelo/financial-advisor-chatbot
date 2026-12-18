@@ -1,0 +1,236 @@
+"""
+Tests for the hybrid retriever (api/app/retriever.py). Postgres and OpenAI are
+faked: no database or API key needed. The SQL itself is checked against a real
+database by hand (docs/indexing.md).
+
+    pip install -r api/requirements.txt pytest
+    pytest api/tests/test_retriever.py
+"""
+
+import asyncio
+from contextlib import asynccontextmanager
+
+import psycopg
+import pytest
+from app.rag import RagError, RetrievalFilters, RetrievedChunk
+from app.retriever import CANDIDATES, HybridRetriever
+
+VECTOR = [0.5, -0.25]
+QUESTION = "What were NetApp's revenues in 2022?"
+
+
+def row(chunk_id, score=0.8, page=3):
+    return (chunk_id, f"text of {chunk_id}", "NetApp, Inc.", "NTAP", 2022, "NTAP_2022.pdf", page, score)
+
+
+class FakeCursor:
+    def __init__(self, rows):
+        self.rows = rows
+
+    async def fetchall(self):
+        return self.rows
+
+
+class FakeConnection:
+    """Answers each query by its kind: dense, full text or fetch."""
+
+    def __init__(self, dense, full_text, rows, error=None):
+        self.answers = {"dense": [(i,) for i in dense], "full_text": [(i,) for i in full_text], "fetch": rows}
+        self.error = error
+        self.queries = []  # (kind, sql text, params)
+        self.in_transaction = False
+
+    @asynccontextmanager
+    async def transaction(self):
+        self.in_transaction = True
+        yield
+        self.in_transaction = False
+
+    async def execute(self, query, params=None):
+        text = query if isinstance(query, str) else query.as_string(None)
+        kind = _kind(text)
+        self.queries.append((kind, text, params))
+        if self.error is not None and kind != "set":
+            raise self.error
+        return FakeCursor(self.answers.get(kind, []))
+
+
+def _kind(text):
+    if text.startswith("SET LOCAL"):
+        return "set"
+    if "ANY(" in text:
+        return "fetch"
+    if "content_tsv" in text:
+        return "full_text"
+    return "dense"
+
+
+class FakePool:
+    def __init__(self, conn):
+        self.conn = conn
+
+    @asynccontextmanager
+    async def connection(self):
+        yield self.conn
+
+
+class FakeEmbedder:
+    def __init__(self, error=None):
+        self.error = error
+        self.questions = []
+
+    async def embed(self, question):
+        self.questions.append(question)
+        if self.error is not None:
+            raise self.error
+        return VECTOR
+
+
+def retrieve(conn, filters=RetrievalFilters(), top_k=5, rrf_k=20, embedder=None):
+    retriever = HybridRetriever(FakePool(conn), embedder or FakeEmbedder(), top_k=top_k, rrf_k=rrf_k)
+    return asyncio.run(retriever.retrieve(QUESTION, filters))
+
+
+def queries_of(conn, kind):
+    return [(text, params) for k, text, params in conn.queries if k == kind]
+
+
+def test_returns_retrieved_chunks_with_the_cosine_score():
+    conn = FakeConnection(dense=["a"], full_text=["a"], rows=[row("a", score=0.91, page=24)])
+    assert retrieve(conn) == [
+        RetrievedChunk(
+            content="text of a",
+            company="NetApp, Inc.",
+            ticker="NTAP",
+            year=2022,
+            source_file="NTAP_2022.pdf",
+            page=24,
+            score=0.91,
+        )
+    ]
+
+
+def test_orders_by_fusion_not_by_cosine_score():
+    # "b" is second in dense and first in full text, so RRF puts it first,
+    # even though "a" has the higher cosine score.
+    conn = FakeConnection(
+        dense=["a", "b"], full_text=["b", "c"], rows=[row("c", 0.5), row("a", 0.9), row("b", 0.7)]
+    )
+    assert [c.content for c in retrieve(conn)] == ["text of b", "text of a", "text of c"]
+
+
+def test_returns_at_most_top_k_and_fetches_only_those():
+    conn = FakeConnection(dense=["a", "b", "c"], full_text=[], rows=[row("a"), row("b")])
+    chunks = retrieve(conn, top_k=2)
+    assert len(chunks) == 2
+    [(_, params)] = queries_of(conn, "fetch")
+    assert params["ids"] == ["a", "b"]
+
+
+def test_chunk_found_only_by_full_text_is_returned():
+    conn = FakeConnection(dense=[], full_text=["t"], rows=[row("t", 0.3)])
+    assert [c.score for c in retrieve(conn)] == [0.3]
+
+
+def test_no_matches_returns_empty_without_fetching():
+    conn = FakeConnection(dense=[], full_text=[], rows=[])
+    assert retrieve(conn) == []
+    assert queries_of(conn, "fetch") == []
+
+
+def test_skips_a_chunk_missing_from_the_fetch():
+    conn = FakeConnection(dense=["a", "gone"], full_text=[], rows=[row("a")])
+    assert [c.content for c in retrieve(conn)] == ["text of a"]
+
+
+def test_rrf_k_changes_the_order():
+    # "a" is 1st in dense only; "b" is 4th in both. With a small k the first
+    # position weighs more: 1/(1+1) > 2/(1+4), so "a" wins. With k=60,
+    # 1/61 < 2/64, so "b" wins.
+    dense, full_text = ["a", "x", "y", "b"], ["z", "w", "v", "b"]
+    rows = [row(i) for i in ["a", "b", "x", "y", "z", "w", "v"]]
+    small = retrieve(FakeConnection(dense, full_text, rows), rrf_k=1)
+    large = retrieve(FakeConnection(dense, full_text, rows), rrf_k=60)
+    assert small[0].content == "text of a"
+    assert large[0].content == "text of b"
+
+
+def test_both_searches_ask_for_candidates_and_embed_the_question_once():
+    conn = FakeConnection(dense=["a"], full_text=[], rows=[row("a")])
+    embedder = FakeEmbedder()
+    retrieve(conn, embedder=embedder)
+    assert embedder.questions == [QUESTION]
+    for kind in ("dense", "full_text"):
+        [(_, params)] = queries_of(conn, kind)
+        assert params["limit"] == CANDIDATES
+    [(_, params)] = queries_of(conn, "full_text")
+    assert params["question"] == QUESTION
+
+
+def test_vector_is_sent_as_pgvector_text():
+    conn = FakeConnection(dense=["a"], full_text=[], rows=[row("a")])
+    retrieve(conn)
+    for kind in ("dense", "fetch"):
+        [(text, params)] = queries_of(conn, kind)
+        assert params["vector"] == "[0.5,-0.25]"
+        assert "%(vector)s::vector" in text
+
+
+def test_iterative_scan_is_set_first_inside_a_transaction():
+    conn = FakeConnection(dense=[], full_text=[], rows=[])
+    retrieve(conn)
+    kind, text, _ = conn.queries[0]
+    assert kind == "set"
+    assert text == "SET LOCAL hnsw.iterative_scan = relaxed_order"
+
+
+def test_full_text_search_joins_words_with_or():
+    conn = FakeConnection(dense=[], full_text=[], rows=[])
+    retrieve(conn)
+    [(text, _)] = queries_of(conn, "full_text")
+    assert "plainto_tsquery('english', %(question)s)::text, '&', '|')::tsquery" in text
+
+
+@pytest.mark.parametrize(
+    "filters, where, expected",
+    [
+        (RetrievalFilters(), None, {}),
+        (RetrievalFilters(ticker="NTAP"), "WHERE ticker = %(ticker)s ", {"ticker": "NTAP"}),
+        (RetrievalFilters(year=2022), "WHERE year = %(year)s ", {"year": 2022}),
+        (
+            RetrievalFilters(ticker="NTAP", year=2022),
+            "WHERE ticker = %(ticker)s AND year = %(year)s ",
+            {"ticker": "NTAP", "year": 2022},
+        ),
+    ],
+)
+def test_filters_apply_to_both_searches(filters, where, expected):
+    conn = FakeConnection(dense=[], full_text=[], rows=[])
+    retrieve(conn, filters=filters)
+    for kind in ("dense", "full_text"):
+        [(text, params)] = queries_of(conn, kind)
+        if where is None:
+            assert "WHERE" not in text
+        else:
+            assert where in text
+        for key, value in expected.items():
+            assert params[key] == value
+        assert ("ticker" in params) == ("ticker" in expected)
+        assert ("year" in params) == ("year" in expected)
+
+
+def test_database_error_becomes_retrieval_error():
+    conn = FakeConnection(dense=[], full_text=[], rows=[], error=psycopg.OperationalError("connection lost"))
+    with pytest.raises(RagError) as info:
+        retrieve(conn)
+    assert info.value.code == "retrieval_error"
+    assert "connection lost" not in info.value.message
+
+
+def test_embedding_error_passes_through_without_querying():
+    conn = FakeConnection(dense=[], full_text=[], rows=[])
+    error = RagError("upstream_timeout", "took too long")
+    with pytest.raises(RagError) as info:
+        retrieve(conn, embedder=FakeEmbedder(error=error))
+    assert info.value is error
+    assert conn.queries == []
