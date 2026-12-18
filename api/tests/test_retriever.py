@@ -76,6 +76,10 @@ def _kind(text):
 class FakePool:
     def __init__(self, conn):
         self.conn = conn
+        self.closed = False
+
+    async def close(self):
+        self.closed = True
 
     @asynccontextmanager
     async def connection(self):
@@ -272,3 +276,52 @@ def test_searches_read_the_statement_type():
     for kind in ("dense", "full_text"):
         [(text, _)] = queries_of(conn, kind)
         assert "SELECT chunk_id, statement_type " in text
+
+
+def test_aclose_closes_the_pool():
+    pool = FakePool(FakeConnection(dense=[], full_text=[], rows=[]))
+    retriever = HybridRetriever(pool, FakeEmbedder(), top_k=5, rrf_k=20)
+    asyncio.run(retriever.aclose())
+    assert pool.closed
+
+
+class FakeAsyncConnectionPool:
+    """Stands in for psycopg_pool.AsyncConnectionPool: records how it was built."""
+
+    instances = []
+
+    def __init__(self, conninfo, **kwargs):
+        self.conninfo = conninfo
+        self.kwargs = kwargs
+        self.opened = False
+        FakeAsyncConnectionPool.instances.append(self)
+
+    async def open(self):
+        self.opened = True
+
+
+def test_build_retriever_reads_the_settings(monkeypatch):
+    from app import pipeline
+    from app.settings import Settings
+
+    monkeypatch.setattr(pipeline, "AsyncConnectionPool", FakeAsyncConnectionPool)
+    settings = Settings(
+        _env_file=None,
+        database_url="postgresql://user:pass@db:5432/fact",
+        openai_api_key="sk-test",
+        openai_embedding_model="text-embedding-3-small",
+        openai_embedding_dimensions=1536,
+        top_k=7,
+        rrf_k=30,
+        table_boost_enabled=True,
+    )
+    retriever = asyncio.run(pipeline.build_retriever(settings))
+
+    pool = FakeAsyncConnectionPool.instances[-1]
+    assert pool.conninfo == "postgresql://user:pass@db:5432/fact"
+    assert pool.kwargs == {"open": False, "timeout": pipeline.POOL_TIMEOUT_S}
+    assert pool.opened
+    assert isinstance(retriever, HybridRetriever)
+    assert (retriever._top_k, retriever._rrf_k, retriever._table_boost) == (7, 30, True)
+    assert retriever._embedder._model == "text-embedding-3-small"
+    assert retriever._embedder._dimensions == 1536

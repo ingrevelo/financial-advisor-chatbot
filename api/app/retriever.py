@@ -79,6 +79,8 @@ class ConnectionPool(Protocol):
 
     def connection(self) -> Any: ...
 
+    async def close(self) -> None: ...
+
 
 class HybridRetriever:
     """Finds the `top_k` chunks of `rag.chunks` that best answer a question.
@@ -144,6 +146,10 @@ class HybridRetriever:
         by_id = {row[0]: _to_chunk(row) for row in rows}
         # A chunk deleted between the queries is skipped.
         return [by_id[chunk_id] for chunk_id in top_ids if chunk_id in by_id]
+
+    async def aclose(self) -> None:
+        """Close the pool's connections, at application shutdown."""
+        await self._pool.close()
 
 
 def _where(filters: RetrievalFilters) -> tuple[sql.Composable, dict[str, Any]]:

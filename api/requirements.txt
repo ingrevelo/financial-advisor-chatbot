@@ -10,5 +10,5 @@ python-dotenv
 # Same libraries and minimum versions as scripts/requirements-index.txt, so the
 # question is embedded and stored vectors are read the same way they were indexed.
 openai>=1.40
-psycopg[binary]>=3.1
+psycopg[binary,pool]>=3.1
 pgvector>=0.3
