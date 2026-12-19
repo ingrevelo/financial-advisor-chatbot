@@ -59,9 +59,9 @@ class FakeClient:
         self.closed += 1
 
 
-def collect(client):
+def collect(client, model_name="gpt-6-luna"):
     async def run():
-        model = OpenAIChatModel(client, "gpt-4o-mini", max_output_tokens=1000)
+        model = OpenAIChatModel(client, model_name, max_output_tokens=1000)
         return [text async for text in model.stream(MESSAGES)]
 
     return asyncio.run(run())
@@ -75,14 +75,20 @@ def test_streams_the_text_of_each_part_and_closes_the_response():
     assert stream.closed
 
 
-def test_asks_for_a_deterministic_streamed_answer():
+# gpt-6 models reason by default and then reject temperature; gpt-4 models do not
+# know the reasoning_effort argument.
+@pytest.mark.parametrize(
+    "model_name, extra",
+    [("gpt-6-luna", {"reasoning_effort": "none"}), ("gpt-4o-mini", {})],
+)
+def test_asks_for_a_deterministic_streamed_answer(model_name, extra):
     client = FakeClient(FakeStream([]))
 
-    collect(client)
+    collect(client, model_name)
 
     assert client.calls == [
         {
-            "model": "gpt-4o-mini",
+            "model": model_name,
             "messages": [
                 {"role": "system", "content": "rules"},
                 {"role": "user", "content": "Revenue?"},
@@ -91,6 +97,7 @@ def test_asks_for_a_deterministic_streamed_answer():
             "max_completion_tokens": 1000,
             "stream": True,
             "timeout": LLM_TIMEOUT_S,
+            **extra,
         }
     ]
 

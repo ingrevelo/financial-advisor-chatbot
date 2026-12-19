@@ -38,7 +38,7 @@ class Settings(BaseSettings):
     openai_api_key: str = ""
     openai_embedding_model: str = "text-embedding-3-small"
     openai_embedding_dimensions: PositiveInt = 1536
-    openai_chat_model: str = "gpt-4o-mini"
+    openai_chat_model: str = "gpt-6-luna"
 
     # ---- AWS S3 ----
     aws_s3_bucket: str = "anyoneai-datasets"

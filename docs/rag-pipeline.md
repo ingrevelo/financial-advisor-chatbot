@@ -13,7 +13,7 @@ With `PIPELINE_MODE=real`, `POST /chat` answers from the indexed reports. This p
 1. `check_scope` refuses a year outside 2016–2022 (or a `filters.ticker` outside the company list). Nothing is searched.
 2. The [hybrid retriever](rag-retriever.md) returns the best `TOP_K` passages.
 3. `check_retrieval` answers `not_found` if there is no passage, or the best one is below `SIM_THRESHOLD`.
-4. `OPENAI_CHAT_MODEL` answers from the passages ([prompt](rag-prompting.md)), with `temperature=0`.
+4. `OPENAI_CHAT_MODEL` answers from the passages ([prompt](rag-prompting.md)), with `temperature=0` (gpt-6 models also get `reasoning_effort=none`, which they need to accept it).
 5. `check_answer` turns a grounded answer with missing or invalid citations into `not_found`.
 
 A refusal, from a gate or from the model, shows the [standard text](rag-refusals.md) in Spanish or English and no sources.

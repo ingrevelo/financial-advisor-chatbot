@@ -31,7 +31,8 @@ class OpenAIChatModel:
 
     The client is passed in, so the app builds one at startup and tests pass a
     fake. `temperature=0`: the same question and passages give the same answer
-    as far as the model allows.
+    as far as the model allows. gpt-6 models accept it only with reasoning
+    turned off, so they also get `reasoning_effort="none"`.
     """
 
     def __init__(self, client: openai.AsyncOpenAI, model: str, max_output_tokens: int) -> None:
@@ -46,6 +47,7 @@ class OpenAIChatModel:
             RagError: "upstream_rate_limited", "upstream_timeout" or "llm_error",
                 before the first piece or midstream.
         """
+        reasoning = {"reasoning_effort": "none"} if self._model.startswith("gpt-6") else {}
         try:
             response = await self._client.chat.completions.create(
                 model=self._model,
@@ -54,6 +56,7 @@ class OpenAIChatModel:
                 max_completion_tokens=self._max_output_tokens,
                 stream=True,
                 timeout=LLM_TIMEOUT_S,
+                **reasoning,
             )
             try:
                 async for part in response:

@@ -60,7 +60,7 @@ User question
 | RAG framework | Haystack **2.x** |
 | Vector store | Postgres + pgvector (runs as the `db` container) |
 | Embeddings | OpenAI `text-embedding-3-small` |
-| Generator | OpenAI `gpt-4o-mini` (dev) / `gpt-4o` (demo) |
+| Generator | OpenAI `gpt-6-luna` |
 | API | FastAPI |
 | UI | Chainlit |
 | Containerization | Docker + Docker Compose |
