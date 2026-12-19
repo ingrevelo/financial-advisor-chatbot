@@ -1,6 +1,6 @@
 # RAG refusal gates
 
-FACT answers questions about the annual reports (10-K) of 48 NASDAQ technology
+FACT answers questions about the annual reports (10-K) of 49 NASDAQ technology
 companies, and it refuses what it cannot answer: investment advice, companies
 or years outside the corpus, off-topic requests, and facts that are not in the
 reports. The evaluation plan ([§3.4.1](FACT-RAG-Evaluation-Plan.md)) says that a
@@ -21,7 +21,7 @@ modules, like the rest of the package ([`rag-contract.md`](rag-contract.md)).
 
 | Layer | Evaluation plan | Implemented here |
 |---|---|---|
-| 1. Scope | Gate before retrieval: advice-intent classifier and an allowlist of the 48 companies and the year range | The allowlist and the year range: `check_scope`. The advice classifier is not built here (decision D1) |
+| 1. Scope | Gate before retrieval: advice-intent classifier and an allowlist of the 49 companies and the year range | The allowlist and the year range: `check_scope`. The advice classifier is not built here (decision D1) |
 | 2. Retrieval | If the best passage is below `SIM_THRESHOLD`, answer `not_found` | `check_retrieval` |
 | 3. Generation | Strict system prompt, one few-shot refusal per category, structured `answer_type`, `temperature=0` | Not here: the system prompt is RAG-2 ([`rag-prompting.md`](rag-prompting.md)) |
 | 4. Output | If `grounded` but the citations do not match what was retrieved, degrade to `not_found`; check for recommendation language | The citation check: `check_answer`. The recommendation-language check is deferred (decision D3) |
@@ -54,7 +54,7 @@ with both a bad ticker and a bad year reports `ticker_not_covered`.
 `Coverage(tickers, years)` holds what is covered. `Coverage.from_csv(path,
 years=DEFAULT_COVERED_YEARS)` reads the `ticker` column of a CSV shaped like
 [`scripts/tech_companies.csv`](../scripts/tech_companies.csv) (columns
-`folder,ticker,group`, 48 rows) and `DEFAULT_COVERED_YEARS` is
+`folder,ticker,group,company,aliases`, 49 rows) and `DEFAULT_COVERED_YEARS` is
 `range(2016, 2023)`. Tickers are stored stripped and upper-case, so
 `covers_ticker("aapl")` is true; `min_year` and `max_year` give the range for
 the refusal text. An empty ticker set or an empty year set raises `ValueError`,
@@ -210,11 +210,10 @@ arrive. The pipeline therefore holds the answer back until it cites a passage
    out of scope. Either Tesla leaves the CSV (if it has no reports in the
    corpus) or the example changes. Today the scope gate returns `None` for that
    question either way, because it does not read company names (decision D2).
-2. **Gold questions for companies outside the CSV.** The gold bank has 21
-   questions for three companies that are not among the 48:
-   `1-800-flowerscom` (7 questions), `allscripts-healthcare-solutions-inc` (6)
-   and `pegasystems-inc` (8). If the API sends one of their tickers (`FLWS`,
-   `MDRX`, `PEGA`, read from the names of the gold files) in `filters`,
+2. **Gold questions for companies outside the CSV.** The gold bank has 13
+   questions for two companies that are not among the 49:
+   `1-800-flowerscom` (7 questions) and `allscripts-healthcare-solutions-inc`
+   (6). If the API sends one of their tickers (`FLWS`, `MDRX`, read from the names of the gold files) in `filters`,
    `check_scope` refuses it as
    `ticker_not_covered`, although the gold bank expects an answer. Either the
    companies join the CSV (and the corpus) or their questions leave the gold

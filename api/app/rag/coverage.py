@@ -4,7 +4,7 @@ annual reports (10-K) it can answer about.
 
 The scope gate (`app.rag.refusals.check_scope`) uses it to refuse, before any retrieval,
 requests that name a ticker or a year outside the corpus. The company list is the CSV
-`scripts/tech_companies.csv`, with columns `folder,ticker,group`.
+`scripts/tech_companies.csv`, with columns `folder,ticker,group,company,aliases`.
 docs/rag-refusals.md explains the gates.
 
 This module imports only the standard library, so offline evaluation scripts can use it
