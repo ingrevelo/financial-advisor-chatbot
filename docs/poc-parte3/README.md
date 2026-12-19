@@ -19,7 +19,7 @@ Material de respaldo del informe [`../FACT-PoC-Parte3-Feedback-Mentor-ES.md`](..
 
 - **Embeddings:** `text-embedding-3-small` a 1536 dims.
 - **Generación:** `gpt-4o-mini`, temperatura 0, con el **prompt de producción** importado de `api/app/rag/prompt.py` (no un proxy).
-- **Juez:** `gpt-4o`, temperatura 0 (modelo distinto al que responde, para reducir el sesgo de auto-evaluación).
+- **Juez:** `gpt-4o`, temperatura 0 (modelo distinto al que responde, para reducir el sesgo de auto-evaluación). Los resultados de esta carpeta son de ese juez. Como OpenAI apaga `gpt-4o` el 14/01/2027, `llm_judge.py` ahora usa `gpt-6-sol` y deja sus salidas en `out/`.
 - **Gold:** 61 preguntas validadas, 7 empresas (NTAP·AAPL·MDRX·MSFT·CSCO·FLWS·PEGA).
 - **Honestidad:** a OpenAI solo se envió texto de chunks de 10-K públicos. Ningún secreto (OpenAI/AWS) se imprimió ni se versionó; las claves viven solo en el `.env` local.
 
