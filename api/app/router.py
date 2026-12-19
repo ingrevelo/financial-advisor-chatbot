@@ -175,6 +175,8 @@ async def chat_sync(body: ChatRequest, request: Request):
                 tokens.append(event.text)
             case Done():
                 done = True
+                if event.answer_type != "grounded":
+                    sources = []  # a refusal shows no sources (contract B, I4)
     if not done:
         logger.error("Pipeline ended without a Done event")
         return error_response("internal_error", INTERNAL_ERROR_MESSAGE)

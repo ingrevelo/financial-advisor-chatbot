@@ -199,12 +199,8 @@ async def stream_answer(question, history, filters=None):
 ```
 
 Layer 4 needs the complete answer, but tokens are forwarded to the user as they
-arrive. When `check_answer` degrades an answer to `not_found`, the pipeline can
-still correct `Done.answer_type` and drop the sources, but the text is already
-shown. Either the pipeline buffers the answer until the check passes (no
-streaming for grounded answers), or the UI replaces the text when `Done` says
-`not_found`. That choice belongs to the pipeline assembly and the API role; it
-is not decided here.
+arrive. The pipeline therefore holds the answer back until it cites a passage
+([`rag-pipeline.md`](rag-pipeline.md#when-the-user-sees-the-first-words)).
 
 ## Data inconsistencies found
 

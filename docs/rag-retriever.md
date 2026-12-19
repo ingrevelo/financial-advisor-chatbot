@@ -60,7 +60,7 @@ The message tells the user what to do. The error detail goes to the log only.
 
 ## Use
 
-`build_retriever` opens the connection pool and returns the retriever. It is not wired into `build_pipeline` yet: the real pipeline also needs the generator (ING-7).
+`build_retriever` opens the connection pool and returns the retriever. The [real pipeline](rag-pipeline.md) calls it on its first question.
 
 ```python
 retriever = await build_retriever(get_settings())

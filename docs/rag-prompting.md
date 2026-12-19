@@ -201,12 +201,9 @@ the declared type before it sends the first token.
 
 ## Left for later
 
-- **Generation settings.** `temperature=0`, the model name and token limits
-  belong to the generator (RAG-5), not to this module.
-- **Standard refusal text.** For `not_found` and `out_of_scope` the model
-  writes its own short refusal today. Replacing it with the team's standard
-  message (drafted in RAG-3) is the generator's job; the parser makes it
-  possible because the type is known before any text is forwarded.
+- **Generation settings and refusal texts** live in the generator and the
+  [pipeline](rag-pipeline.md): `temperature=0`, and the model's own refusal is
+  replaced with the team's standard message.
 - **Calibration.** The prompt wording, the few-shot examples and the 40-character
   header limit have not been measured yet. They should be tuned with the
   evaluation set (answer-type accuracy and refusal correctness per category),

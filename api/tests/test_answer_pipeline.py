@@ -1,0 +1,285 @@
+"""
+Tests for the real pipeline's flow (api/app/rag/answer.py): gates, streaming,
+citation check and cancellation. The retriever and the model are fakes.
+
+    pytest api/tests/test_answer_pipeline.py
+"""
+
+import asyncio
+from pathlib import Path
+
+import pytest
+from app.rag import (
+    ConversationTurn,
+    Done,
+    RagError,
+    RagPipeline,
+    RetrievalFilters,
+    RetrievedChunk,
+    Sources,
+    Token,
+)
+from app.rag.answer import AnswerPipeline
+from app.rag.conformance import collect_events, validate_event_stream
+from app.rag.coverage import Coverage
+from app.rag.refusals import NOT_FOUND_EN, NOT_FOUND_ES, OUT_OF_SCOPE_ES
+
+COVERAGE = Coverage(tickers=frozenset({"NTAP"}), years=frozenset(range(2016, 2023)))
+GROUNDED = "ANSWER_TYPE: grounded\n\n"
+
+
+def chunk(page=30, score=0.8):
+    return RetrievedChunk(
+        content="Net revenues were $6.3 billion in fiscal 2022.",
+        company="NetApp, Inc.",
+        ticker="NTAP",
+        year=2022,
+        source_file="NASDAQ_NTAP_2022.pdf",
+        page=page,
+        score=score,
+    )
+
+
+class FakeRetriever:
+    def __init__(self, chunks=(), error=None):
+        self.chunks = list(chunks)
+        self.error = error
+        self.calls = []
+        self.closed = 0
+
+    async def retrieve(self, question, filters):
+        self.calls.append((question, filters))
+        if self.error is not None:
+            raise self.error
+        return self.chunks
+
+    async def aclose(self):
+        self.closed += 1
+
+
+class FakeModel:
+    """Streams `pieces`, then raises `error` if there is one."""
+
+    def __init__(self, *pieces, error=None):
+        self.pieces = pieces
+        self.error = error
+        self.calls = []
+        self.sent = 0
+        self.stream_closed = False
+        self.closed = 0
+
+    async def stream(self, messages):
+        self.calls.append(messages)
+        try:
+            for piece in self.pieces:
+                self.sent += 1
+                yield piece
+            if self.error is not None:
+                raise self.error
+        finally:
+            self.stream_closed = True
+
+    async def aclose(self):
+        self.closed += 1
+
+
+def pipeline(retriever=None, model=None, sim_threshold=-1.0, max_history_turns=5):
+    return AnswerPipeline(
+        retriever if retriever is not None else FakeRetriever([chunk()]),
+        model if model is not None else FakeModel(GROUNDED, "Revenue was $6.3 billion [1]."),
+        COVERAGE,
+        sim_threshold=sim_threshold,
+        max_history_turns=max_history_turns,
+    )
+
+
+def answer(subject, question="What were NetApp's revenues?", history=(), filters=None):
+    events = asyncio.run(collect_events(subject, question, history, filters))
+    validate_event_stream(events)
+    return events
+
+
+def text_of(events):
+    return "".join(e.text for e in events if isinstance(e, Token))
+
+
+def test_it_is_a_rag_pipeline():
+    assert isinstance(pipeline(), RagPipeline)
+
+
+def test_a_grounded_answer_sends_its_sources_and_the_text_without_the_header():
+    model = FakeModel("ANSWER_TYPE: gro", "unded\n\nRevenue was ", "$6.3 billion [1].", " It grew.")
+
+    events = answer(pipeline(model=model))
+
+    [source] = events[0].sources
+    assert (source.ticker, source.page, source.score) == ("NTAP", 30, 0.8)
+    assert text_of(events) == "Revenue was $6.3 billion [1]. It grew."
+    assert events[-1] == Done("grounded")
+    assert model.stream_closed
+
+
+def test_text_is_held_until_the_first_citation_and_streamed_after_it():
+    model = FakeModel(GROUNDED, "Revenue ", "was $6.3 billion", " [1].", " It ", "grew.")
+
+    events = answer(pipeline(model=model))
+
+    assert [e.text for e in events if isinstance(e, Token)] == [
+        "Revenue was $6.3 billion [1].",
+        " It ",
+        "grew.",
+    ]
+
+
+@pytest.mark.parametrize(
+    "reply",
+    [
+        "Revenue was $6.3 billion.",  # no citation
+        "Revenue was $6.3 billion [7].",  # only one passage was sent
+    ],
+)
+def test_an_answer_without_a_valid_citation_is_never_shown(reply):
+    events = answer(pipeline(model=FakeModel(GROUNDED, reply)))
+
+    assert events == [Sources(()), Token(NOT_FOUND_EN), Done("not_found")]
+
+
+def test_an_invalid_citation_after_a_valid_one_downgrades_the_answer():
+    model = FakeModel(GROUNDED, "Revenue was $6.3 billion [1].", " Margin was 66% [9].")
+
+    events = answer(pipeline(model=model))
+
+    assert text_of(events) == "Revenue was $6.3 billion [1]. Margin was 66% [9]."
+    assert events[-1] == Done("not_found")
+
+
+def test_a_reply_without_header_still_needs_citations():
+    events = answer(pipeline(model=FakeModel("Revenue was $6.3 billion [1].")))
+
+    assert text_of(events) == "Revenue was $6.3 billion [1]."
+    assert events[-1] == Done("grounded")
+
+
+def test_a_refusal_from_the_model_uses_the_standard_text_and_stops_the_model():
+    model = FakeModel("ANSWER_TYPE: not_found\n\n", "I could not ", "find it.")
+
+    events = answer(pipeline(model=model))
+
+    assert events == [Sources(()), Token(NOT_FOUND_EN), Done("not_found")]
+    assert model.sent == 1
+    assert model.stream_closed
+
+
+def test_a_refusal_answers_in_the_language_of_the_question():
+    model = FakeModel("ANSWER_TYPE: out_of_scope\n\nNo doy consejos.")
+
+    events = answer(pipeline(model=model), "¿Me conviene comprar acciones de NetApp?")
+
+    assert text_of(events) == OUT_OF_SCOPE_ES.format(min_year=2016, max_year=2022)
+    assert events[-1] == Done("out_of_scope")
+
+
+def test_a_year_outside_the_reports_is_refused_without_searching():
+    retriever, model = FakeRetriever([chunk()]), FakeModel()
+
+    events = answer(pipeline(retriever, model), "What was NetApp's revenue in 2010?")
+
+    assert events[-1] == Done("out_of_scope")
+    assert retriever.calls == [] and model.calls == []
+
+
+def test_no_passages_is_not_found_without_asking_the_model():
+    model = FakeModel()
+
+    events = answer(pipeline(FakeRetriever([]), model), "¿Cuántos empleados tenía NetApp?")
+
+    assert events == [Sources(()), Token(NOT_FOUND_ES), Done("not_found")]
+    assert model.calls == []
+
+
+def test_passages_below_the_threshold_are_not_found():
+    model = FakeModel()
+
+    events = answer(pipeline(FakeRetriever([chunk(score=0.2)]), model, sim_threshold=0.5))
+
+    assert events[-1] == Done("not_found")
+    assert model.calls == []
+
+
+@pytest.mark.parametrize(
+    "filters, expected",
+    [
+        (None, RetrievalFilters()),
+        (RetrievalFilters(ticker="NTAP", year=2022), RetrievalFilters(ticker="NTAP", year=2022)),
+    ],
+)
+def test_filters_reach_the_retriever(filters, expected):
+    retriever = FakeRetriever([chunk()])
+
+    answer(pipeline(retriever), filters=filters)
+
+    assert retriever.calls == [("What were NetApp's revenues?", expected)]
+
+
+def test_the_model_gets_the_last_turns_of_history():
+    model = FakeModel(GROUNDED, "It was $6.3 billion [1].")
+    history = [ConversationTurn("first?", "one"), ConversationTurn("second?", "two")]
+
+    answer(pipeline(model=model, max_history_turns=1), "And in 2022?", history)
+
+    [messages] = model.calls
+    assert [m.role for m in messages] == ["system", "user", "assistant", "user"]
+    assert messages[1].content == "second?"
+    assert "[1] NetApp, Inc. (NTAP) | fiscal year 2022 | page 30" in messages[-1].content
+
+
+def test_a_retrieval_error_reaches_the_caller():
+    error = RagError("retrieval_error", "The reports could not be searched.")
+
+    with pytest.raises(RagError) as caught:
+        answer(pipeline(FakeRetriever(error=error)))
+
+    assert caught.value is error
+
+
+def test_a_model_error_midstream_reaches_the_caller_and_closes_the_stream():
+    error = RagError("llm_error", "The answer could not be written.")
+    model = FakeModel(GROUNDED, "Revenue was $6.3 billion [1].", error=error)
+
+    with pytest.raises(RagError):
+        answer(pipeline(model=model))
+
+    assert model.stream_closed
+
+
+def test_closing_the_answer_stops_the_model():
+    model = FakeModel(GROUNDED, "Revenue was $6.3 billion [1].", " More.", " And more.")
+
+    async def stop_after_the_first_words():
+        stream = pipeline(model=model).stream_answer("Revenue?", ())
+        assert isinstance(await anext(stream), Sources)
+        assert isinstance(await anext(stream), Token)
+        await stream.aclose()
+        return model.stream_closed, model.sent
+
+    closed, sent = asyncio.run(stop_after_the_first_words())
+
+    assert closed
+    assert sent == 2
+
+
+def test_aclose_releases_the_retriever_and_the_model():
+    retriever, model = FakeRetriever(), FakeModel()
+
+    asyncio.run(pipeline(retriever, model).aclose())
+
+    assert (retriever.closed, model.closed) == (1, 1)
+
+
+def test_the_api_copy_of_the_company_list_matches_the_one_in_scripts():
+    # The API image is built from api/, so it cannot read scripts/tech_companies.csv.
+    root = Path(__file__).resolve().parents[2]
+    original = (root / "scripts" / "tech_companies.csv").read_text(encoding="utf-8")
+    copy = (root / "api" / "app" / "rag" / "tech_companies.csv").read_text(encoding="utf-8")
+
+    assert copy == original

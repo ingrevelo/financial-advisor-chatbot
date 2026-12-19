@@ -1,0 +1,49 @@
+folder,ticker,group
+apple-inc,AAPL,Big tech
+microsoft-corporation,MSFT,Big tech
+amazoncom-inc,AMZN,Big tech
+meta-platforms-inc,FB,Big tech
+tesla-inc,TSLA,Big tech
+nvidia-corporation,NVDA,Semiconductors
+advanced-micro-devices-inc,AMD,Semiconductors
+intel-corporation,INTC,Semiconductors
+qualcomm-incorporated,QCOM,Semiconductors
+texas-instruments-inc,TXN,Semiconductors
+broadcom-corp,AVGO,Semiconductors
+applied-materials-inc,AMAT,Semiconductors
+lam-research-corporation,LRCX,Semiconductors
+asml-international-nv,ASML,Semiconductors
+analog-devices-inc,ADI,Semiconductors
+nxp-semiconductors-nv,NXPI,Semiconductors
+adobe-systems-inc,ADBE,Software and cloud
+intuit-inc,INTU,Software and cloud
+autodesk-inc,ADSK,Software and cloud
+zoom-video-communications-inc,ZM,Software and cloud
+crowdstrike-holdings-inc,CRWD,Software and cloud
+datadog-inc,DDOG,Software and cloud
+mongodb-inc,MDB,Software and cloud
+okta-inc,OKTA,Software and cloud
+atlassian-corp-plc,TEAM,Software and cloud
+splunk,SPLK,Software and cloud
+docusign,DOCU,Software and cloud
+dropbox-inc,DBX,Software and cloud
+fortinet-inc,FTNT,Software and cloud
+paypal-holdings-inc,PYPL,Internet and games
+ebay,EBAY,Internet and games
+booking-holdings,BKNG,Internet and games
+mercadolibre-inc,MELI,Internet and games
+activision-blizzard-inc,ATVI,Internet and games
+electronic-arts,EA,Internet and games
+take-two-interactive-software-inc,TTWO,Internet and games
+roku-inc,ROKU,Internet and games
+etsy-inc,ETSY,Internet and games
+baidu-inc,BIDU,Internet and games
+jd-com-inc,JD,Internet and games
+cisco-systems-inc,CSCO,Networks hardware and IT services
+western-digital-technologies-inc,WDC,Networks hardware and IT services
+seagate-technology-plc,STX,Networks hardware and IT services
+netapp-inc,NTAP,Networks hardware and IT services
+logitech-international-sa,LOGI,Networks hardware and IT services
+garmin-ltd,GRMN,Networks hardware and IT services
+cognizant-technology-solutions-corp,CTSH,Networks hardware and IT services
+ericsson,ERIC,Networks hardware and IT services
