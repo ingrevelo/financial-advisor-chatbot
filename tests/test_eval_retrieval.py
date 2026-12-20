@@ -2,6 +2,7 @@
 
 import json
 import sys
+from importlib.util import find_spec
 from pathlib import Path
 
 import pytest
@@ -9,6 +10,9 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 import eval_retrieval as ev  # noqa: E402
+
+# Semantic chunking is evaluation tooling: CI does not install numpy.
+needs_numpy = pytest.mark.skipif(find_spec("numpy") is None, reason="numpy is not installed")
 
 
 @pytest.mark.parametrize(
@@ -39,10 +43,12 @@ def test_score_counts_only_the_top_k():
 
 def fake_embed(texts):
     """[1, 0] for text about revenue, [0, 1] for the rest, so the cut is predictable."""
-    np = pytest.importorskip("numpy")
+    import numpy as np
+
     return np.array([[1.0, 0.0] if t.count("Revenue") >= 2 else [0.0, 1.0] for t in texts])
 
 
+@needs_numpy
 def test_semantic_pieces_cuts_where_the_topic_changes():
     text = " ".join(["Revenue grew a lot this year."] * 4 + ["The offices are in Boston."] * 4)
 
@@ -52,6 +58,7 @@ def test_semantic_pieces_cuts_where_the_topic_changes():
     assert " ".join(pieces) == text
 
 
+@needs_numpy
 def test_semantic_pieces_never_exceed_the_maximum():
     text = " ".join(["The offices are in Boston."] * 40)
 
@@ -61,7 +68,7 @@ def test_semantic_pieces_never_exceed_the_maximum():
     assert " ".join(pieces) == text
 
 
-@pytest.mark.parametrize("chunking", ["fixed-300", "semantic-p95"])
+@pytest.mark.parametrize("chunking", ["fixed-300", pytest.param("semantic-p95", marks=needs_numpy)])
 def test_chunks_keep_their_page_and_have_unique_ids(chunking):
     document = {
         "ticker": "NTAP", "company": "NetApp, Inc.", "year": 2022, "source_file": "NASDAQ_NTAP_2022.pdf",
