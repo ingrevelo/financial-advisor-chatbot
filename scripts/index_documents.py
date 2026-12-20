@@ -3,7 +3,7 @@ Phase 4 (ING-5) — embed the chunks and store them in Postgres + pgvector.
 
 Reads the chunks in `data/chunks/*.jsonl` (contract: scripts/chunk_schema.py and
 docs/FACT-Chunk-Schema.md), embeds each one with OpenAI (`text-embedding-3-small`,
-1536 dims by default) and stores text + vector + metadata in the `rag.chunks`
+1536 dims by default), with a line naming its company and year in front, and stores text + vector + metadata in the `rag.chunks`
 table, for the retriever (ING-6) to search by similarity and filter by company/year.
 
 How it works:
@@ -177,6 +177,16 @@ def default_dimensions() -> int:
     return int(os.getenv("OPENAI_EMBEDDING_DIMENSIONS") or DEFAULT_DIMENSIONS)
 
 
+def embedding_text(chunk: Dict[str, Any]) -> str:
+    """What gets embedded: the chunk under a line naming its company and year.
+
+    A page of a 10-K rarely repeats either, so without the line the vectors of two
+    reports look alike (docs/chunking-embedding-eval.md). The table stores `text`
+    as it is.
+    """
+    return f"{chunk['company']} ({chunk['ticker']}), fiscal year {chunk['year']}\n{chunk['text']}"
+
+
 def embed_chunks(
     chunks: List[Dict[str, Any]],
     model: str = EMBEDDING_MODEL,
@@ -185,7 +195,7 @@ def embed_chunks(
     *,
     embed: Optional[Embedder] = None,
 ) -> List[List[float]]:
-    """Embed the `text` of each chunk, in batches of `batch_size`, with backoff.
+    """Embed each chunk (see `embedding_text`), in batches of `batch_size`, with backoff.
 
     Returns one vector per chunk, in order. `dims=None` reads
     OPENAI_EMBEDDING_DIMENSIONS (1536 by default); 512 truncates (Matryoshka).
@@ -195,7 +205,7 @@ def embed_chunks(
         embed = openai_embedder(model, dims or default_dimensions())
     vectors: List[List[float]] = []
     for batch in batched(chunks, batch_size):
-        vectors.extend(embed([c["text"] for c in batch]))
+        vectors.extend(embed([embedding_text(c) for c in batch]))
     if len(vectors) != len(chunks):
         raise ValueError(f"got {len(vectors)} embeddings for {len(chunks)} chunks")
     return vectors
