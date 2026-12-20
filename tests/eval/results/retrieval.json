@@ -1,0 +1,3050 @@
+{
+ "reports": [
+  "NASDAQ_AAPL_2022.pdf",
+  "NASDAQ_CSCO_2020.pdf",
+  "NASDAQ_MSFT_2021.pdf",
+  "NASDAQ_NTAP_2022.pdf",
+  "NASDAQ_PEGA_2020.pdf"
+ ],
+ "questions": 44,
+ "gold_pages_check": "33/33",
+ "rrf_k": 20,
+ "runs": [
+  {
+   "model": "BAAI/bge-small-en-v1.5",
+   "chunking": "fixed-300",
+   "header": false,
+   "chunks": 1218,
+   "dimensions": 384,
+   "seconds": 37.3,
+   "results": {
+    "en/all-companies": {
+     "hybrid": {
+      "recall@5": 0.727,
+      "recall@8": 0.818,
+      "precision@5": 0.177,
+      "numeric@5": 0.88
+     },
+     "dense": {
+      "recall@5": 0.636,
+      "recall@8": 0.705,
+      "precision@5": 0.155,
+      "numeric@5": 0.88
+     }
+    },
+    "en/one-company": {
+     "hybrid": {
+      "recall@5": 0.864,
+      "recall@8": 0.909,
+      "precision@5": 0.241,
+      "numeric@5": 0.944
+     },
+     "dense": {
+      "recall@5": 0.818,
+      "recall@8": 0.841,
+      "precision@5": 0.209,
+      "numeric@5": 0.904
+     }
+    },
+    "es/all-companies": {
+     "hybrid": {
+      "recall@5": 0.273,
+      "recall@8": 0.364,
+      "precision@5": 0.059,
+      "numeric@5": 0.496
+     },
+     "dense": {
+      "recall@5": 0.318,
+      "recall@8": 0.409,
+      "precision@5": 0.091,
+      "numeric@5": 0.464
+     }
+    },
+    "es/one-company": {
+     "hybrid": {
+      "recall@5": 0.318,
+      "recall@8": 0.545,
+      "precision@5": 0.091,
+      "numeric@5": 0.52
+     },
+     "dense": {
+      "recall@5": 0.455,
+      "recall@8": 0.568,
+      "precision@5": 0.118,
+      "numeric@5": 0.528
+     }
+    }
+   }
+  },
+  {
+   "model": "BAAI/bge-small-en-v1.5",
+   "chunking": "fixed-300",
+   "header": true,
+   "chunks": 1218,
+   "dimensions": 384,
+   "seconds": 35.6,
+   "results": {
+    "en/all-companies": {
+     "hybrid": {
+      "recall@5": 0.841,
+      "recall@8": 0.841,
+      "precision@5": 0.264,
+      "numeric@5": 0.92
+     },
+     "dense": {
+      "recall@5": 0.75,
+      "recall@8": 0.864,
+      "precision@5": 0.223,
+      "numeric@5": 0.904
+     }
+    },
+    "en/one-company": {
+     "hybrid": {
+      "recall@5": 0.886,
+      "recall@8": 0.909,
+      "precision@5": 0.277,
+      "numeric@5": 0.96
+     },
+     "dense": {
+      "recall@5": 0.795,
+      "recall@8": 0.886,
+      "precision@5": 0.241,
+      "numeric@5": 0.904
+     }
+    },
+    "es/all-companies": {
+     "hybrid": {
+      "recall@5": 0.409,
+      "recall@8": 0.477,
+      "precision@5": 0.091,
+      "numeric@5": 0.576
+     },
+     "dense": {
+      "recall@5": 0.455,
+      "recall@8": 0.636,
+      "precision@5": 0.091,
+      "numeric@5": 0.64
+     }
+    },
+    "es/one-company": {
+     "hybrid": {
+      "recall@5": 0.477,
+      "recall@8": 0.591,
+      "precision@5": 0.109,
+      "numeric@5": 0.672
+     },
+     "dense": {
+      "recall@5": 0.5,
+      "recall@8": 0.659,
+      "precision@5": 0.1,
+      "numeric@5": 0.664
+     }
+    }
+   }
+  },
+  {
+   "model": "BAAI/bge-small-en-v1.5",
+   "chunking": "fixed-500",
+   "header": false,
+   "chunks": 819,
+   "dimensions": 384,
+   "seconds": 33.1,
+   "results": {
+    "en/all-companies": {
+     "hybrid": {
+      "recall@5": 0.727,
+      "recall@8": 0.75,
+      "precision@5": 0.145,
+      "numeric@5": 0.856
+     },
+     "dense": {
+      "recall@5": 0.591,
+      "recall@8": 0.705,
+      "precision@5": 0.127,
+      "numeric@5": 0.84
+     }
+    },
+    "en/one-company": {
+     "hybrid": {
+      "recall@5": 0.886,
+      "recall@8": 0.932,
+      "precision@5": 0.214,
+      "numeric@5": 0.928
+     },
+     "dense": {
+      "recall@5": 0.773,
+      "recall@8": 0.841,
+      "precision@5": 0.182,
+      "numeric@5": 0.88
+     }
+    },
+    "es/all-companies": {
+     "hybrid": {
+      "recall@5": 0.341,
+      "recall@8": 0.409,
+      "precision@5": 0.077,
+      "numeric@5": 0.504
+     },
+     "dense": {
+      "recall@5": 0.318,
+      "recall@8": 0.409,
+      "precision@5": 0.073,
+      "numeric@5": 0.504
+     }
+    },
+    "es/one-company": {
+     "hybrid": {
+      "recall@5": 0.477,
+      "recall@8": 0.614,
+      "precision@5": 0.105,
+      "numeric@5": 0.672
+     },
+     "dense": {
+      "recall@5": 0.523,
+      "recall@8": 0.614,
+      "precision@5": 0.118,
+      "numeric@5": 0.696
+     }
+    }
+   }
+  },
+  {
+   "model": "BAAI/bge-small-en-v1.5",
+   "chunking": "fixed-500",
+   "header": true,
+   "chunks": 819,
+   "dimensions": 384,
+   "seconds": 28.4,
+   "results": {
+    "en/all-companies": {
+     "hybrid": {
+      "recall@5": 0.795,
+      "recall@8": 0.841,
+      "precision@5": 0.209,
+      "numeric@5": 0.904
+     },
+     "dense": {
+      "recall@5": 0.75,
+      "recall@8": 0.841,
+      "precision@5": 0.182,
+      "numeric@5": 0.92
+     }
+    },
+    "en/one-company": {
+     "hybrid": {
+      "recall@5": 0.864,
+      "recall@8": 0.932,
+      "precision@5": 0.232,
+      "numeric@5": 0.928
+     },
+     "dense": {
+      "recall@5": 0.818,
+      "recall@8": 0.886,
+      "precision@5": 0.205,
+      "numeric@5": 0.968
+     }
+    },
+    "es/all-companies": {
+     "hybrid": {
+      "recall@5": 0.432,
+      "recall@8": 0.455,
+      "precision@5": 0.095,
+      "numeric@5": 0.584
+     },
+     "dense": {
+      "recall@5": 0.477,
+      "recall@8": 0.591,
+      "precision@5": 0.105,
+      "numeric@5": 0.672
+     }
+    },
+    "es/one-company": {
+     "hybrid": {
+      "recall@5": 0.545,
+      "recall@8": 0.591,
+      "precision@5": 0.123,
+      "numeric@5": 0.704
+     },
+     "dense": {
+      "recall@5": 0.5,
+      "recall@8": 0.636,
+      "precision@5": 0.109,
+      "numeric@5": 0.68
+     }
+    }
+   }
+  },
+  {
+   "model": "BAAI/bge-small-en-v1.5",
+   "chunking": "fixed-800",
+   "header": false,
+   "chunks": 615,
+   "dimensions": 384,
+   "seconds": 23.6,
+   "results": {
+    "en/all-companies": {
+     "hybrid": {
+      "recall@5": 0.636,
+      "recall@8": 0.773,
+      "precision@5": 0.136,
+      "numeric@5": 0.848
+     },
+     "dense": {
+      "recall@5": 0.591,
+      "recall@8": 0.705,
+      "precision@5": 0.127,
+      "numeric@5": 0.832
+     }
+    },
+    "en/one-company": {
+     "hybrid": {
+      "recall@5": 0.864,
+      "recall@8": 0.909,
+      "precision@5": 0.214,
+      "numeric@5": 0.936
+     },
+     "dense": {
+      "recall@5": 0.75,
+      "recall@8": 0.795,
+      "precision@5": 0.173,
+      "numeric@5": 0.872
+     }
+    },
+    "es/all-companies": {
+     "hybrid": {
+      "recall@5": 0.318,
+      "recall@8": 0.386,
+      "precision@5": 0.077,
+      "numeric@5": 0.552
+     },
+     "dense": {
+      "recall@5": 0.341,
+      "recall@8": 0.432,
+      "precision@5": 0.082,
+      "numeric@5": 0.632
+     }
+    },
+    "es/one-company": {
+     "hybrid": {
+      "recall@5": 0.455,
+      "recall@8": 0.568,
+      "precision@5": 0.105,
+      "numeric@5": 0.76
+     },
+     "dense": {
+      "recall@5": 0.5,
+      "recall@8": 0.614,
+      "precision@5": 0.118,
+      "numeric@5": 0.712
+     }
+    }
+   }
+  },
+  {
+   "model": "BAAI/bge-small-en-v1.5",
+   "chunking": "fixed-800",
+   "header": true,
+   "chunks": 615,
+   "dimensions": 384,
+   "seconds": 24.8,
+   "results": {
+    "en/all-companies": {
+     "hybrid": {
+      "recall@5": 0.727,
+      "recall@8": 0.841,
+      "precision@5": 0.191,
+      "numeric@5": 0.896
+     },
+     "dense": {
+      "recall@5": 0.727,
+      "recall@8": 0.841,
+      "precision@5": 0.168,
+      "numeric@5": 0.92
+     }
+    },
+    "en/one-company": {
+     "hybrid": {
+      "recall@5": 0.841,
+      "recall@8": 0.909,
+      "precision@5": 0.223,
+      "numeric@5": 0.968
+     },
+     "dense": {
+      "recall@5": 0.818,
+      "recall@8": 0.886,
+      "precision@5": 0.191,
+      "numeric@5": 0.968
+     }
+    },
+    "es/all-companies": {
+     "hybrid": {
+      "recall@5": 0.364,
+      "recall@8": 0.386,
+      "precision@5": 0.086,
+      "numeric@5": 0.608
+     },
+     "dense": {
+      "recall@5": 0.477,
+      "recall@8": 0.568,
+      "precision@5": 0.1,
+      "numeric@5": 0.68
+     }
+    },
+    "es/one-company": {
+     "hybrid": {
+      "recall@5": 0.477,
+      "recall@8": 0.568,
+      "precision@5": 0.109,
+      "numeric@5": 0.744
+     },
+     "dense": {
+      "recall@5": 0.523,
+      "recall@8": 0.591,
+      "precision@5": 0.109,
+      "numeric@5": 0.696
+     }
+    }
+   }
+  },
+  {
+   "model": "BAAI/bge-small-en-v1.5",
+   "chunking": "semantic-p80",
+   "header": false,
+   "chunks": 1716,
+   "dimensions": 384,
+   "seconds": 152.5,
+   "results": {
+    "en/all-companies": {
+     "hybrid": {
+      "recall@5": 0.75,
+      "recall@8": 0.818,
+      "precision@5": 0.186,
+      "numeric@5": 0.808
+     },
+     "dense": {
+      "recall@5": 0.727,
+      "recall@8": 0.773,
+      "precision@5": 0.182,
+      "numeric@5": 0.704
+     }
+    },
+    "en/one-company": {
+     "hybrid": {
+      "recall@5": 0.909,
+      "recall@8": 0.955,
+      "precision@5": 0.245,
+      "numeric@5": 0.88
+     },
+     "dense": {
+      "recall@5": 0.841,
+      "recall@8": 0.864,
+      "precision@5": 0.227,
+      "numeric@5": 0.84
+     }
+    },
+    "es/all-companies": {
+     "hybrid": {
+      "recall@5": 0.227,
+      "recall@8": 0.341,
+      "precision@5": 0.068,
+      "numeric@5": 0.416
+     },
+     "dense": {
+      "recall@5": 0.318,
+      "recall@8": 0.386,
+      "precision@5": 0.1,
+      "numeric@5": 0.52
+     }
+    },
+    "es/one-company": {
+     "hybrid": {
+      "recall@5": 0.273,
+      "recall@8": 0.455,
+      "precision@5": 0.086,
+      "numeric@5": 0.392
+     },
+     "dense": {
+      "recall@5": 0.432,
+      "recall@8": 0.5,
+      "precision@5": 0.132,
+      "numeric@5": 0.552
+     }
+    }
+   }
+  },
+  {
+   "model": "BAAI/bge-small-en-v1.5",
+   "chunking": "semantic-p80",
+   "header": true,
+   "chunks": 1716,
+   "dimensions": 384,
+   "seconds": 148.1,
+   "results": {
+    "en/all-companies": {
+     "hybrid": {
+      "recall@5": 0.841,
+      "recall@8": 0.886,
+      "precision@5": 0.236,
+      "numeric@5": 0.856
+     },
+     "dense": {
+      "recall@5": 0.818,
+      "recall@8": 0.864,
+      "precision@5": 0.259,
+      "numeric@5": 0.824
+     }
+    },
+    "en/one-company": {
+     "hybrid": {
+      "recall@5": 0.909,
+      "recall@8": 0.977,
+      "precision@5": 0.282,
+      "numeric@5": 0.896
+     },
+     "dense": {
+      "recall@5": 0.864,
+      "recall@8": 0.909,
+      "precision@5": 0.282,
+      "numeric@5": 0.88
+     }
+    },
+    "es/all-companies": {
+     "hybrid": {
+      "recall@5": 0.273,
+      "recall@8": 0.386,
+      "precision@5": 0.082,
+      "numeric@5": 0.464
+     },
+     "dense": {
+      "recall@5": 0.477,
+      "recall@8": 0.545,
+      "precision@5": 0.123,
+      "numeric@5": 0.536
+     }
+    },
+    "es/one-company": {
+     "hybrid": {
+      "recall@5": 0.409,
+      "recall@8": 0.545,
+      "precision@5": 0.105,
+      "numeric@5": 0.544
+     },
+     "dense": {
+      "recall@5": 0.523,
+      "recall@8": 0.568,
+      "precision@5": 0.132,
+      "numeric@5": 0.552
+     }
+    }
+   }
+  },
+  {
+   "model": "BAAI/bge-small-en-v1.5",
+   "chunking": "semantic-p95",
+   "header": false,
+   "chunks": 1128,
+   "dimensions": 384,
+   "seconds": 137.5,
+   "results": {
+    "en/all-companies": {
+     "hybrid": {
+      "recall@5": 0.659,
+      "recall@8": 0.841,
+      "precision@5": 0.155,
+      "numeric@5": 0.808
+     },
+     "dense": {
+      "recall@5": 0.682,
+      "recall@8": 0.705,
+      "precision@5": 0.15,
+      "numeric@5": 0.776
+     }
+    },
+    "en/one-company": {
+     "hybrid": {
+      "recall@5": 0.909,
+      "recall@8": 0.955,
+      "precision@5": 0.25,
+      "numeric@5": 0.92
+     },
+     "dense": {
+      "recall@5": 0.773,
+      "recall@8": 0.841,
+      "precision@5": 0.191,
+      "numeric@5": 0.808
+     }
+    },
+    "es/all-companies": {
+     "hybrid": {
+      "recall@5": 0.227,
+      "recall@8": 0.318,
+      "precision@5": 0.068,
+      "numeric@5": 0.456
+     },
+     "dense": {
+      "recall@5": 0.318,
+      "recall@8": 0.386,
+      "precision@5": 0.082,
+      "numeric@5": 0.488
+     }
+    },
+    "es/one-company": {
+     "hybrid": {
+      "recall@5": 0.364,
+      "recall@8": 0.432,
+      "precision@5": 0.095,
+      "numeric@5": 0.544
+     },
+     "dense": {
+      "recall@5": 0.477,
+      "recall@8": 0.591,
+      "precision@5": 0.114,
+      "numeric@5": 0.608
+     }
+    }
+   }
+  },
+  {
+   "model": "BAAI/bge-small-en-v1.5",
+   "chunking": "semantic-p95",
+   "header": true,
+   "chunks": 1128,
+   "dimensions": 384,
+   "seconds": 140.1,
+   "results": {
+    "en/all-companies": {
+     "hybrid": {
+      "recall@5": 0.795,
+      "recall@8": 0.886,
+      "precision@5": 0.236,
+      "numeric@5": 0.896
+     },
+     "dense": {
+      "recall@5": 0.75,
+      "recall@8": 0.864,
+      "precision@5": 0.232,
+      "numeric@5": 0.888
+     }
+    },
+    "en/one-company": {
+     "hybrid": {
+      "recall@5": 0.909,
+      "recall@8": 0.955,
+      "precision@5": 0.268,
+      "numeric@5": 0.92
+     },
+     "dense": {
+      "recall@5": 0.841,
+      "recall@8": 0.909,
+      "precision@5": 0.255,
+      "numeric@5": 0.888
+     }
+    },
+    "es/all-companies": {
+     "hybrid": {
+      "recall@5": 0.295,
+      "recall@8": 0.409,
+      "precision@5": 0.082,
+      "numeric@5": 0.52
+     },
+     "dense": {
+      "recall@5": 0.386,
+      "recall@8": 0.591,
+      "precision@5": 0.105,
+      "numeric@5": 0.584
+     }
+    },
+    "es/one-company": {
+     "hybrid": {
+      "recall@5": 0.432,
+      "recall@8": 0.591,
+      "precision@5": 0.105,
+      "numeric@5": 0.648
+     },
+     "dense": {
+      "recall@5": 0.409,
+      "recall@8": 0.614,
+      "precision@5": 0.109,
+      "numeric@5": 0.584
+     }
+    }
+   }
+  },
+  {
+   "model": "BAAI/bge-m3",
+   "chunking": "fixed-300",
+   "header": false,
+   "chunks": 1218,
+   "dimensions": 1024,
+   "seconds": 352.6,
+   "results": {
+    "en/all-companies": {
+     "hybrid": {
+      "recall@5": 0.795,
+      "recall@8": 0.841,
+      "precision@5": 0.218,
+      "numeric@5": 0.904
+     },
+     "dense": {
+      "recall@5": 0.636,
+      "recall@8": 0.75,
+      "precision@5": 0.177,
+      "numeric@5": 0.792
+     }
+    },
+    "en/one-company": {
+     "hybrid": {
+      "recall@5": 0.909,
+      "recall@8": 0.977,
+      "precision@5": 0.255,
+      "numeric@5": 0.944
+     },
+     "dense": {
+      "recall@5": 0.818,
+      "recall@8": 0.886,
+      "precision@5": 0.227,
+      "numeric@5": 0.856
+     }
+    },
+    "es/all-companies": {
+     "hybrid": {
+      "recall@5": 0.523,
+      "recall@8": 0.591,
+      "precision@5": 0.114,
+      "numeric@5": 0.56
+     },
+     "dense": {
+      "recall@5": 0.682,
+      "recall@8": 0.773,
+      "precision@5": 0.186,
+      "numeric@5": 0.8
+     }
+    },
+    "es/one-company": {
+     "hybrid": {
+      "recall@5": 0.568,
+      "recall@8": 0.682,
+      "precision@5": 0.145,
+      "numeric@5": 0.6
+     },
+     "dense": {
+      "recall@5": 0.75,
+      "recall@8": 0.841,
+      "precision@5": 0.214,
+      "numeric@5": 0.84
+     }
+    }
+   }
+  },
+  {
+   "model": "BAAI/bge-m3",
+   "chunking": "fixed-300",
+   "header": true,
+   "chunks": 1218,
+   "dimensions": 1024,
+   "seconds": 360.3,
+   "results": {
+    "en/all-companies": {
+     "hybrid": {
+      "recall@5": 0.886,
+      "recall@8": 0.886,
+      "precision@5": 0.282,
+      "numeric@5": 0.928
+     },
+     "dense": {
+      "recall@5": 0.795,
+      "recall@8": 0.886,
+      "precision@5": 0.264,
+      "numeric@5": 0.88
+     }
+    },
+    "en/one-company": {
+     "hybrid": {
+      "recall@5": 0.955,
+      "recall@8": 0.955,
+      "precision@5": 0.305,
+      "numeric@5": 0.968
+     },
+     "dense": {
+      "recall@5": 0.886,
+      "recall@8": 0.955,
+      "precision@5": 0.286,
+      "numeric@5": 0.944
+     }
+    },
+    "es/all-companies": {
+     "hybrid": {
+      "recall@5": 0.523,
+      "recall@8": 0.682,
+      "precision@5": 0.164,
+      "numeric@5": 0.592
+     },
+     "dense": {
+      "recall@5": 0.841,
+      "recall@8": 0.886,
+      "precision@5": 0.264,
+      "numeric@5": 0.896
+     }
+    },
+    "es/one-company": {
+     "hybrid": {
+      "recall@5": 0.682,
+      "recall@8": 0.75,
+      "precision@5": 0.209,
+      "numeric@5": 0.816
+     },
+     "dense": {
+      "recall@5": 0.886,
+      "recall@8": 0.955,
+      "precision@5": 0.277,
+      "numeric@5": 0.936
+     }
+    }
+   }
+  },
+  {
+   "model": "BAAI/bge-m3",
+   "chunking": "fixed-500",
+   "header": false,
+   "chunks": 819,
+   "dimensions": 1024,
+   "seconds": 345.6,
+   "results": {
+    "en/all-companies": {
+     "hybrid": {
+      "recall@5": 0.773,
+      "recall@8": 0.886,
+      "precision@5": 0.182,
+      "numeric@5": 0.872
+     },
+     "dense": {
+      "recall@5": 0.636,
+      "recall@8": 0.727,
+      "precision@5": 0.145,
+      "numeric@5": 0.824
+     }
+    },
+    "en/one-company": {
+     "hybrid": {
+      "recall@5": 0.886,
+      "recall@8": 0.977,
+      "precision@5": 0.209,
+      "numeric@5": 0.936
+     },
+     "dense": {
+      "recall@5": 0.75,
+      "recall@8": 0.864,
+      "precision@5": 0.173,
+      "numeric@5": 0.896
+     }
+    },
+    "es/all-companies": {
+     "hybrid": {
+      "recall@5": 0.455,
+      "recall@8": 0.568,
+      "precision@5": 0.1,
+      "numeric@5": 0.576
+     },
+     "dense": {
+      "recall@5": 0.705,
+      "recall@8": 0.773,
+      "precision@5": 0.159,
+      "numeric@5": 0.832
+     }
+    },
+    "es/one-company": {
+     "hybrid": {
+      "recall@5": 0.523,
+      "recall@8": 0.75,
+      "precision@5": 0.114,
+      "numeric@5": 0.616
+     },
+     "dense": {
+      "recall@5": 0.773,
+      "recall@8": 0.818,
+      "precision@5": 0.173,
+      "numeric@5": 0.888
+     }
+    }
+   }
+  },
+  {
+   "model": "BAAI/bge-m3",
+   "chunking": "fixed-500",
+   "header": true,
+   "chunks": 819,
+   "dimensions": 1024,
+   "seconds": 383.1,
+   "results": {
+    "en/all-companies": {
+     "hybrid": {
+      "recall@5": 0.841,
+      "recall@8": 0.909,
+      "precision@5": 0.218,
+      "numeric@5": 0.912
+     },
+     "dense": {
+      "recall@5": 0.75,
+      "recall@8": 0.864,
+      "precision@5": 0.186,
+      "numeric@5": 0.864
+     }
+    },
+    "en/one-company": {
+     "hybrid": {
+      "recall@5": 0.932,
+      "recall@8": 0.955,
+      "precision@5": 0.245,
+      "numeric@5": 0.92
+     },
+     "dense": {
+      "recall@5": 0.841,
+      "recall@8": 0.909,
+      "precision@5": 0.209,
+      "numeric@5": 0.92
+     }
+    },
+    "es/all-companies": {
+     "hybrid": {
+      "recall@5": 0.5,
+      "recall@8": 0.614,
+      "precision@5": 0.118,
+      "numeric@5": 0.6
+     },
+     "dense": {
+      "recall@5": 0.75,
+      "recall@8": 0.841,
+      "precision@5": 0.195,
+      "numeric@5": 0.832
+     }
+    },
+    "es/one-company": {
+     "hybrid": {
+      "recall@5": 0.682,
+      "recall@8": 0.818,
+      "precision@5": 0.168,
+      "numeric@5": 0.784
+     },
+     "dense": {
+      "recall@5": 0.818,
+      "recall@8": 0.886,
+      "precision@5": 0.209,
+      "numeric@5": 0.88
+     }
+    }
+   }
+  },
+  {
+   "model": "BAAI/bge-m3",
+   "chunking": "fixed-800",
+   "header": false,
+   "chunks": 615,
+   "dimensions": 1024,
+   "seconds": 373.7,
+   "results": {
+    "en/all-companies": {
+     "hybrid": {
+      "recall@5": 0.75,
+      "recall@8": 0.909,
+      "precision@5": 0.173,
+      "numeric@5": 0.888
+     },
+     "dense": {
+      "recall@5": 0.636,
+      "recall@8": 0.75,
+      "precision@5": 0.136,
+      "numeric@5": 0.84
+     }
+    },
+    "en/one-company": {
+     "hybrid": {
+      "recall@5": 0.864,
+      "recall@8": 0.955,
+      "precision@5": 0.223,
+      "numeric@5": 0.952
+     },
+     "dense": {
+      "recall@5": 0.773,
+      "recall@8": 0.864,
+      "precision@5": 0.173,
+      "numeric@5": 0.912
+     }
+    },
+    "es/all-companies": {
+     "hybrid": {
+      "recall@5": 0.5,
+      "recall@8": 0.523,
+      "precision@5": 0.114,
+      "numeric@5": 0.616
+     },
+     "dense": {
+      "recall@5": 0.727,
+      "recall@8": 0.795,
+      "precision@5": 0.155,
+      "numeric@5": 0.872
+     }
+    },
+    "es/one-company": {
+     "hybrid": {
+      "recall@5": 0.568,
+      "recall@8": 0.727,
+      "precision@5": 0.132,
+      "numeric@5": 0.648
+     },
+     "dense": {
+      "recall@5": 0.773,
+      "recall@8": 0.841,
+      "precision@5": 0.168,
+      "numeric@5": 0.912
+     }
+    }
+   }
+  },
+  {
+   "model": "BAAI/bge-m3",
+   "chunking": "fixed-800",
+   "header": true,
+   "chunks": 615,
+   "dimensions": 1024,
+   "seconds": 357.8,
+   "results": {
+    "en/all-companies": {
+     "hybrid": {
+      "recall@5": 0.773,
+      "recall@8": 0.864,
+      "precision@5": 0.2,
+      "numeric@5": 0.904
+     },
+     "dense": {
+      "recall@5": 0.773,
+      "recall@8": 0.841,
+      "precision@5": 0.186,
+      "numeric@5": 0.904
+     }
+    },
+    "en/one-company": {
+     "hybrid": {
+      "recall@5": 0.886,
+      "recall@8": 0.932,
+      "precision@5": 0.236,
+      "numeric@5": 0.952
+     },
+     "dense": {
+      "recall@5": 0.841,
+      "recall@8": 0.886,
+      "precision@5": 0.209,
+      "numeric@5": 0.96
+     }
+    },
+    "es/all-companies": {
+     "hybrid": {
+      "recall@5": 0.477,
+      "recall@8": 0.568,
+      "precision@5": 0.114,
+      "numeric@5": 0.616
+     },
+     "dense": {
+      "recall@5": 0.75,
+      "recall@8": 0.795,
+      "precision@5": 0.182,
+      "numeric@5": 0.872
+     }
+    },
+    "es/one-company": {
+     "hybrid": {
+      "recall@5": 0.659,
+      "recall@8": 0.773,
+      "precision@5": 0.155,
+      "numeric@5": 0.816
+     },
+     "dense": {
+      "recall@5": 0.818,
+      "recall@8": 0.864,
+      "precision@5": 0.195,
+      "numeric@5": 0.936
+     }
+    }
+   }
+  },
+  {
+   "model": "BAAI/bge-m3",
+   "chunking": "semantic-p80",
+   "header": false,
+   "chunks": 1733,
+   "dimensions": 1024,
+   "seconds": 1287.8,
+   "results": {
+    "en/all-companies": {
+     "hybrid": {
+      "recall@5": 0.682,
+      "recall@8": 0.818,
+      "precision@5": 0.186,
+      "numeric@5": 0.776
+     },
+     "dense": {
+      "recall@5": 0.705,
+      "recall@8": 0.75,
+      "precision@5": 0.177,
+      "numeric@5": 0.696
+     }
+    },
+    "en/one-company": {
+     "hybrid": {
+      "recall@5": 0.864,
+      "recall@8": 0.955,
+      "precision@5": 0.236,
+      "numeric@5": 0.928
+     },
+     "dense": {
+      "recall@5": 0.773,
+      "recall@8": 0.818,
+      "precision@5": 0.209,
+      "numeric@5": 0.76
+     }
+    },
+    "es/all-companies": {
+     "hybrid": {
+      "recall@5": 0.318,
+      "recall@8": 0.409,
+      "precision@5": 0.082,
+      "numeric@5": 0.432
+     },
+     "dense": {
+      "recall@5": 0.659,
+      "recall@8": 0.773,
+      "precision@5": 0.182,
+      "numeric@5": 0.672
+     }
+    },
+    "es/one-company": {
+     "hybrid": {
+      "recall@5": 0.432,
+      "recall@8": 0.591,
+      "precision@5": 0.123,
+      "numeric@5": 0.56
+     },
+     "dense": {
+      "recall@5": 0.727,
+      "recall@8": 0.818,
+      "precision@5": 0.214,
+      "numeric@5": 0.728
+     }
+    }
+   }
+  },
+  {
+   "model": "BAAI/bge-m3",
+   "chunking": "semantic-p80",
+   "header": true,
+   "chunks": 1733,
+   "dimensions": 1024,
+   "seconds": 1295.9,
+   "results": {
+    "en/all-companies": {
+     "hybrid": {
+      "recall@5": 0.795,
+      "recall@8": 0.864,
+      "precision@5": 0.227,
+      "numeric@5": 0.824
+     },
+     "dense": {
+      "recall@5": 0.841,
+      "recall@8": 0.864,
+      "precision@5": 0.282,
+      "numeric@5": 0.872
+     }
+    },
+    "en/one-company": {
+     "hybrid": {
+      "recall@5": 0.909,
+      "recall@8": 0.955,
+      "precision@5": 0.255,
+      "numeric@5": 0.904
+     },
+     "dense": {
+      "recall@5": 0.932,
+      "recall@8": 0.932,
+      "precision@5": 0.314,
+      "numeric@5": 0.976
+     }
+    },
+    "es/all-companies": {
+     "hybrid": {
+      "recall@5": 0.409,
+      "recall@8": 0.705,
+      "precision@5": 0.123,
+      "numeric@5": 0.712
+     },
+     "dense": {
+      "recall@5": 0.841,
+      "recall@8": 0.864,
+      "precision@5": 0.273,
+      "numeric@5": 0.864
+     }
+    },
+    "es/one-company": {
+     "hybrid": {
+      "recall@5": 0.659,
+      "recall@8": 0.795,
+      "precision@5": 0.191,
+      "numeric@5": 0.792
+     },
+     "dense": {
+      "recall@5": 0.932,
+      "recall@8": 0.932,
+      "precision@5": 0.3,
+      "numeric@5": 0.944
+     }
+    }
+   }
+  },
+  {
+   "model": "BAAI/bge-m3",
+   "chunking": "semantic-p95",
+   "header": false,
+   "chunks": 1133,
+   "dimensions": 1024,
+   "seconds": 1330.5,
+   "results": {
+    "en/all-companies": {
+     "hybrid": {
+      "recall@5": 0.75,
+      "recall@8": 0.795,
+      "precision@5": 0.186,
+      "numeric@5": 0.84
+     },
+     "dense": {
+      "recall@5": 0.614,
+      "recall@8": 0.727,
+      "precision@5": 0.155,
+      "numeric@5": 0.704
+     }
+    },
+    "en/one-company": {
+     "hybrid": {
+      "recall@5": 0.864,
+      "recall@8": 0.955,
+      "precision@5": 0.223,
+      "numeric@5": 0.928
+     },
+     "dense": {
+      "recall@5": 0.727,
+      "recall@8": 0.864,
+      "precision@5": 0.195,
+      "numeric@5": 0.8
+     }
+    },
+    "es/all-companies": {
+     "hybrid": {
+      "recall@5": 0.409,
+      "recall@8": 0.455,
+      "precision@5": 0.105,
+      "numeric@5": 0.512
+     },
+     "dense": {
+      "recall@5": 0.682,
+      "recall@8": 0.727,
+      "precision@5": 0.173,
+      "numeric@5": 0.824
+     }
+    },
+    "es/one-company": {
+     "hybrid": {
+      "recall@5": 0.545,
+      "recall@8": 0.636,
+      "precision@5": 0.136,
+      "numeric@5": 0.648
+     },
+     "dense": {
+      "recall@5": 0.773,
+      "recall@8": 0.818,
+      "precision@5": 0.2,
+      "numeric@5": 0.84
+     }
+    }
+   }
+  },
+  {
+   "model": "BAAI/bge-m3",
+   "chunking": "semantic-p95",
+   "header": true,
+   "chunks": 1133,
+   "dimensions": 1024,
+   "seconds": 1340.0,
+   "results": {
+    "en/all-companies": {
+     "hybrid": {
+      "recall@5": 0.818,
+      "recall@8": 0.886,
+      "precision@5": 0.236,
+      "numeric@5": 0.912
+     },
+     "dense": {
+      "recall@5": 0.795,
+      "recall@8": 0.886,
+      "precision@5": 0.227,
+      "numeric@5": 0.856
+     }
+    },
+    "en/one-company": {
+     "hybrid": {
+      "recall@5": 0.886,
+      "recall@8": 0.977,
+      "precision@5": 0.259,
+      "numeric@5": 0.936
+     },
+     "dense": {
+      "recall@5": 0.886,
+      "recall@8": 0.977,
+      "precision@5": 0.264,
+      "numeric@5": 0.96
+     }
+    },
+    "es/all-companies": {
+     "hybrid": {
+      "recall@5": 0.5,
+      "recall@8": 0.682,
+      "precision@5": 0.136,
+      "numeric@5": 0.64
+     },
+     "dense": {
+      "recall@5": 0.795,
+      "recall@8": 0.864,
+      "precision@5": 0.223,
+      "numeric@5": 0.832
+     }
+    },
+    "es/one-company": {
+     "hybrid": {
+      "recall@5": 0.705,
+      "recall@8": 0.864,
+      "precision@5": 0.186,
+      "numeric@5": 0.856
+     },
+     "dense": {
+      "recall@5": 0.864,
+      "recall@8": 0.909,
+      "precision@5": 0.241,
+      "numeric@5": 0.912
+     }
+    }
+   }
+  },
+  {
+   "model": "Qwen/Qwen3-Embedding-0.6B",
+   "chunking": "fixed-300",
+   "header": false,
+   "chunks": 1218,
+   "dimensions": 1024,
+   "seconds": 779.2,
+   "results": {
+    "en/all-companies": {
+     "hybrid": {
+      "recall@5": 0.75,
+      "recall@8": 0.795,
+      "precision@5": 0.214,
+      "numeric@5": 0.88
+     },
+     "dense": {
+      "recall@5": 0.682,
+      "recall@8": 0.773,
+      "precision@5": 0.186,
+      "numeric@5": 0.816
+     }
+    },
+    "en/one-company": {
+     "hybrid": {
+      "recall@5": 0.864,
+      "recall@8": 0.909,
+      "precision@5": 0.273,
+      "numeric@5": 0.936
+     },
+     "dense": {
+      "recall@5": 0.795,
+      "recall@8": 0.818,
+      "precision@5": 0.227,
+      "numeric@5": 0.912
+     }
+    },
+    "es/all-companies": {
+     "hybrid": {
+      "recall@5": 0.455,
+      "recall@8": 0.545,
+      "precision@5": 0.105,
+      "numeric@5": 0.552
+     },
+     "dense": {
+      "recall@5": 0.705,
+      "recall@8": 0.75,
+      "precision@5": 0.195,
+      "numeric@5": 0.824
+     }
+    },
+    "es/one-company": {
+     "hybrid": {
+      "recall@5": 0.659,
+      "recall@8": 0.727,
+      "precision@5": 0.15,
+      "numeric@5": 0.784
+     },
+     "dense": {
+      "recall@5": 0.773,
+      "recall@8": 0.841,
+      "precision@5": 0.223,
+      "numeric@5": 0.832
+     }
+    }
+   }
+  },
+  {
+   "model": "Qwen/Qwen3-Embedding-0.6B",
+   "chunking": "fixed-300",
+   "header": true,
+   "chunks": 1218,
+   "dimensions": 1024,
+   "seconds": 806.8,
+   "results": {
+    "en/all-companies": {
+     "hybrid": {
+      "recall@5": 0.886,
+      "recall@8": 0.886,
+      "precision@5": 0.282,
+      "numeric@5": 0.928
+     },
+     "dense": {
+      "recall@5": 0.864,
+      "recall@8": 0.886,
+      "precision@5": 0.277,
+      "numeric@5": 0.92
+     }
+    },
+    "en/one-company": {
+     "hybrid": {
+      "recall@5": 0.932,
+      "recall@8": 0.977,
+      "precision@5": 0.327,
+      "numeric@5": 0.968
+     },
+     "dense": {
+      "recall@5": 0.864,
+      "recall@8": 0.886,
+      "precision@5": 0.286,
+      "numeric@5": 0.936
+     }
+    },
+    "es/all-companies": {
+     "hybrid": {
+      "recall@5": 0.545,
+      "recall@8": 0.682,
+      "precision@5": 0.141,
+      "numeric@5": 0.64
+     },
+     "dense": {
+      "recall@5": 0.75,
+      "recall@8": 0.841,
+      "precision@5": 0.264,
+      "numeric@5": 0.888
+     }
+    },
+    "es/one-company": {
+     "hybrid": {
+      "recall@5": 0.727,
+      "recall@8": 0.773,
+      "precision@5": 0.186,
+      "numeric@5": 0.864
+     },
+     "dense": {
+      "recall@5": 0.841,
+      "recall@8": 0.909,
+      "precision@5": 0.286,
+      "numeric@5": 0.912
+     }
+    }
+   }
+  },
+  {
+   "model": "Qwen/Qwen3-Embedding-0.6B",
+   "chunking": "fixed-500",
+   "header": false,
+   "chunks": 819,
+   "dimensions": 1024,
+   "seconds": 823.5,
+   "results": {
+    "en/all-companies": {
+     "hybrid": {
+      "recall@5": 0.773,
+      "recall@8": 0.818,
+      "precision@5": 0.182,
+      "numeric@5": 0.84
+     },
+     "dense": {
+      "recall@5": 0.705,
+      "recall@8": 0.75,
+      "precision@5": 0.173,
+      "numeric@5": 0.792
+     }
+    },
+    "en/one-company": {
+     "hybrid": {
+      "recall@5": 0.864,
+      "recall@8": 0.909,
+      "precision@5": 0.223,
+      "numeric@5": 0.88
+     },
+     "dense": {
+      "recall@5": 0.795,
+      "recall@8": 0.818,
+      "precision@5": 0.205,
+      "numeric@5": 0.888
+     }
+    },
+    "es/all-companies": {
+     "hybrid": {
+      "recall@5": 0.432,
+      "recall@8": 0.523,
+      "precision@5": 0.086,
+      "numeric@5": 0.608
+     },
+     "dense": {
+      "recall@5": 0.75,
+      "recall@8": 0.75,
+      "precision@5": 0.177,
+      "numeric@5": 0.856
+     }
+    },
+    "es/one-company": {
+     "hybrid": {
+      "recall@5": 0.636,
+      "recall@8": 0.773,
+      "precision@5": 0.141,
+      "numeric@5": 0.792
+     },
+     "dense": {
+      "recall@5": 0.818,
+      "recall@8": 0.818,
+      "precision@5": 0.205,
+      "numeric@5": 0.92
+     }
+    }
+   }
+  },
+  {
+   "model": "Qwen/Qwen3-Embedding-0.6B",
+   "chunking": "fixed-500",
+   "header": true,
+   "chunks": 819,
+   "dimensions": 1024,
+   "seconds": 873.0,
+   "results": {
+    "en/all-companies": {
+     "hybrid": {
+      "recall@5": 0.864,
+      "recall@8": 0.909,
+      "precision@5": 0.232,
+      "numeric@5": 0.92
+     },
+     "dense": {
+      "recall@5": 0.841,
+      "recall@8": 0.864,
+      "precision@5": 0.241,
+      "numeric@5": 0.888
+     }
+    },
+    "en/one-company": {
+     "hybrid": {
+      "recall@5": 0.864,
+      "recall@8": 0.932,
+      "precision@5": 0.25,
+      "numeric@5": 0.904
+     },
+     "dense": {
+      "recall@5": 0.864,
+      "recall@8": 0.886,
+      "precision@5": 0.25,
+      "numeric@5": 0.888
+     }
+    },
+    "es/all-companies": {
+     "hybrid": {
+      "recall@5": 0.477,
+      "recall@8": 0.614,
+      "precision@5": 0.105,
+      "numeric@5": 0.632
+     },
+     "dense": {
+      "recall@5": 0.773,
+      "recall@8": 0.841,
+      "precision@5": 0.218,
+      "numeric@5": 0.864
+     }
+    },
+    "es/one-company": {
+     "hybrid": {
+      "recall@5": 0.773,
+      "recall@8": 0.795,
+      "precision@5": 0.182,
+      "numeric@5": 0.872
+     },
+     "dense": {
+      "recall@5": 0.841,
+      "recall@8": 0.886,
+      "precision@5": 0.236,
+      "numeric@5": 0.888
+     }
+    }
+   }
+  },
+  {
+   "model": "Qwen/Qwen3-Embedding-0.6B",
+   "chunking": "fixed-800",
+   "header": false,
+   "chunks": 615,
+   "dimensions": 1024,
+   "seconds": 853.4,
+   "results": {
+    "en/all-companies": {
+     "hybrid": {
+      "recall@5": 0.773,
+      "recall@8": 0.864,
+      "precision@5": 0.164,
+      "numeric@5": 0.896
+     },
+     "dense": {
+      "recall@5": 0.75,
+      "recall@8": 0.795,
+      "precision@5": 0.168,
+      "numeric@5": 0.864
+     }
+    },
+    "en/one-company": {
+     "hybrid": {
+      "recall@5": 0.886,
+      "recall@8": 0.977,
+      "precision@5": 0.223,
+      "numeric@5": 0.96
+     },
+     "dense": {
+      "recall@5": 0.795,
+      "recall@8": 0.818,
+      "precision@5": 0.195,
+      "numeric@5": 0.944
+     }
+    },
+    "es/all-companies": {
+     "hybrid": {
+      "recall@5": 0.409,
+      "recall@8": 0.477,
+      "precision@5": 0.086,
+      "numeric@5": 0.6
+     },
+     "dense": {
+      "recall@5": 0.75,
+      "recall@8": 0.795,
+      "precision@5": 0.173,
+      "numeric@5": 0.912
+     }
+    },
+    "es/one-company": {
+     "hybrid": {
+      "recall@5": 0.636,
+      "recall@8": 0.75,
+      "precision@5": 0.136,
+      "numeric@5": 0.808
+     },
+     "dense": {
+      "recall@5": 0.818,
+      "recall@8": 0.841,
+      "precision@5": 0.2,
+      "numeric@5": 0.944
+     }
+    }
+   }
+  },
+  {
+   "model": "Qwen/Qwen3-Embedding-0.6B",
+   "chunking": "fixed-800",
+   "header": true,
+   "chunks": 615,
+   "dimensions": 1024,
+   "seconds": 860.6,
+   "results": {
+    "en/all-companies": {
+     "hybrid": {
+      "recall@5": 0.841,
+      "recall@8": 0.932,
+      "precision@5": 0.223,
+      "numeric@5": 0.928
+     },
+     "dense": {
+      "recall@5": 0.841,
+      "recall@8": 0.864,
+      "precision@5": 0.232,
+      "numeric@5": 0.888
+     }
+    },
+    "en/one-company": {
+     "hybrid": {
+      "recall@5": 0.955,
+      "recall@8": 1.0,
+      "precision@5": 0.264,
+      "numeric@5": 0.968
+     },
+     "dense": {
+      "recall@5": 0.886,
+      "recall@8": 0.886,
+      "precision@5": 0.25,
+      "numeric@5": 0.952
+     }
+    },
+    "es/all-companies": {
+     "hybrid": {
+      "recall@5": 0.5,
+      "recall@8": 0.545,
+      "precision@5": 0.109,
+      "numeric@5": 0.64
+     },
+     "dense": {
+      "recall@5": 0.818,
+      "recall@8": 0.841,
+      "precision@5": 0.209,
+      "numeric@5": 0.912
+     }
+    },
+    "es/one-company": {
+     "hybrid": {
+      "recall@5": 0.75,
+      "recall@8": 0.795,
+      "precision@5": 0.182,
+      "numeric@5": 0.848
+     },
+     "dense": {
+      "recall@5": 0.841,
+      "recall@8": 0.909,
+      "precision@5": 0.227,
+      "numeric@5": 0.952
+     }
+    }
+   }
+  },
+  {
+   "model": "Qwen/Qwen3-Embedding-0.6B",
+   "chunking": "semantic-p80",
+   "header": false,
+   "chunks": 1714,
+   "dimensions": 1024,
+   "seconds": 2293.3,
+   "results": {
+    "en/all-companies": {
+     "hybrid": {
+      "recall@5": 0.727,
+      "recall@8": 0.841,
+      "precision@5": 0.168,
+      "numeric@5": 0.8
+     },
+     "dense": {
+      "recall@5": 0.727,
+      "recall@8": 0.75,
+      "precision@5": 0.186,
+      "numeric@5": 0.752
+     }
+    },
+    "en/one-company": {
+     "hybrid": {
+      "recall@5": 0.841,
+      "recall@8": 0.886,
+      "precision@5": 0.255,
+      "numeric@5": 0.896
+     },
+     "dense": {
+      "recall@5": 0.773,
+      "recall@8": 0.818,
+      "precision@5": 0.205,
+      "numeric@5": 0.768
+     }
+    },
+    "es/all-companies": {
+     "hybrid": {
+      "recall@5": 0.386,
+      "recall@8": 0.5,
+      "precision@5": 0.086,
+      "numeric@5": 0.424
+     },
+     "dense": {
+      "recall@5": 0.636,
+      "recall@8": 0.75,
+      "precision@5": 0.173,
+      "numeric@5": 0.728
+     }
+    },
+    "es/one-company": {
+     "hybrid": {
+      "recall@5": 0.614,
+      "recall@8": 0.705,
+      "precision@5": 0.15,
+      "numeric@5": 0.672
+     },
+     "dense": {
+      "recall@5": 0.705,
+      "recall@8": 0.818,
+      "precision@5": 0.205,
+      "numeric@5": 0.776
+     }
+    }
+   }
+  },
+  {
+   "model": "Qwen/Qwen3-Embedding-0.6B",
+   "chunking": "semantic-p80",
+   "header": true,
+   "chunks": 1714,
+   "dimensions": 1024,
+   "seconds": 2334.1,
+   "results": {
+    "en/all-companies": {
+     "hybrid": {
+      "recall@5": 0.818,
+      "recall@8": 0.841,
+      "precision@5": 0.25,
+      "numeric@5": 0.888
+     },
+     "dense": {
+      "recall@5": 0.864,
+      "recall@8": 0.886,
+      "precision@5": 0.259,
+      "numeric@5": 0.872
+     }
+    },
+    "en/one-company": {
+     "hybrid": {
+      "recall@5": 0.841,
+      "recall@8": 0.886,
+      "precision@5": 0.277,
+      "numeric@5": 0.92
+     },
+     "dense": {
+      "recall@5": 0.886,
+      "recall@8": 0.909,
+      "precision@5": 0.277,
+      "numeric@5": 0.888
+     }
+    },
+    "es/all-companies": {
+     "hybrid": {
+      "recall@5": 0.636,
+      "recall@8": 0.705,
+      "precision@5": 0.173,
+      "numeric@5": 0.744
+     },
+     "dense": {
+      "recall@5": 0.75,
+      "recall@8": 0.773,
+      "precision@5": 0.264,
+      "numeric@5": 0.824
+     }
+    },
+    "es/one-company": {
+     "hybrid": {
+      "recall@5": 0.75,
+      "recall@8": 0.773,
+      "precision@5": 0.218,
+      "numeric@5": 0.872
+     },
+     "dense": {
+      "recall@5": 0.818,
+      "recall@8": 0.841,
+      "precision@5": 0.286,
+      "numeric@5": 0.856
+     }
+    }
+   }
+  },
+  {
+   "model": "Qwen/Qwen3-Embedding-0.6B",
+   "chunking": "semantic-p95",
+   "header": false,
+   "chunks": 1146,
+   "dimensions": 1024,
+   "seconds": 2339.5,
+   "results": {
+    "en/all-companies": {
+     "hybrid": {
+      "recall@5": 0.705,
+      "recall@8": 0.795,
+      "precision@5": 0.164,
+      "numeric@5": 0.84
+     },
+     "dense": {
+      "recall@5": 0.727,
+      "recall@8": 0.75,
+      "precision@5": 0.182,
+      "numeric@5": 0.784
+     }
+    },
+    "en/one-company": {
+     "hybrid": {
+      "recall@5": 0.818,
+      "recall@8": 0.841,
+      "precision@5": 0.232,
+      "numeric@5": 0.928
+     },
+     "dense": {
+      "recall@5": 0.773,
+      "recall@8": 0.841,
+      "precision@5": 0.2,
+      "numeric@5": 0.824
+     }
+    },
+    "es/all-companies": {
+     "hybrid": {
+      "recall@5": 0.364,
+      "recall@8": 0.5,
+      "precision@5": 0.086,
+      "numeric@5": 0.528
+     },
+     "dense": {
+      "recall@5": 0.659,
+      "recall@8": 0.75,
+      "precision@5": 0.164,
+      "numeric@5": 0.8
+     }
+    },
+    "es/one-company": {
+     "hybrid": {
+      "recall@5": 0.568,
+      "recall@8": 0.682,
+      "precision@5": 0.136,
+      "numeric@5": 0.736
+     },
+     "dense": {
+      "recall@5": 0.727,
+      "recall@8": 0.795,
+      "precision@5": 0.186,
+      "numeric@5": 0.84
+     }
+    }
+   }
+  },
+  {
+   "model": "Qwen/Qwen3-Embedding-0.6B",
+   "chunking": "semantic-p95",
+   "header": true,
+   "chunks": 1146,
+   "dimensions": 1024,
+   "seconds": 2345.1,
+   "results": {
+    "en/all-companies": {
+     "hybrid": {
+      "recall@5": 0.818,
+      "recall@8": 0.886,
+      "precision@5": 0.236,
+      "numeric@5": 0.904
+     },
+     "dense": {
+      "recall@5": 0.841,
+      "recall@8": 0.886,
+      "precision@5": 0.25,
+      "numeric@5": 0.912
+     }
+    },
+    "en/one-company": {
+     "hybrid": {
+      "recall@5": 0.841,
+      "recall@8": 0.955,
+      "precision@5": 0.268,
+      "numeric@5": 0.952
+     },
+     "dense": {
+      "recall@5": 0.864,
+      "recall@8": 0.886,
+      "precision@5": 0.264,
+      "numeric@5": 0.928
+     }
+    },
+    "es/all-companies": {
+     "hybrid": {
+      "recall@5": 0.545,
+      "recall@8": 0.727,
+      "precision@5": 0.132,
+      "numeric@5": 0.696
+     },
+     "dense": {
+      "recall@5": 0.75,
+      "recall@8": 0.864,
+      "precision@5": 0.232,
+      "numeric@5": 0.904
+     }
+    },
+    "es/one-company": {
+     "hybrid": {
+      "recall@5": 0.75,
+      "recall@8": 0.795,
+      "precision@5": 0.2,
+      "numeric@5": 0.832
+     },
+     "dense": {
+      "recall@5": 0.773,
+      "recall@8": 0.886,
+      "precision@5": 0.25,
+      "numeric@5": 0.904
+     }
+    }
+   }
+  },
+  {
+   "model": "microsoft/harrier-oss-v1-0.6b",
+   "chunking": "fixed-300",
+   "header": false,
+   "chunks": 1218,
+   "dimensions": 1024,
+   "seconds": 768.1,
+   "results": {
+    "en/all-companies": {
+     "hybrid": {
+      "recall@5": 0.818,
+      "recall@8": 0.841,
+      "precision@5": 0.236,
+      "numeric@5": 0.912
+     },
+     "dense": {
+      "recall@5": 0.773,
+      "recall@8": 0.841,
+      "precision@5": 0.205,
+      "numeric@5": 0.84
+     }
+    },
+    "en/one-company": {
+     "hybrid": {
+      "recall@5": 0.909,
+      "recall@8": 0.932,
+      "precision@5": 0.268,
+      "numeric@5": 0.944
+     },
+     "dense": {
+      "recall@5": 0.841,
+      "recall@8": 0.909,
+      "precision@5": 0.223,
+      "numeric@5": 0.88
+     }
+    },
+    "es/all-companies": {
+     "hybrid": {
+      "recall@5": 0.455,
+      "recall@8": 0.568,
+      "precision@5": 0.105,
+      "numeric@5": 0.528
+     },
+     "dense": {
+      "recall@5": 0.727,
+      "recall@8": 0.795,
+      "precision@5": 0.2,
+      "numeric@5": 0.84
+     }
+    },
+    "es/one-company": {
+     "hybrid": {
+      "recall@5": 0.591,
+      "recall@8": 0.705,
+      "precision@5": 0.15,
+      "numeric@5": 0.776
+     },
+     "dense": {
+      "recall@5": 0.795,
+      "recall@8": 0.841,
+      "precision@5": 0.223,
+      "numeric@5": 0.856
+     }
+    }
+   }
+  },
+  {
+   "model": "microsoft/harrier-oss-v1-0.6b",
+   "chunking": "fixed-300",
+   "header": true,
+   "chunks": 1218,
+   "dimensions": 1024,
+   "seconds": 749.2,
+   "results": {
+    "en/all-companies": {
+     "hybrid": {
+      "recall@5": 0.795,
+      "recall@8": 0.841,
+      "precision@5": 0.268,
+      "numeric@5": 0.928
+     },
+     "dense": {
+      "recall@5": 0.795,
+      "recall@8": 0.886,
+      "precision@5": 0.264,
+      "numeric@5": 0.856
+     }
+    },
+    "en/one-company": {
+     "hybrid": {
+      "recall@5": 0.886,
+      "recall@8": 0.909,
+      "precision@5": 0.295,
+      "numeric@5": 0.976
+     },
+     "dense": {
+      "recall@5": 0.841,
+      "recall@8": 0.909,
+      "precision@5": 0.282,
+      "numeric@5": 0.912
+     }
+    },
+    "es/all-companies": {
+     "hybrid": {
+      "recall@5": 0.523,
+      "recall@8": 0.636,
+      "precision@5": 0.159,
+      "numeric@5": 0.632
+     },
+     "dense": {
+      "recall@5": 0.841,
+      "recall@8": 0.886,
+      "precision@5": 0.264,
+      "numeric@5": 0.912
+     }
+    },
+    "es/one-company": {
+     "hybrid": {
+      "recall@5": 0.659,
+      "recall@8": 0.75,
+      "precision@5": 0.205,
+      "numeric@5": 0.864
+     },
+     "dense": {
+      "recall@5": 0.864,
+      "recall@8": 0.886,
+      "precision@5": 0.286,
+      "numeric@5": 0.936
+     }
+    }
+   }
+  },
+  {
+   "model": "microsoft/harrier-oss-v1-0.6b",
+   "chunking": "fixed-500",
+   "header": false,
+   "chunks": 819,
+   "dimensions": 1024,
+   "seconds": 736.4,
+   "results": {
+    "en/all-companies": {
+     "hybrid": {
+      "recall@5": 0.727,
+      "recall@8": 0.864,
+      "precision@5": 0.177,
+      "numeric@5": 0.84
+     },
+     "dense": {
+      "recall@5": 0.75,
+      "recall@8": 0.795,
+      "precision@5": 0.164,
+      "numeric@5": 0.808
+     }
+    },
+    "en/one-company": {
+     "hybrid": {
+      "recall@5": 0.886,
+      "recall@8": 0.909,
+      "precision@5": 0.227,
+      "numeric@5": 0.896
+     },
+     "dense": {
+      "recall@5": 0.818,
+      "recall@8": 0.864,
+      "precision@5": 0.182,
+      "numeric@5": 0.84
+     }
+    },
+    "es/all-companies": {
+     "hybrid": {
+      "recall@5": 0.5,
+      "recall@8": 0.523,
+      "precision@5": 0.109,
+      "numeric@5": 0.584
+     },
+     "dense": {
+      "recall@5": 0.659,
+      "recall@8": 0.75,
+      "precision@5": 0.141,
+      "numeric@5": 0.832
+     }
+    },
+    "es/one-company": {
+     "hybrid": {
+      "recall@5": 0.614,
+      "recall@8": 0.705,
+      "precision@5": 0.136,
+      "numeric@5": 0.744
+     },
+     "dense": {
+      "recall@5": 0.727,
+      "recall@8": 0.818,
+      "precision@5": 0.159,
+      "numeric@5": 0.848
+     }
+    }
+   }
+  },
+  {
+   "model": "microsoft/harrier-oss-v1-0.6b",
+   "chunking": "fixed-500",
+   "header": true,
+   "chunks": 819,
+   "dimensions": 1024,
+   "seconds": 753.5,
+   "results": {
+    "en/all-companies": {
+     "hybrid": {
+      "recall@5": 0.75,
+      "recall@8": 0.864,
+      "precision@5": 0.214,
+      "numeric@5": 0.888
+     },
+     "dense": {
+      "recall@5": 0.795,
+      "recall@8": 0.886,
+      "precision@5": 0.209,
+      "numeric@5": 0.912
+     }
+    },
+    "en/one-company": {
+     "hybrid": {
+      "recall@5": 0.864,
+      "recall@8": 0.955,
+      "precision@5": 0.232,
+      "numeric@5": 0.888
+     },
+     "dense": {
+      "recall@5": 0.864,
+      "recall@8": 0.886,
+      "precision@5": 0.227,
+      "numeric@5": 0.92
+     }
+    },
+    "es/all-companies": {
+     "hybrid": {
+      "recall@5": 0.5,
+      "recall@8": 0.705,
+      "precision@5": 0.127,
+      "numeric@5": 0.616
+     },
+     "dense": {
+      "recall@5": 0.841,
+      "recall@8": 0.864,
+      "precision@5": 0.227,
+      "numeric@5": 0.92
+     }
+    },
+    "es/one-company": {
+     "hybrid": {
+      "recall@5": 0.705,
+      "recall@8": 0.818,
+      "precision@5": 0.177,
+      "numeric@5": 0.832
+     },
+     "dense": {
+      "recall@5": 0.886,
+      "recall@8": 0.886,
+      "precision@5": 0.241,
+      "numeric@5": 0.96
+     }
+    }
+   }
+  },
+  {
+   "model": "microsoft/harrier-oss-v1-0.6b",
+   "chunking": "fixed-800",
+   "header": false,
+   "chunks": 615,
+   "dimensions": 1024,
+   "seconds": 755.9,
+   "results": {
+    "en/all-companies": {
+     "hybrid": {
+      "recall@5": 0.682,
+      "recall@8": 0.864,
+      "precision@5": 0.155,
+      "numeric@5": 0.84
+     },
+     "dense": {
+      "recall@5": 0.75,
+      "recall@8": 0.795,
+      "precision@5": 0.164,
+      "numeric@5": 0.824
+     }
+    },
+    "en/one-company": {
+     "hybrid": {
+      "recall@5": 0.841,
+      "recall@8": 0.909,
+      "precision@5": 0.218,
+      "numeric@5": 0.856
+     },
+     "dense": {
+      "recall@5": 0.795,
+      "recall@8": 0.909,
+      "precision@5": 0.177,
+      "numeric@5": 0.848
+     }
+    },
+    "es/all-companies": {
+     "hybrid": {
+      "recall@5": 0.432,
+      "recall@8": 0.5,
+      "precision@5": 0.105,
+      "numeric@5": 0.6
+     },
+     "dense": {
+      "recall@5": 0.682,
+      "recall@8": 0.773,
+      "precision@5": 0.155,
+      "numeric@5": 0.84
+     }
+    },
+    "es/one-company": {
+     "hybrid": {
+      "recall@5": 0.523,
+      "recall@8": 0.727,
+      "precision@5": 0.127,
+      "numeric@5": 0.752
+     },
+     "dense": {
+      "recall@5": 0.773,
+      "recall@8": 0.864,
+      "precision@5": 0.182,
+      "numeric@5": 0.904
+     }
+    }
+   }
+  },
+  {
+   "model": "microsoft/harrier-oss-v1-0.6b",
+   "chunking": "fixed-800",
+   "header": true,
+   "chunks": 615,
+   "dimensions": 1024,
+   "seconds": 763.5,
+   "results": {
+    "en/all-companies": {
+     "hybrid": {
+      "recall@5": 0.773,
+      "recall@8": 0.886,
+      "precision@5": 0.195,
+      "numeric@5": 0.864
+     },
+     "dense": {
+      "recall@5": 0.818,
+      "recall@8": 0.864,
+      "precision@5": 0.191,
+      "numeric@5": 0.92
+     }
+    },
+    "en/one-company": {
+     "hybrid": {
+      "recall@5": 0.864,
+      "recall@8": 0.932,
+      "precision@5": 0.232,
+      "numeric@5": 0.888
+     },
+     "dense": {
+      "recall@5": 0.864,
+      "recall@8": 0.886,
+      "precision@5": 0.214,
+      "numeric@5": 0.976
+     }
+    },
+    "es/all-companies": {
+     "hybrid": {
+      "recall@5": 0.477,
+      "recall@8": 0.568,
+      "precision@5": 0.118,
+      "numeric@5": 0.616
+     },
+     "dense": {
+      "recall@5": 0.841,
+      "recall@8": 0.886,
+      "precision@5": 0.209,
+      "numeric@5": 0.976
+     }
+    },
+    "es/one-company": {
+     "hybrid": {
+      "recall@5": 0.682,
+      "recall@8": 0.75,
+      "precision@5": 0.164,
+      "numeric@5": 0.888
+     },
+     "dense": {
+      "recall@5": 0.864,
+      "recall@8": 0.886,
+      "precision@5": 0.214,
+      "numeric@5": 0.976
+     }
+    }
+   }
+  },
+  {
+   "model": "microsoft/harrier-oss-v1-0.6b",
+   "chunking": "semantic-p80",
+   "header": false,
+   "chunks": 1713,
+   "dimensions": 1024,
+   "seconds": 2013.3,
+   "results": {
+    "en/all-companies": {
+     "hybrid": {
+      "recall@5": 0.705,
+      "recall@8": 0.818,
+      "precision@5": 0.191,
+      "numeric@5": 0.808
+     },
+     "dense": {
+      "recall@5": 0.773,
+      "recall@8": 0.818,
+      "precision@5": 0.2,
+      "numeric@5": 0.744
+     }
+    },
+    "en/one-company": {
+     "hybrid": {
+      "recall@5": 0.818,
+      "recall@8": 0.932,
+      "precision@5": 0.255,
+      "numeric@5": 0.912
+     },
+     "dense": {
+      "recall@5": 0.795,
+      "recall@8": 0.909,
+      "precision@5": 0.223,
+      "numeric@5": 0.76
+     }
+    },
+    "es/all-companies": {
+     "hybrid": {
+      "recall@5": 0.455,
+      "recall@8": 0.591,
+      "precision@5": 0.109,
+      "numeric@5": 0.528
+     },
+     "dense": {
+      "recall@5": 0.727,
+      "recall@8": 0.773,
+      "precision@5": 0.2,
+      "numeric@5": 0.72
+     }
+    },
+    "es/one-company": {
+     "hybrid": {
+      "recall@5": 0.523,
+      "recall@8": 0.636,
+      "precision@5": 0.141,
+      "numeric@5": 0.584
+     },
+     "dense": {
+      "recall@5": 0.75,
+      "recall@8": 0.841,
+      "precision@5": 0.209,
+      "numeric@5": 0.744
+     }
+    }
+   }
+  },
+  {
+   "model": "microsoft/harrier-oss-v1-0.6b",
+   "chunking": "semantic-p80",
+   "header": true,
+   "chunks": 1713,
+   "dimensions": 1024,
+   "seconds": 2026.5,
+   "results": {
+    "en/all-companies": {
+     "hybrid": {
+      "recall@5": 0.795,
+      "recall@8": 0.841,
+      "precision@5": 0.241,
+      "numeric@5": 0.856
+     },
+     "dense": {
+      "recall@5": 0.841,
+      "recall@8": 0.909,
+      "precision@5": 0.277,
+      "numeric@5": 0.904
+     }
+    },
+    "en/one-company": {
+     "hybrid": {
+      "recall@5": 0.864,
+      "recall@8": 0.955,
+      "precision@5": 0.286,
+      "numeric@5": 0.928
+     },
+     "dense": {
+      "recall@5": 0.841,
+      "recall@8": 0.932,
+      "precision@5": 0.291,
+      "numeric@5": 0.944
+     }
+    },
+    "es/all-companies": {
+     "hybrid": {
+      "recall@5": 0.523,
+      "recall@8": 0.75,
+      "precision@5": 0.15,
+      "numeric@5": 0.752
+     },
+     "dense": {
+      "recall@5": 0.864,
+      "recall@8": 0.909,
+      "precision@5": 0.282,
+      "numeric@5": 0.912
+     }
+    },
+    "es/one-company": {
+     "hybrid": {
+      "recall@5": 0.727,
+      "recall@8": 0.795,
+      "precision@5": 0.209,
+      "numeric@5": 0.824
+     },
+     "dense": {
+      "recall@5": 0.864,
+      "recall@8": 0.909,
+      "precision@5": 0.291,
+      "numeric@5": 0.936
+     }
+    }
+   }
+  },
+  {
+   "model": "microsoft/harrier-oss-v1-0.6b",
+   "chunking": "semantic-p95",
+   "header": false,
+   "chunks": 1133,
+   "dimensions": 1024,
+   "seconds": 2035.2,
+   "results": {
+    "en/all-companies": {
+     "hybrid": {
+      "recall@5": 0.75,
+      "recall@8": 0.864,
+      "precision@5": 0.191,
+      "numeric@5": 0.896
+     },
+     "dense": {
+      "recall@5": 0.705,
+      "recall@8": 0.75,
+      "precision@5": 0.191,
+      "numeric@5": 0.768
+     }
+    },
+    "en/one-company": {
+     "hybrid": {
+      "recall@5": 0.864,
+      "recall@8": 0.909,
+      "precision@5": 0.25,
+      "numeric@5": 0.912
+     },
+     "dense": {
+      "recall@5": 0.75,
+      "recall@8": 0.864,
+      "precision@5": 0.205,
+      "numeric@5": 0.8
+     }
+    },
+    "es/all-companies": {
+     "hybrid": {
+      "recall@5": 0.455,
+      "recall@8": 0.5,
+      "precision@5": 0.114,
+      "numeric@5": 0.544
+     },
+     "dense": {
+      "recall@5": 0.682,
+      "recall@8": 0.795,
+      "precision@5": 0.177,
+      "numeric@5": 0.728
+     }
+    },
+    "es/one-company": {
+     "hybrid": {
+      "recall@5": 0.591,
+      "recall@8": 0.682,
+      "precision@5": 0.15,
+      "numeric@5": 0.704
+     },
+     "dense": {
+      "recall@5": 0.795,
+      "recall@8": 0.818,
+      "precision@5": 0.205,
+      "numeric@5": 0.816
+     }
+    }
+   }
+  },
+  {
+   "model": "microsoft/harrier-oss-v1-0.6b",
+   "chunking": "semantic-p95",
+   "header": true,
+   "chunks": 1133,
+   "dimensions": 1024,
+   "seconds": 2048.3,
+   "results": {
+    "en/all-companies": {
+     "hybrid": {
+      "recall@5": 0.818,
+      "recall@8": 0.864,
+      "precision@5": 0.232,
+      "numeric@5": 0.92
+     },
+     "dense": {
+      "recall@5": 0.841,
+      "recall@8": 0.886,
+      "precision@5": 0.232,
+      "numeric@5": 0.872
+     }
+    },
+    "en/one-company": {
+     "hybrid": {
+      "recall@5": 0.886,
+      "recall@8": 0.886,
+      "precision@5": 0.268,
+      "numeric@5": 0.944
+     },
+     "dense": {
+      "recall@5": 0.864,
+      "recall@8": 0.886,
+      "precision@5": 0.245,
+      "numeric@5": 0.912
+     }
+    },
+    "es/all-companies": {
+     "hybrid": {
+      "recall@5": 0.636,
+      "recall@8": 0.727,
+      "precision@5": 0.173,
+      "numeric@5": 0.808
+     },
+     "dense": {
+      "recall@5": 0.864,
+      "recall@8": 0.886,
+      "precision@5": 0.259,
+      "numeric@5": 0.872
+     }
+    },
+    "es/one-company": {
+     "hybrid": {
+      "recall@5": 0.727,
+      "recall@8": 0.818,
+      "precision@5": 0.205,
+      "numeric@5": 0.856
+     },
+     "dense": {
+      "recall@5": 0.909,
+      "recall@8": 0.909,
+      "precision@5": 0.273,
+      "numeric@5": 0.936
+     }
+    }
+   }
+  },
+  {
+   "model": "openai:text-embedding-3-small",
+   "chunking": "fixed-300",
+   "header": false,
+   "chunks": 1218,
+   "dimensions": 1536,
+   "seconds": 16.6,
+   "results": {
+    "en/all-companies": {
+     "hybrid": {
+      "recall@5": 0.795,
+      "recall@8": 0.864,
+      "precision@5": 0.218,
+      "numeric@5": 0.88
+     },
+     "dense": {
+      "recall@5": 0.773,
+      "recall@8": 0.841,
+      "precision@5": 0.2,
+      "numeric@5": 0.88
+     }
+    },
+    "en/one-company": {
+     "hybrid": {
+      "recall@5": 0.864,
+      "recall@8": 0.955,
+      "precision@5": 0.273,
+      "numeric@5": 0.92
+     },
+     "dense": {
+      "recall@5": 0.818,
+      "recall@8": 0.841,
+      "precision@5": 0.227,
+      "numeric@5": 0.888
+     }
+    },
+    "es/all-companies": {
+     "hybrid": {
+      "recall@5": 0.455,
+      "recall@8": 0.568,
+      "precision@5": 0.105,
+      "numeric@5": 0.552
+     },
+     "dense": {
+      "recall@5": 0.75,
+      "recall@8": 0.795,
+      "precision@5": 0.177,
+      "numeric@5": 0.864
+     }
+    },
+    "es/one-company": {
+     "hybrid": {
+      "recall@5": 0.545,
+      "recall@8": 0.705,
+      "precision@5": 0.127,
+      "numeric@5": 0.544
+     },
+     "dense": {
+      "recall@5": 0.75,
+      "recall@8": 0.795,
+      "precision@5": 0.195,
+      "numeric@5": 0.888
+     }
+    }
+   }
+  },
+  {
+   "model": "openai:text-embedding-3-small",
+   "chunking": "fixed-300",
+   "header": true,
+   "chunks": 1218,
+   "dimensions": 1536,
+   "seconds": 10.0,
+   "results": {
+    "en/all-companies": {
+     "hybrid": {
+      "recall@5": 0.841,
+      "recall@8": 0.886,
+      "precision@5": 0.268,
+      "numeric@5": 0.896
+     },
+     "dense": {
+      "recall@5": 0.795,
+      "recall@8": 0.864,
+      "precision@5": 0.255,
+      "numeric@5": 0.824
+     }
+    },
+    "en/one-company": {
+     "hybrid": {
+      "recall@5": 0.932,
+      "recall@8": 0.955,
+      "precision@5": 0.309,
+      "numeric@5": 0.968
+     },
+     "dense": {
+      "recall@5": 0.864,
+      "recall@8": 0.932,
+      "precision@5": 0.273,
+      "numeric@5": 0.904
+     }
+    },
+    "es/all-companies": {
+     "hybrid": {
+      "recall@5": 0.523,
+      "recall@8": 0.682,
+      "precision@5": 0.141,
+      "numeric@5": 0.576
+     },
+     "dense": {
+      "recall@5": 0.795,
+      "recall@8": 0.841,
+      "precision@5": 0.259,
+      "numeric@5": 0.84
+     }
+    },
+    "es/one-company": {
+     "hybrid": {
+      "recall@5": 0.75,
+      "recall@8": 0.795,
+      "precision@5": 0.191,
+      "numeric@5": 0.808
+     },
+     "dense": {
+      "recall@5": 0.864,
+      "recall@8": 0.909,
+      "precision@5": 0.277,
+      "numeric@5": 0.92
+     }
+    }
+   }
+  },
+  {
+   "model": "openai:text-embedding-3-small",
+   "chunking": "fixed-500",
+   "header": false,
+   "chunks": 819,
+   "dimensions": 1536,
+   "seconds": 6.0,
+   "results": {
+    "en/all-companies": {
+     "hybrid": {
+      "recall@5": 0.75,
+      "recall@8": 0.864,
+      "precision@5": 0.191,
+      "numeric@5": 0.864
+     },
+     "dense": {
+      "recall@5": 0.75,
+      "recall@8": 0.818,
+      "precision@5": 0.168,
+      "numeric@5": 0.856
+     }
+    },
+    "en/one-company": {
+     "hybrid": {
+      "recall@5": 0.886,
+      "recall@8": 0.955,
+      "precision@5": 0.236,
+      "numeric@5": 0.928
+     },
+     "dense": {
+      "recall@5": 0.818,
+      "recall@8": 0.841,
+      "precision@5": 0.191,
+      "numeric@5": 0.912
+     }
+    },
+    "es/all-companies": {
+     "hybrid": {
+      "recall@5": 0.545,
+      "recall@8": 0.568,
+      "precision@5": 0.109,
+      "numeric@5": 0.608
+     },
+     "dense": {
+      "recall@5": 0.705,
+      "recall@8": 0.75,
+      "precision@5": 0.164,
+      "numeric@5": 0.792
+     }
+    },
+    "es/one-company": {
+     "hybrid": {
+      "recall@5": 0.568,
+      "recall@8": 0.727,
+      "precision@5": 0.132,
+      "numeric@5": 0.624
+     },
+     "dense": {
+      "recall@5": 0.773,
+      "recall@8": 0.795,
+      "precision@5": 0.186,
+      "numeric@5": 0.848
+     }
+    }
+   }
+  },
+  {
+   "model": "openai:text-embedding-3-small",
+   "chunking": "fixed-500",
+   "header": true,
+   "chunks": 819,
+   "dimensions": 1536,
+   "seconds": 6.1,
+   "results": {
+    "en/all-companies": {
+     "hybrid": {
+      "recall@5": 0.818,
+      "recall@8": 0.864,
+      "precision@5": 0.223,
+      "numeric@5": 0.912
+     },
+     "dense": {
+      "recall@5": 0.818,
+      "recall@8": 0.886,
+      "precision@5": 0.223,
+      "numeric@5": 0.888
+     }
+    },
+    "en/one-company": {
+     "hybrid": {
+      "recall@5": 0.932,
+      "recall@8": 0.955,
+      "precision@5": 0.25,
+      "numeric@5": 0.928
+     },
+     "dense": {
+      "recall@5": 0.909,
+      "recall@8": 0.932,
+      "precision@5": 0.241,
+      "numeric@5": 0.944
+     }
+    },
+    "es/all-companies": {
+     "hybrid": {
+      "recall@5": 0.545,
+      "recall@8": 0.659,
+      "precision@5": 0.132,
+      "numeric@5": 0.616
+     },
+     "dense": {
+      "recall@5": 0.75,
+      "recall@8": 0.818,
+      "precision@5": 0.214,
+      "numeric@5": 0.84
+     }
+    },
+    "es/one-company": {
+     "hybrid": {
+      "recall@5": 0.75,
+      "recall@8": 0.818,
+      "precision@5": 0.173,
+      "numeric@5": 0.832
+     },
+     "dense": {
+      "recall@5": 0.818,
+      "recall@8": 0.864,
+      "precision@5": 0.232,
+      "numeric@5": 0.888
+     }
+    }
+   }
+  },
+  {
+   "model": "openai:text-embedding-3-small",
+   "chunking": "fixed-800",
+   "header": false,
+   "chunks": 615,
+   "dimensions": 1536,
+   "seconds": 5.9,
+   "results": {
+    "en/all-companies": {
+     "hybrid": {
+      "recall@5": 0.727,
+      "recall@8": 0.818,
+      "precision@5": 0.173,
+      "numeric@5": 0.848
+     },
+     "dense": {
+      "recall@5": 0.773,
+      "recall@8": 0.795,
+      "precision@5": 0.173,
+      "numeric@5": 0.848
+     }
+    },
+    "en/one-company": {
+     "hybrid": {
+      "recall@5": 0.841,
+      "recall@8": 0.955,
+      "precision@5": 0.223,
+      "numeric@5": 0.912
+     },
+     "dense": {
+      "recall@5": 0.818,
+      "recall@8": 0.818,
+      "precision@5": 0.182,
+      "numeric@5": 0.904
+     }
+    },
+    "es/all-companies": {
+     "hybrid": {
+      "recall@5": 0.432,
+      "recall@8": 0.5,
+      "precision@5": 0.1,
+      "numeric@5": 0.592
+     },
+     "dense": {
+      "recall@5": 0.705,
+      "recall@8": 0.727,
+      "precision@5": 0.155,
+      "numeric@5": 0.792
+     }
+    },
+    "es/one-company": {
+     "hybrid": {
+      "recall@5": 0.523,
+      "recall@8": 0.705,
+      "precision@5": 0.127,
+      "numeric@5": 0.624
+     },
+     "dense": {
+      "recall@5": 0.75,
+      "recall@8": 0.795,
+      "precision@5": 0.168,
+      "numeric@5": 0.84
+     }
+    }
+   }
+  },
+  {
+   "model": "openai:text-embedding-3-small",
+   "chunking": "fixed-800",
+   "header": true,
+   "chunks": 615,
+   "dimensions": 1536,
+   "seconds": 5.5,
+   "results": {
+    "en/all-companies": {
+     "hybrid": {
+      "recall@5": 0.773,
+      "recall@8": 0.818,
+      "precision@5": 0.214,
+      "numeric@5": 0.896
+     },
+     "dense": {
+      "recall@5": 0.727,
+      "recall@8": 0.864,
+      "precision@5": 0.195,
+      "numeric@5": 0.872
+     }
+    },
+    "en/one-company": {
+     "hybrid": {
+      "recall@5": 0.909,
+      "recall@8": 0.909,
+      "precision@5": 0.245,
+      "numeric@5": 0.96
+     },
+     "dense": {
+      "recall@5": 0.841,
+      "recall@8": 0.909,
+      "precision@5": 0.218,
+      "numeric@5": 0.92
+     }
+    },
+    "es/all-companies": {
+     "hybrid": {
+      "recall@5": 0.477,
+      "recall@8": 0.591,
+      "precision@5": 0.114,
+      "numeric@5": 0.648
+     },
+     "dense": {
+      "recall@5": 0.75,
+      "recall@8": 0.818,
+      "precision@5": 0.2,
+      "numeric@5": 0.832
+     }
+    },
+    "es/one-company": {
+     "hybrid": {
+      "recall@5": 0.682,
+      "recall@8": 0.818,
+      "precision@5": 0.159,
+      "numeric@5": 0.8
+     },
+     "dense": {
+      "recall@5": 0.818,
+      "recall@8": 0.886,
+      "precision@5": 0.214,
+      "numeric@5": 0.912
+     }
+    }
+   }
+  }
+ ]
+}
