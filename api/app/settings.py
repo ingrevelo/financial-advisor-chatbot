@@ -34,6 +34,11 @@ class Settings(BaseSettings):
     request_timeout_s: PositiveInt = 60
     history_turns: NonNegativeInt = 5  # 0 = no history
 
+    # ---- Sessions ----
+    # true: /chat and /sessions/{id}/cancel need the bearer token of the auth service.
+    auth_required: bool = False
+    auth_jwt_secret: str = ""  # the auth service's AUTH_JWT_SECRET
+
     # ---- OpenAI ----
     openai_api_key: str = ""
     openai_embedding_model: str = "text-embedding-3-small"
@@ -60,6 +65,12 @@ class Settings(BaseSettings):
     def _real_mode_needs_openai(self) -> "Settings":
         if self.pipeline_mode == "real" and not self.openai_api_key:
             raise ValueError("OPENAI_API_KEY is required when PIPELINE_MODE=real")
+        return self
+
+    @model_validator(mode="after")
+    def _auth_needs_secret(self) -> "Settings":
+        if self.auth_required and not self.auth_jwt_secret:
+            raise ValueError("AUTH_JWT_SECRET is required when AUTH_REQUIRED=true")
         return self
 
 

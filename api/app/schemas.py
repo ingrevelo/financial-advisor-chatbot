@@ -118,6 +118,7 @@ class DoneEvent(BaseModel):
 
 ErrorCode = Literal[
     "invalid_request",
+    "unauthorized",
     "pipeline_unavailable",
     "upstream_rate_limited",
     "llm_error",
@@ -215,6 +216,10 @@ CHAT_RESPONSES = {
                 "example": SSE_EXAMPLE,
             }
         },
+    },
+    401: {
+        "description": "Missing, invalid or expired bearer token. Only when `AUTH_REQUIRED=true`. Code `unauthorized`.",
+        "content": {"application/json": {"schema": _ref(ErrorResponse)}},
     },
     422: {
         "description": "Invalid request: empty or too long question, or a missing field. Code `invalid_request`.",

@@ -47,6 +47,16 @@
               }
             }
           },
+          "401": {
+            "description": "Missing, invalid or expired bearer token. Only when `AUTH_REQUIRED=true`. Code `unauthorized`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Invalid request: empty or too long question, or a missing field. Code `invalid_request`.",
             "content": {
@@ -126,6 +136,16 @@
               }
             }
           },
+          "401": {
+            "description": "Missing, invalid or expired bearer token. Only when `AUTH_REQUIRED=true`. Code `unauthorized`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Invalid request: empty or too long question, or a missing field. Code `invalid_request`.",
             "content": {
@@ -182,7 +202,7 @@
     "/sessions/{session_id}/cancel": {
       "post": {
         "summary": "Stop the answer being generated",
-        "description": "Cancel the generations of this conversation, so no more tokens are asked for.\n\nTheir streams end without `done`. Answers 204 also when nothing is running.",
+        "description": "Cancel the generations of this conversation, so no more tokens are asked for.\n\nTheir streams end without `done`. Answers 204 also when nothing is running,\nor when the conversation belongs to another user.",
         "operationId": "cancel_sessions__session_id__cancel_post",
         "parameters": [
           {
@@ -198,6 +218,16 @@
         "responses": {
           "204": {
             "description": "Successful Response"
+          },
+          "401": {
+            "description": "Missing, invalid or expired bearer token. Only when `AUTH_REQUIRED=true`. Code `unauthorized`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           },
           "422": {
             "description": "Code `invalid_request`.",
@@ -424,6 +454,7 @@
           "code": {
             "enum": [
               "invalid_request",
+              "unauthorized",
               "pipeline_unavailable",
               "upstream_rate_limited",
               "llm_error",

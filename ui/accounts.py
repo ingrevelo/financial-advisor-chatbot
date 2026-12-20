@@ -36,6 +36,7 @@ class Account:
     id: str
     username: str
     display_name: str
+    token: str = ""  # the auth service's JWT; the API checks it on every question
 
 
 def login(username: str, password: str, auth_url: str, post=httpx.post) -> Account | None:
@@ -48,8 +49,14 @@ def login(username: str, password: str, auth_url: str, post=httpx.post) -> Accou
         return None
     try:
         response.raise_for_status()
-        user = response.json()["user"]
-        return Account(id=user["id"], username=user["username"], display_name=user["display_name"])
+        body = response.json()
+        user = body["user"]
+        return Account(
+            id=user["id"],
+            username=user["username"],
+            display_name=user["display_name"],
+            token=body["access_token"],
+        )
     except (httpx.HTTPStatusError, ValueError, KeyError, TypeError) as error:
         raise AuthUnavailable(f"unexpected answer from the auth service: {error}") from error
 

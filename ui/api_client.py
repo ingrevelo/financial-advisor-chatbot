@@ -33,6 +33,7 @@ CANCEL_TIMEOUT_SECONDS = 2.0
 # Wording for each error code the API sends as {"error": {"code", "message"}} (ticket API-3).
 ERROR_MESSAGES = {
     "invalid_request": "The question is not valid. Check that it is not empty or too long.",
+    "unauthorized": "Your session expired. Log in again to keep asking questions.",
     "pipeline_unavailable": "The assistant is not ready yet. Wait a minute and try again.",
     "upstream_rate_limited": "The language model is getting too many requests. Wait a few seconds and try again.",
     "llm_error": "The language model returned an error. Try again.",
@@ -59,7 +60,18 @@ class ChatError(Exception):
     """A failure that the UI can explain to the user."""
 
 
-async def ask_stream(question: str, session_id: str, api_url: str) -> AsyncIterator[StreamEvent]:
+class SessionExpired(ChatError):
+    """The API rejected the session token: the person has to log in again."""
+
+
+def auth_headers(token: str | None) -> dict[str, str]:
+    """The Authorization header for the API, or nothing when there is no token."""
+    return {"Authorization": f"Bearer {token}"} if token else {}
+
+
+async def ask_stream(
+    question: str, session_id: str, api_url: str, token: str | None = None
+) -> AsyncIterator[StreamEvent]:
     """Post a question and yield its SSE events until done or an error.
 
     The async client lets Chainlit cancel a blocked read when the user presses
@@ -72,11 +84,13 @@ async def ask_stream(question: str, session_id: str, api_url: str) -> AsyncItera
                 "POST",
                 f"{api_url.rstrip('/')}/chat",
                 json={"question": question, "session_id": session_id},
-                headers={"Accept": "text/event-stream"},
+                headers={"Accept": "text/event-stream", **auth_headers(token)},
             ) as response:
                 response_started = True
                 if response.is_error:
                     await response.aread()
+                    if response.status_code == 401:
+                        raise SessionExpired(error_text(response))
                     raise ChatError(error_text(response))
                 async for event in parse_sse_async(
                     iter_sse_lines_async(response.aiter_text())
@@ -97,12 +111,12 @@ async def ask_stream(question: str, session_id: str, api_url: str) -> AsyncItera
         raise ChatError("The connection to the API was lost while it was answering. Try again.") from error
 
 
-async def cancel(session_id: str, api_url: str) -> None:
+async def cancel(session_id: str, api_url: str, token: str | None = None) -> None:
     """Ask the API to stop the answer of this conversation. Best effort: never raises."""
     url = f"{api_url.rstrip('/')}/sessions/{quote(session_id, safe='')}/cancel"
     try:
         async with httpx.AsyncClient(timeout=CANCEL_TIMEOUT_SECONDS) as client:
-            (await client.post(url)).raise_for_status()
+            (await client.post(url, headers=auth_headers(token))).raise_for_status()
     except httpx.HTTPError:
         logger.warning("Could not cancel the answer in the API", exc_info=True)
 

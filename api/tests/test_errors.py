@@ -26,6 +26,7 @@ SECRET = "db password is hunter2"  # must never reach the client
 
 EXPECTED_STATUS = {
     "invalid_request": 422,
+    "unauthorized": 401,
     "pipeline_unavailable": 503,
     "upstream_rate_limited": 503,
     "llm_error": 502,
