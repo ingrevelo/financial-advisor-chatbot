@@ -40,6 +40,7 @@ def test_defaults_when_only_required_vars_are_set(env):
     assert s.history_turns == 5
     assert s.top_k == 5
     assert s.rrf_k == 20
+    assert s.table_boost_enabled is False
 
 
 def test_missing_required_var_names_it(env):
@@ -74,11 +75,13 @@ def test_values_come_from_env(env):
     env.setenv("MAX_OUTPUT_TOKENS", "250")
     env.setenv("TOP_K", "8")
     env.setenv("RRF_K", "40")
+    env.setenv("TABLE_BOOST_ENABLED", "true")
     s = load()
     assert s.pipeline_mode == "real"
     assert s.max_output_tokens == 250
     assert s.top_k == 8
     assert s.rrf_k == 40
+    assert s.table_boost_enabled is True
 
 
 def test_pinecone_vars_are_gone(env):

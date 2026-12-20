@@ -52,6 +52,9 @@ class Settings(BaseSettings):
     # (0.869 combined with a routed statement boost), so 20 is the default the
     # hybrid retriever should read once it is built. See docs/poc-parte3/.
     rrf_k: PositiveInt = 20
+    # Adds app.rag.table_boost.TABLE_BOOST to the financial statement tables a
+    # question asks about. Off until it is measured with the real index.
+    table_boost_enabled: bool = False
 
     @model_validator(mode="after")
     def _real_mode_needs_openai(self) -> "Settings":

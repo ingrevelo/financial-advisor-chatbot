@@ -120,4 +120,4 @@ TEST_DATABASE_URL=postgresql://postgres:postgres@localhost:5433/postgres pytest 
 ## Pendiente
 
 - Confirmar con el rol 6 la ruta desde donde la API lee `companies.json` para `GET /companies`.
-- Retriever (ING-6), con el rol 5: búsqueda híbrida (`embedding <=>` + `content_tsv`) fusionada con RRF (`settings.rrf_k`), filtros por `ticker`/`year` con `hnsw.iterative_scan` activado.
+- Retriever (ING-6), con el rol 5: el código está en [`rag-retriever.md`](rag-retriever.md). Falta probarlo contra una base con las empresas indexadas y medir su recall.
