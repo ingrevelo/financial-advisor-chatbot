@@ -21,6 +21,7 @@ from app.pipeline import (
     PipelineEvent,
     RagError,
     RagPipeline,
+    RetrievalFilters,
     Sources,
     Token,
 )
@@ -28,6 +29,7 @@ from app.schemas import (
     CHAT_RESPONSES,
     ChatRequest,
     ChatResponse,
+    Company,
     DoneEvent,
     Source,
     SourcesEvent,
@@ -83,10 +85,13 @@ async def _generate(
     It never reads from the connection, so it keeps going if the client leaves.
     A failure goes into the queue as the exception.
     """
+    filters = None
+    if body.ticker is not None or body.year is not None:
+        filters = RetrievalFilters(ticker=body.ticker, year=body.year)
     try:
         async with asyncio.timeout(timeout_s):
-            # History comes with API-9; the request has no filters in the MVP.
-            async for event in pipeline.stream_answer(body.question, (), None):
+            # History comes with API-9.
+            async for event in pipeline.stream_answer(body.question, (), filters):
                 queue.put_nowait(event)
     except TimeoutError:
         queue.put_nowait(
@@ -179,6 +184,12 @@ async def chat_sync(body: ChatRequest, request: Request):
         logger.error("Pipeline ended without a Done event")
         return error_response("internal_error", INTERNAL_ERROR_MESSAGE)
     return {"answer": "".join(tokens), "sources": sources}
+
+
+@router.get("/companies", summary="List the indexed companies")
+async def companies(request: Request) -> list[Company]:
+    """The companies and fiscal years that can be asked about. Empty before indexing."""
+    return request.app.state.companies
 
 
 @router.post(

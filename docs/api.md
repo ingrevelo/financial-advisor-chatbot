@@ -53,6 +53,10 @@ Accept: text/event-stream
 |---|---|---|---|
 | `question` | string | yes | 1 to `MAX_QUESTION_CHARS` characters (4000 by default). Leading and trailing spaces are removed first, so a question of only spaces is empty. |
 | `session_id` | string | yes | Any non-empty string. The UI sends Chainlit's `thread_id`. The API keys the chat history on it. |
+| `ticker` | string | no | Search only this company's reports: capital letters, digits, `.` or `-`, up to 10. A ticker outside the assistant's list is answered as `out_of_scope`. |
+| `year` | integer | no | Search only the report of this fiscal year. |
+
+The mock pipeline ignores `ticker` and `year`.
 
 The smallest valid request:
 
@@ -263,6 +267,19 @@ Then open <http://localhost:8000/docs>: `ChatRequest`, `Source` and the four
 events are listed under **Schemas**.
 
 ---
+
+## `GET /companies`
+
+The companies and fiscal years that have been indexed, for the UI's pickers.
+
+```json
+[{ "ticker": "NTAP", "company": "NetApp, Inc.", "years": [2021, 2022] }]
+```
+
+The indexing job writes this list to `data/companies.json`
+(`COMPANIES_PATH` changes where the API looks). The API reads it once at
+startup, so restart it after indexing. Without the file, or if it cannot be
+read, the answer is `[]` and the log has a warning.
 
 ## `POST /chat/sync`
 

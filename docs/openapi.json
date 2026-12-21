@@ -179,6 +179,29 @@
         }
       }
     },
+    "/companies": {
+      "get": {
+        "summary": "List the indexed companies",
+        "description": "The companies and fiscal years that can be asked about. Empty before indexing.",
+        "operationId": "companies_companies_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Company"
+                  },
+                  "type": "array",
+                  "title": "Response Companies Companies Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/sessions/{session_id}/cancel": {
       "post": {
         "summary": "Stop the answer being generated",
@@ -255,6 +278,39 @@
             "examples": [
               "3f1c2a9e-7d4b-4e0a-9b51-2c6f8d0e4a17"
             ]
+          },
+          "ticker": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Z][A-Z0-9.-]{0,9}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ticker",
+            "description": "Search only this company's reports. See GET /companies.",
+            "examples": [
+              "AAPL"
+            ]
+          },
+          "year": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 2100.0,
+                "minimum": 1990.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year",
+            "description": "Search only the report of this fiscal year.",
+            "examples": [
+              2022
+            ]
           }
         },
         "type": "object",
@@ -295,6 +351,33 @@
         ],
         "title": "ChatResponse",
         "description": "Body of POST /chat/sync: the whole answer of /chat."
+      },
+      "Company": {
+        "properties": {
+          "ticker": {
+            "type": "string",
+            "title": "Ticker"
+          },
+          "company": {
+            "type": "string",
+            "title": "Company"
+          },
+          "years": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Years"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ticker",
+          "company",
+          "years"
+        ],
+        "title": "Company",
+        "description": "One entry of GET /companies."
       },
       "Source": {
         "description": "One citation: a page of an annual report that the answer is based on.",

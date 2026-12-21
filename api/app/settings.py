@@ -34,6 +34,10 @@ class Settings(BaseSettings):
     request_timeout_s: PositiveInt = 60
     history_turns: NonNegativeInt = 5  # 0 = no history
 
+    # ---- Companies ----
+    # Written by the indexing job; GET /companies serves it.
+    companies_path: Path = Path("data/companies.json")
+
     # ---- OpenAI ----
     openai_api_key: str = ""
     openai_embedding_model: str = "text-embedding-3-small"

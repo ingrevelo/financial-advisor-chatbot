@@ -29,6 +29,17 @@ from pydantic import BaseModel, ConfigDict, Field, RootModel, field_validator
 from app.rag.contract import AnswerType
 from app.settings import get_settings
 
+# ---- Companies ---------------------------------------------------------------
+
+
+class Company(BaseModel):
+    """One entry of GET /companies."""
+
+    ticker: str
+    company: str
+    years: list[int]
+
+
 # ---- Request ----------------------------------------------------------------
 
 
@@ -51,6 +62,19 @@ class ChatRequest(BaseModel):
             "sends Chainlit's thread_id. The API keys the chat history on it."
         ),
         examples=["3f1c2a9e-7d4b-4e0a-9b51-2c6f8d0e4a17"],
+    )
+    ticker: str | None = Field(
+        default=None,
+        pattern=r"^[A-Z][A-Z0-9.-]{0,9}$",
+        description="Search only this company's reports. See GET /companies.",
+        examples=["AAPL"],
+    )
+    year: int | None = Field(
+        default=None,
+        ge=1990,
+        le=2100,
+        description="Search only the report of this fiscal year.",
+        examples=[2022],
     )
     model_config = ConfigDict(
         json_schema_extra={

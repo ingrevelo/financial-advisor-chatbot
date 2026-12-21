@@ -50,6 +50,8 @@ services:
       # Built here so it always points at the db service, whatever
       # DATABASE_URL a local .env holds for running outside Docker.
       DATABASE_URL: postgresql://${POSTGRES_USER:-fact}:${POSTGRES_PASSWORD:-fact}@db:5432/${POSTGRES_DB:-fact}
+    volumes:
+      - ./data:/app/data:ro      # companies.json, written by the ingestion job
     ports:
       - "8000:8000"              # host:container, API at localhost:8000
     depends_on:
