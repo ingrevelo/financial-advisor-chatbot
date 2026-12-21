@@ -19,6 +19,7 @@ import os
 
 import chainlit as cl
 from chainlit.input_widget import Switch
+from chainlit.mode import Mode, ModeOption
 
 import api_client
 import mock_api
@@ -107,6 +108,48 @@ def answer_with_sources(answer: str, name: str | None) -> str:
     return answer if name is None else f"{answer}\n\n{name}"
 
 
+NO_FILTER = "all"
+
+
+def filter_pickers(companies: list[dict]) -> list[Mode]:
+    """The company and report year pickers for the message box, from GET /companies."""
+    if not companies:
+        return []
+    every_company = ModeOption(id=NO_FILTER, name=f"All companies ({len(companies)})", default=True)
+    every_year = ModeOption(id=NO_FILTER, name="All years", default=True)
+    years = sorted({year for company in companies for year in company["years"]}, reverse=True)
+    return [
+        Mode(
+            id="company",
+            name="Company",
+            options=[every_company]
+            + [ModeOption(id=c["ticker"], name=c["ticker"], description=c["company"]) for c in companies],
+        ),
+        Mode(
+            id="year",
+            name="Report year",
+            options=[every_year] + [ModeOption(id=str(y), name=str(y)) for y in years],
+        ),
+    ]
+
+
+def chosen_filters(modes: dict | None) -> dict:
+    """The `ticker` and `year` picked for a message, leaving out "all"."""
+    modes = modes or {}
+    filters = {}
+    if modes.get("company", NO_FILTER) != NO_FILTER:
+        filters["ticker"] = modes["company"]
+    if modes.get("year", NO_FILTER) != NO_FILTER:
+        filters["year"] = int(modes["year"])
+    return filters
+
+
+async def show_filters(demo_mode: bool) -> None:
+    """Show the pickers, or remove them: demo answers are fixed, and the API may have no list."""
+    companies = [] if demo_mode else await api_client.get_companies(API_URL)
+    await cl.context.emitter.set_modes(filter_pickers(companies))
+
+
 async def start_session():
     # The API keys its chat history on session_id, and the contract says to send
     # Chainlit's thread id: a resumed conversation then keeps its context.
@@ -122,6 +165,7 @@ async def start_session():
         ]
     ).send()
     cl.user_session.set("demo_mode", settings["demo_mode"])
+    await show_filters(settings["demo_mode"])
 
 
 @cl.on_chat_start
@@ -137,6 +181,7 @@ async def on_chat_resume(thread):
 @cl.on_settings_update
 async def on_settings_update(settings):
     cl.user_session.set("demo_mode", settings["demo_mode"])
+    await show_filters(settings["demo_mode"])
 
 
 @cl.on_stop
@@ -182,7 +227,12 @@ async def on_message(message: cl.Message):
     if cl.user_session.get("demo_mode"):
         events = mock_api.ask_stream(question)
     else:
-        events = api_client.ask_stream(question, cl.user_session.get("session_id"), API_URL)
+        events = api_client.ask_stream(
+            question,
+            cl.user_session.get("session_id"),
+            API_URL,
+            **chosen_filters(getattr(message, "modes", None)),
+        )
 
     answer = cl.Message(content="")
     sources = []

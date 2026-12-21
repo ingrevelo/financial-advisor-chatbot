@@ -8,6 +8,7 @@ Runs on SQLite (aiosqlite), no server needed:
 
 import asyncio
 import base64
+import json
 import logging
 import os
 import sys
@@ -185,3 +186,22 @@ def test_sources_come_back_with_the_conversation(url):
     [element] = thread["elements"]
     assert element["url"].startswith("data:")
     assert base64.b64decode(element["url"].split(",", 1)[1]).decode() == table
+
+
+def test_a_question_asked_with_filters_is_saved(url):
+    # Chainlit puts the picker selection in the step as a dict; the column is text.
+    async def scenario():
+        layer = await open_layer(url)
+        await layer.create_user(cl.User(identifier="ana"))
+        user = await layer.get_user("ana")
+        await layer.update_thread(thread_id="t1", user_id=user.id, name="q")
+        await layer.create_step.__wrapped__(layer, {
+            "id": "t1-q", "threadId": "t1", "type": "user_message", "name": "user", "output": "Revenue?",
+            "createdAt": "2026-12-10T10:00:00Z", "modes": {"company": "NTAP", "year": "all"},
+        })
+        return await layer.execute_sql('SELECT "output", "modes" FROM steps', {})
+
+    [row] = run(scenario())
+
+    assert row["output"] == "Revenue?"
+    assert json.loads(row["modes"]) == {"company": "NTAP", "year": "all"}
