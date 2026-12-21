@@ -121,6 +121,45 @@ def test_ask_stream_sends_the_contract_and_yields_the_events_in_order(monkeypatc
     ]
 
 
+def test_the_token_goes_in_the_authorization_header_only_when_there_is_one(monkeypatch):
+    seen = {}
+    monkeypatch.setattr(api_client.httpx, "AsyncClient", fake_stream(content=GOOD_STREAM, seen=seen))
+
+    async def ask(token):
+        return [e async for e in api_client.ask_stream("q?", "abc", "http://api:8000", token)]
+
+    asyncio.run(ask("jwt-1"))
+    assert seen["headers"]["Authorization"] == "Bearer jwt-1"
+    asyncio.run(ask(None))
+    assert "Authorization" not in seen["headers"]
+
+
+def test_a_401_means_the_session_expired(monkeypatch):
+    body = {"error": {"code": "unauthorized", "message": "Your session expired. Log in again."}}
+
+    with pytest.raises(api_client.SessionExpired, match="session expired"):
+        run_stream(monkeypatch, fake_stream(status=401, json_body=body))
+
+
+def test_cancel_sends_the_token_and_never_raises(monkeypatch):
+    seen = {}
+
+    def handler(request):
+        seen["headers"] = request.headers
+        return httpx.Response(401, json={}, request=request)
+
+    monkeypatch.setattr(
+        api_client.httpx,
+        "AsyncClient",
+        lambda **kwargs: REAL_ASYNC_CLIENT(transport=httpx.MockTransport(handler), **kwargs),
+    )
+
+    asyncio.run(api_client.cancel("abc", "http://api:8000", "jwt-1"))  # a 401 is only logged
+    assert seen["headers"]["Authorization"] == "Bearer jwt-1"
+    asyncio.run(api_client.cancel("abc", "http://api:8000"))
+    assert "Authorization" not in seen["headers"]
+
+
 def test_the_trailing_slash_of_the_api_url_is_ignored(monkeypatch):
     seen = {}
     run_stream(monkeypatch, fake_stream(content=GOOD_STREAM, seen=seen))

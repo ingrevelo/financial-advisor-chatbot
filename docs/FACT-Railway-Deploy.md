@@ -43,6 +43,8 @@ Cargar en **Railway → Service → Variables**. 🔒 = secret (nunca al repo).
 - `PIPELINE_MODE` — `mock` por ahora (sin OpenAI/DB reales); `real` cuando enchufemos el pipeline.
 - 🔒 `OPENAI_API_KEY`, `OPENAI_EMBEDDING_MODEL`, `OPENAI_EMBEDDING_DIMENSIONS` (1536), `OPENAI_CHAT_MODEL` — requeridas en `real`.
 - `TOP_K` (5), `RRF_K` (20), `TABLE_BOOST_ENABLED` (false), `MAX_QUESTION_CHARS`, `MAX_OUTPUT_TOKENS`, `REQUEST_TIMEOUT_S`, `HISTORY_TURNS`.
+- `AUTH_REQUIRED` — `false` por defecto. Con `true`, `/chat` y `/sessions/{id}/cancel` exigen el token del servicio Auth; ponerlo en `true` si la UI tiene login.
+- 🔒 `AUTH_JWT_SECRET` — **el mismo valor que en Auth**. Requerida si `AUTH_REQUIRED=true`: sin ella la API no arranca.
 - 🔒 `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_S3_BUCKET`, `AWS_S3_PREFIX` — solo si este servicio lee de S3 (normalmente es `ingestion`).
 
 **UI (Chainlit)**
@@ -51,7 +53,7 @@ Cargar en **Railway → Service → Variables**. 🔒 = secret (nunca al repo).
 - 🔒 `CHAINLIT_AUTH_SECRET` — si se usa login.
 
 **Auth**
-- 🔒 `AUTH_JWT_SECRET` — generá con `python -c "import secrets; print(secrets.token_urlsafe(48))"`.
+- 🔒 `AUTH_JWT_SECRET` — generá con `python -c "import secrets; print(secrets.token_urlsafe(48))"`. Copiá el mismo valor en la API.
 - 🔒 `DATABASE_URL` — mismo Postgres (usa su propio esquema).
 - `AUTH_ALLOW_REGISTRATION` (`true`/`false`).
 

@@ -22,6 +22,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, StreamingResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from app.auth import Unauthorized
 from app.pipeline import RagError
 from app.schemas import ErrorCode, ErrorEvent, ErrorResponse
 
@@ -30,6 +31,7 @@ logger = logging.getLogger(__name__)
 # The HTTP status of each code, when the error comes before the stream.
 STATUS_BY_CODE: dict[ErrorCode, int] = {
     "invalid_request": 422,
+    "unauthorized": 401,
     "pipeline_unavailable": 503,
     "upstream_rate_limited": 503,
     "llm_error": 502,
@@ -80,6 +82,12 @@ async def _rag_error(_: Request, error: RagError) -> JSONResponse:
     return error_response(error.code, error.message)
 
 
+async def _unauthorized(_: Request, error: Unauthorized) -> JSONResponse:
+    response = error_response("unauthorized", str(error))
+    response.headers["WWW-Authenticate"] = "Bearer"
+    return response
+
+
 async def _internal_error(_: Request, error: Exception) -> JSONResponse:
     """Any other exception is a bug: a fixed message, never the exception.
 
@@ -94,6 +102,7 @@ def register_error_handlers(app: FastAPI) -> None:
     app.add_exception_handler(RequestValidationError, _invalid_request)
     app.add_exception_handler(StarletteHTTPException, _http_error)
     app.add_exception_handler(RagError, _rag_error)
+    app.add_exception_handler(Unauthorized, _unauthorized)
     app.add_exception_handler(Exception, _internal_error)
 
 

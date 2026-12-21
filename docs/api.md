@@ -157,6 +157,7 @@ never with a stack trace. The code is in
 
 | Status | `code` | When |
 |---|---|---|
+| 401 | `unauthorized` | `AUTH_REQUIRED=true` and the bearer token is missing, invalid or expired. |
 | 422 | `invalid_request` | The request breaks the rules above: empty or too long question, a missing field, a body that is not JSON. |
 | 503 | `pipeline_unavailable` | The pipeline is not built or not ready. |
 | 503 | `upstream_rate_limited` | OpenAI rejected a call because of rate limits. |
@@ -238,7 +239,42 @@ HTTP/1.1 204 No Content
 
 The `/chat` stream of the cancelled answer ends without `done` or `error`, after
 an SSE comment (`: cancelled`), which clients ignore. The running answers are
-tracked in memory, so this assumes a single API process.
+tracked in memory, so this assumes a single API process. With
+[`AUTH_REQUIRED=true`](#sessions-auth_required), it only cancels the answers of
+the person whose token it carries; for another person's `session_id` it also
+answers `204` and does nothing.
+
+### Sessions: `AUTH_REQUIRED`
+
+With `AUTH_REQUIRED=true`, `POST /chat`, `POST /chat/sync` and
+`POST /sessions/{session_id}/cancel` need the token the auth service returns at
+login:
+
+```bash
+curl -N -X POST localhost:8000/chat \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"question": "What was Apple'"'"'s revenue in 2022?", "session_id": "abc"}'
+```
+
+The API checks the signature (HS256, with `AUTH_JWT_SECRET`) and the expiry
+(`exp`), and does not call the auth service. A token that is missing, invalid
+or expired gets `401 unauthorized` with a `WWW-Authenticate: Bearer` header.
+`GET /health` stays open.
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `AUTH_REQUIRED` | `false` | `true` turns the check on. The base stack and the demo run without it. |
+| `AUTH_JWT_SECRET` | empty | The auth service's secret. Required when `AUTH_REQUIRED=true`, or the API does not start. |
+
+`docker-compose.accounts.yml` turns it on for the API. A token lasts
+`AUTH_TOKEN_MINUTES` of the auth service (60 by default) and is not renewed.
+
+**What the UI does.** At login it keeps the token in memory, by username, and
+sends it as `Authorization: Bearer` on each question and each cancel. It does not
+put it in the Chainlit user, because Chainlit saves that in Postgres and in its
+cookie. On a 401 it shows "Session expired" and asks the person to log out and sign
+in again. That also happens after a UI restart, which empties the memory while
+the cookie (15 days) keeps the person signed in. This assumes one UI process.
 
 ### Try it
 
