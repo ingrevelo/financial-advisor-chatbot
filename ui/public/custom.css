@@ -141,14 +141,6 @@ body {
   gap: 12px;
   width: 100%;
 }
-@media (max-width: 720px) {
-  #starters {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  #starters button {
-    min-height: 0;
-  }
-}
 #starters::before {
   content: "Start with an example";
   grid-column: 1 / -1;
@@ -184,6 +176,39 @@ body {
 #starters button:hover {
   background: hsl(var(--background));
   border-color: var(--eyebrow);
+}
+
+/* Phones: the first screen starts at the top, and the examples are one row that
+   scrolls sideways. This block goes after the rules above so that it wins. */
+@media (max-width: 720px) {
+  #welcome-screen {
+    justify-content: flex-start;
+    margin-top: 0;
+    padding-top: 24px;
+  }
+  #starters {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 72%;
+    justify-content: start; /* Chainlit centers it, which hides the first cards */
+    overflow-x: auto;
+    flex-shrink: 0;
+    scroll-snap-type: x mandatory;
+    padding-bottom: 8px;
+  }
+  /* the label stays put while the cards move; 6 is the number of examples */
+  #starters::before {
+    grid-row: 1;
+    grid-column: 1 / span 6;
+    justify-self: start;
+    position: sticky;
+    left: 0;
+  }
+  #starters button {
+    grid-row: 2;
+    min-height: 64px;
+    scroll-snap-align: start;
+  }
 }
 
 /* ---------- Composer ---------- */
@@ -314,6 +339,17 @@ body {
 /* A year split over two lines reads as two numbers. */
 #side-view-content td:nth-child(2) {
   white-space: nowrap;
+}
+
+/* Phones: cells keep one line and the table scrolls sideways. */
+@media (max-width: 767px) {
+  #side-view-content div:has(> table) {
+    overflow-x: auto;
+  }
+  #side-view-content th,
+  #side-view-content td {
+    white-space: nowrap;
+  }
 }
 
 /* ---------- Dark theme adjustments ---------- */
