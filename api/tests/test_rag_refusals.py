@@ -107,14 +107,14 @@ def test_the_scope_gate_refuses_only_uncovered_tickers_and_years(
 
 
 def gold_questions() -> list[str]:
-    """The 61 real questions of the evaluation set, read-only."""
+    """The 65 real questions of the evaluation set, read-only."""
     data = json.loads(GOLD_QUESTIONS_JSON.read_text(encoding="utf-8"))
     return [item["question"] for group in data for item in group["questions"]]
 
 
 def test_no_gold_question_is_refused_by_the_scope_gate(coverage):
     questions = gold_questions()
-    assert len(questions) == 61
+    assert len(questions) == 65
     refused = [question for question in questions if check_scope(question, None, coverage)]
     assert refused == []
 
