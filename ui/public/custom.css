@@ -212,6 +212,10 @@ body {
 }
 
 /* ---------- Composer ---------- */
+/* the pickers' lists open over the examples; Radix sets z-index inline */
+[data-radix-popper-content-wrapper] {
+  z-index: 50 !important;
+}
 #message-composer {
   background: #fff;
   border: 1px solid hsl(var(--border));
