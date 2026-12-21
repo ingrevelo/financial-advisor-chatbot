@@ -349,27 +349,36 @@ body {
 @media (min-width: 1024px) {
   .min-h-svh > .bg-muted {
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: 24px;
+    padding: 24px;
+    text-align: center;
   }
 }
 .min-h-svh > .bg-muted::before {
-  content: "";
-  width: 72px;
-  height: 72px;
-  background: url("/public/logo_light.svg") no-repeat center / contain;
-}
-.dark .min-h-svh > .bg-muted::before {
-  background-image: url("/public/logo_dark.svg");
-}
-.min-h-svh > .bg-muted::after {
   content: "FACT";
+  padding-left: 96px;
+  background: url("/public/logo_light.svg") no-repeat left center / 72px;
   font-family: var(--brand);
   font-size: 64px;
   line-height: 72px;
   color: var(--ink);
 }
+.dark .min-h-svh > .bg-muted::before {
+  background-image: url("/public/logo_dark.svg");
+}
+.min-h-svh > .bg-muted::after {
+  content: "Financial Advisor Chatbot Technology";
+  font-family: var(--display);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--eyebrow);
+}
+
 /* Wide screens: the right half already carries the mark and the name. Below
    1024px that half is hidden, so the small ones above the form stay. */
 @media (min-width: 1024px) {
