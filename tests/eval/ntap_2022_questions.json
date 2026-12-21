@@ -201,6 +201,98 @@
         "section": "Note 7, Fair Value Measurements (pages 72 and 73)",
         "page": 72
       }
+    },
+    {
+      "id": "ntap_2022_q7",
+      "question": "What is the company's main business activity, and which product or service best represents it?",
+      "expected_answer": "NetApp is a global cloud-led, data-centric software company, incorporated in 1992 and headquartered in San Jose, California. It sells a portfolio of cloud services and storage infrastructure powered by intelligent data management software, reported in two segments, Hybrid Cloud and Public Cloud. The report presents NetApp ONTAP, its data management software, as the foundational technology that underpins its key storage solutions in the data center and in the cloud. Its product revenues come from Hybrid Cloud solutions, mainly all-flash and hybrid storage systems that run ONTAP, so either ONTAP or the Hybrid Cloud storage systems are valid answers.",
+      "difficulty": "complex",
+      "answer_type": "grounded",
+      "evidence_pages": [
+        6,
+        38
+      ],
+      "source": {
+        "section": "Item 1, Business, and Item 7, product revenues (pages 6 and 38)",
+        "page": 6
+      }
+    },
+    {
+      "id": "ntap_2022_q8",
+      "question": "How much revenue did the company report for the fiscal year, and how much did it report for the previous year?",
+      "expected_answer": "NetApp reported net revenues of $6,318 million for fiscal 2022 (the year ended April 29, 2022) and $5,744 million for fiscal 2021 (the year ended April 30, 2021, a 53-week year), an increase of about 10%.",
+      "difficulty": "simple",
+      "answer_type": "grounded",
+      "evidence_pages": [
+        35,
+        37,
+        55
+      ],
+      "key_figures": [
+        {
+          "label": "net revenues FY2022",
+          "value": 6318,
+          "unit": "USD_millions",
+          "tolerance": 0
+        },
+        {
+          "label": "net revenues FY2021",
+          "value": 5744,
+          "unit": "USD_millions",
+          "tolerance": 0
+        }
+      ],
+      "source": {
+        "section": "Item 7, Management's Discussion and Analysis, and consolidated statements of income (pages 35, 37 and 55)",
+        "page": 35
+      }
+    },
+    {
+      "id": "ntap_2022_q9",
+      "question": "Did the company's operating activities generate or consume cash during the fiscal year, and by how much?",
+      "expected_answer": "Operating activities generated cash. Net cash provided by operating activities was $1,211 million in fiscal 2022, down from $1,333 million in fiscal 2021 (the report describes the decrease as 8%). The report attributes the decrease mainly to the timing of accounts receivable billings and collections and to employee compensation payments, partly offset by higher net income.",
+      "difficulty": "medium",
+      "answer_type": "grounded",
+      "evidence_pages": [
+        35,
+        44,
+        57
+      ],
+      "key_figures": [
+        {
+          "label": "net cash provided by operating activities FY2022",
+          "value": 1211,
+          "unit": "USD_millions",
+          "tolerance": 0
+        },
+        {
+          "label": "net cash provided by operating activities FY2021",
+          "value": 1333,
+          "unit": "USD_millions",
+          "tolerance": 0
+        }
+      ],
+      "source": {
+        "section": "Item 7, Liquidity and Capital Resources, and consolidated statements of cash flows (pages 35, 44 and 57)",
+        "page": 35
+      }
+    },
+    {
+      "id": "ntap_2022_q10",
+      "question": "What risk does the company identify, and how does it explain that it could affect its operations or results?",
+      "expected_answer": "The report lists many risks, and each of these is a valid answer. Technological and market change: NetApp's business may be harmed if it cannot keep pace with rapid industry, technological and market changes. Customers may delay purchases during technology transitions or move to substitute products and services, and if its Data Fabric strategy is not accepted, revenue may decline year over year, as it did in fiscal 2017 and 2020, which could hurt its business, operating results, financial condition and cash flows. COVID-19: the pandemic and its uneven recovery have adversely affected and may continue to affect the business by reducing demand, delaying and deferring purchases, restricting sales, marketing and distribution, disrupting the supply chain and raising the cost of critical components, and constraining operations and research and development. NetApp expects a negative impact on its future sales and results, of a size it cannot predict. Supply chain: NetApp relies on third parties to manufacture critical components such as disk drives, and in fiscal 2022 supply chain constraints raised product component and freight costs, which increased its cost of revenues, and delayed some customer orders.",
+      "difficulty": "complex",
+      "answer_type": "grounded",
+      "evidence_pages": [
+        15,
+        21,
+        27,
+        34
+      ],
+      "source": {
+        "section": "Item 1A, Risk Factors, and Item 7, Global Business Environment (pages 15, 21, 27 and 34)",
+        "page": 15
+      }
     }
   ]
 }
