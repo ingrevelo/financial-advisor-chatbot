@@ -118,14 +118,10 @@ def test_generation_finishes_when_nobody_reads_it():
 
 
 def test_pipeline_unavailable_is_a_503(monkeypatch):
-    monkeypatch.setenv("PIPELINE_MODE", "real")
-    monkeypatch.setenv("OPENAI_API_KEY", "x")
-    from app.settings import get_settings
+    def fail(settings):
+        raise RagError("pipeline_unavailable", "The pipeline could not be built.")
 
-    get_settings.cache_clear()
-    try:
-        response = post("Revenue?")
-    finally:
-        get_settings.cache_clear()
+    monkeypatch.setattr("main.build_pipeline", fail)
+    response = post("Revenue?")
     assert response.status_code == 503
     assert response.json()["error"]["code"] == "pipeline_unavailable"

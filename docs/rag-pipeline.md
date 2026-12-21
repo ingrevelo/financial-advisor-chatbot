@@ -1,0 +1,45 @@
+# The real pipeline (ING-7)
+
+With `PIPELINE_MODE=real`, `POST /chat` answers from the indexed reports. This page says how the parts are connected and what is still open.
+
+| Module | What it holds |
+|---|---|
+| [`api/app/rag/answer.py`](../api/app/rag/answer.py) | `AnswerPipeline`: the order of the steps and the events of contract B |
+| [`api/app/generator.py`](../api/app/generator.py) | `OpenAIChatModel`: the streamed chat completion and its errors |
+| [`api/app/pipeline.py`](../api/app/pipeline.py) | `build_pipeline`: builds everything from the settings |
+
+## Steps
+
+1. `check_scope` refuses a year outside 2016–2022 (or a `filters.ticker` outside the company list). Nothing is searched.
+2. The [hybrid retriever](rag-retriever.md) returns the best `TOP_K` passages.
+3. `check_retrieval` answers `not_found` if there is no passage, or the best one is below `SIM_THRESHOLD`.
+4. `OPENAI_CHAT_MODEL` answers from the passages ([prompt](rag-prompting.md)), with `temperature=0` (gpt-6 models also get `reasoning_effort=none`, which they need to accept it).
+5. `check_answer` turns a grounded answer with missing or invalid citations into `not_found`.
+
+A refusal, from a gate or from the model, shows the [standard text](rag-refusals.md) in Spanish or English and no sources.
+
+## When the user sees the first words
+
+The pipeline holds the answer back until it cites a passage that was sent. From then on it streams token by token.
+
+- An answer with no citation, or whose first citation is invalid, is never shown.
+- An invalid citation that comes after a valid one cannot be taken back. The text stays on screen, `Done` says `not_found`, and the consumer drops the sources.
+- The wait is about one sentence.
+
+## Run it
+
+It needs indexed chunks ([indexing](indexing.md)) and an OpenAI key.
+
+```bash
+# .env: PIPELINE_MODE=real and OPENAI_API_KEY=...
+docker compose up
+```
+
+On Windows, run the real mode in Docker. psycopg's async mode does not work with the event loop that uvicorn uses on Windows.
+
+## Still open
+
+- No measurement with a real OpenAI key yet. The ticket asks for the LLM judge to reach about 0.77 end to end.
+- `SIM_THRESHOLD` is `-1` (off) until it is calibrated.
+- The API sends no history and no filters, so each question searches every report on its own.
+- There is no rule-based advice filter (issue #47). The prompt refuses advice.

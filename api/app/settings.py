@@ -12,7 +12,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import NonNegativeInt, PositiveInt, model_validator
+from pydantic import Field, NonNegativeInt, PositiveInt, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # Repo root (.env lives there). Inside Docker the file is absent and the
@@ -42,7 +42,7 @@ class Settings(BaseSettings):
     openai_api_key: str = ""
     openai_embedding_model: str = "text-embedding-3-small"
     openai_embedding_dimensions: PositiveInt = 1536
-    openai_chat_model: str = "gpt-4o-mini"
+    openai_chat_model: str = "gpt-6-luna"
 
     # ---- AWS S3 ----
     aws_s3_bucket: str = "anyoneai-datasets"
@@ -56,6 +56,13 @@ class Settings(BaseSettings):
     # (0.869 combined with a routed statement boost), so 20 is the default the
     # hybrid retriever should read once it is built. See docs/poc-parte3/.
     rrf_k: PositiveInt = 20
+    # Adds app.rag.table_boost.TABLE_BOOST to the financial statement tables a
+    # question asks about. Off until it is measured with the real index.
+    table_boost_enabled: bool = False
+    # Below this cosine similarity the best passage is not evidence, and the
+    # answer is not_found. -1 turns the gate off until the team calibrates it
+    # with the evaluation set (docs/rag-refusals.md, D4).
+    sim_threshold: float = Field(default=-1.0, ge=-1.0, le=1.0)
 
     @model_validator(mode="after")
     def _real_mode_needs_openai(self) -> "Settings":

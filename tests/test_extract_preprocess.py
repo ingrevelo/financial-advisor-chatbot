@@ -7,6 +7,7 @@ PyMuPDF and are skipped when it is not installed.
     pytest tests/test_extract_preprocess.py
 """
 
+import csv
 import json
 import sys
 from pathlib import Path
@@ -69,6 +70,54 @@ def test_load_manifest(tmp_path):
     f.write_text("ticker,company\nNTAP,NetApp, Inc.\n".replace("NetApp, Inc.", '"NetApp, Inc."'), encoding="utf-8")
     assert extract_text.load_manifest(f) == {"NTAP": "NetApp, Inc."}
     assert extract_text.load_manifest(tmp_path / "missing.csv") == {}
+
+
+def test_the_company_list_gives_each_ticker_one_name():
+    with open(extract_text.COMPANIES_CSV, encoding="utf-8", newline="") as fh:
+        rows = list(csv.DictReader(fh))
+    tickers = [r["ticker"] for r in rows]
+    names = [r["company"] for r in rows]
+    aliases = [a for r in rows for a in r["aliases"].split()]
+
+    assert all(names)
+    assert len(set(names)) == len(names)
+    assert len(set(tickers + aliases)) == len(tickers + aliases)
+    assert "PEGA" in tickers
+
+
+def _fake_extraction(monkeypatch):
+    monkeypatch.setattr(extract_text, "extract_document", lambda path, company, ocr, tables, ticker: {
+        "ticker": ticker, "company": company, "source_file": path.name,
+        "extraction": {"n_pages": 0, "ocr_pages": [], "table_pages": []},
+    })
+
+
+def test_names_come_from_the_company_list_and_old_tickers_are_renamed(tmp_path, monkeypatch):
+    _fake_extraction(monkeypatch)
+    for name in ("NASDAQ_PEGA_2020.pdf", "NASDAQ_BRCM_2016.pdf", "NASDAQ_ZZZZ_2020.pdf"):
+        (tmp_path / name).write_bytes(b"")
+
+    extract_text.extract_corpus(tmp_path, tmp_path / "out")
+
+    docs = {p.name: json.loads(p.read_text(encoding="utf-8")) for p in (tmp_path / "out").glob("*.json")}
+    assert {name: (d["ticker"], d["company"]) for name, d in docs.items()} == {
+        "PEGA_2020.json": ("PEGA", "Pegasystems Inc."),
+        "AVGO_2016.json": ("AVGO", "Broadcom Inc."),
+        "ZZZZ_2020.json": ("ZZZZ", "ZZZZ"),
+    }
+
+
+def test_two_files_for_the_same_report_do_not_overwrite_each_other(tmp_path, monkeypatch, capsys):
+    _fake_extraction(monkeypatch)
+    for name in ("NASDAQ_AVGO_2016.pdf", "NASDAQ_BRCM_2016.pdf"):
+        (tmp_path / name).write_bytes(b"")
+
+    stats = extract_text.extract_corpus(tmp_path, tmp_path / "out", resume=False)
+
+    assert stats == {"ok": 1, "skipped": 1, "failed": 0}
+    doc = json.loads((tmp_path / "out" / "AVGO_2016.json").read_text(encoding="utf-8"))
+    assert doc["source_file"] == "NASDAQ_AVGO_2016.pdf"
+    assert "NASDAQ_BRCM_2016.pdf" in capsys.readouterr().err
 
 
 # ---------------------------------------------------------------- preprocess (stdlib)

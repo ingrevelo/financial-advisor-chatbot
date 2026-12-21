@@ -26,15 +26,16 @@ from pathlib import Path
 from dotenv import load_dotenv
 from openai import OpenAI
 
-REPO = Path(r"C:\Proyectos\AnyoneAI\financial-advisor-chatbot")
-PARTE3 = Path(r"C:\Proyectos\AnyoneAI\fact-poc-resultados\parte3")
-GEN_DETAIL = PARTE3 / "out" / "generation_detail.json"
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parents[1]
+GEN_DETAIL = HERE / "generation_detail.json"
 EVAL_DIR = REPO / "tests" / "eval"
-CACHE_DIR = PARTE3 / "cache" / "judge"
-OUT_DETAIL = PARTE3 / "out" / "judge_detail.json"
-OUT_EVAL = PARTE3 / "out" / "judge_eval.json"
+# Written under out/ so a new run does not overwrite the committed results.
+CACHE_DIR = HERE / "out" / "cache"
+OUT_DETAIL = HERE / "out" / "judge_detail.json"
+OUT_EVAL = HERE / "out" / "judge_eval.json"
 
-JUDGE_MODELS = ["gpt-4o", "gpt-4o-mini"]  # prefer a stronger judge than the answerer
+JUDGE_MODELS = ["gpt-6-sol", "gpt-6.1-terra"]  # prefer a stronger judge than the answerer
 VERDICTS = ["correct", "partially_correct", "incorrect", "over_refusal"]
 SCORE = {"correct": 1.0, "partially_correct": 0.5, "incorrect": 0.0, "over_refusal": 0.0}
 
@@ -85,6 +86,7 @@ def judge_one(client, model, rec, ref):
     resp = client.chat.completions.create(
         model=model,
         temperature=0,
+        reasoning_effort="none",  # gpt-6 models reject temperature otherwise
         response_format={"type": "json_object"},
         messages=[{"role": "system", "content": SYSTEM},
                   {"role": "user", "content": user}],
@@ -105,7 +107,7 @@ def pick_model(client):
     for m in JUDGE_MODELS:
         try:
             client.chat.completions.create(
-                model=m, temperature=0, max_tokens=5,
+                model=m, temperature=0, reasoning_effort="none", max_completion_tokens=16,
                 messages=[{"role": "user", "content": "ping"}],
             )
             return m
@@ -147,6 +149,7 @@ def main():
         print(f"  {rec['id']:16s} hit={rec.get('retrieval_hit@5')} "
               f"strict={str(rec.get('answer_correct')):5s} -> {res['verdict']}")
 
+    OUT_DETAIL.parent.mkdir(parents=True, exist_ok=True)
     OUT_DETAIL.write_text(json.dumps(detail, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"\ncached hits: {cached}/{len(records)}  -> {OUT_DETAIL}")
 

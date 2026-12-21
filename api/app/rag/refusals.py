@@ -25,14 +25,15 @@ from typing import Literal
 from app.rag.contract import AnswerType, RetrievalFilters, RetrievedChunk
 from app.rag.coverage import Coverage
 
-# Why a gate refused. The first two are decided before retrieval, the next two after it,
-# the last one after generation.
+# Why a request was refused. The first two are decided before retrieval, the next two after
+# it, "invalid_citations" after generation, and "model_declared" is the model's own refusal.
 RefusalReason = Literal[
     "ticker_not_covered",
     "year_not_covered",
     "no_evidence",
     "low_similarity",
     "invalid_citations",
+    "model_declared",
 ]
 
 

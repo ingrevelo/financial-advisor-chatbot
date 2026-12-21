@@ -60,7 +60,7 @@ User question
 | RAG framework | Haystack **2.x** |
 | Vector store | Postgres + pgvector (runs as the `db` container) |
 | Embeddings | OpenAI `text-embedding-3-small` |
-| Generator | OpenAI `gpt-4o-mini` (dev) / `gpt-4o` (demo) |
+| Generator | OpenAI `gpt-6-luna` |
 | API | FastAPI |
 | UI | Chainlit |
 | Containerization | Docker + Docker Compose |
@@ -209,12 +209,11 @@ The API uses `PIPELINE_MODE=mock` by default. OpenAI and AWS keys are only
 needed for real generation and the ingestion job. The two auth secrets are
 required by the full-stack command above.
 
-> **Current status:** the containers start and answer health checks, but
-> `POST /chat` is not implemented yet, so a real question returns an error.
-> Until it is, use demo mode: add `UI_MOCK=true` to `.env` and restart the stack
-> with the same Compose files, or turn on the demo switch in the chat settings.
-> In `scripts/`, the S3 download and EDA scripts work; text extraction, chunking
-> and indexing are still stubs.
+> **Current status:** `POST /chat` answers from the indexed reports with
+> `PIPELINE_MODE=real` ([how it works](docs/rag-pipeline.md)). It needs an OpenAI
+> key and the reports indexed ([indexing](docs/indexing.md)). Without them, use
+> demo mode: add `UI_MOCK=true` to `.env` and restart the stack with the same
+> Compose files, or turn on the demo switch in the chat settings.
 
 Optional settings in `.env` for the Docker stack (the defaults work as they are):
 
