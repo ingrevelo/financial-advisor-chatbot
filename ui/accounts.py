@@ -84,34 +84,36 @@ PAGE = """<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Create an account | Financial Advisor</title>
+<title>Create an account | FACT</title>
 <link rel="icon" href="/public/favicon.svg">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Newsreader:opsz,wght@6..72,300;6..72,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Michroma&family=Space+Grotesk:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
 <style>
-  :root { --grape: #4e4187; --azure-ink: #1d5fa8; --paper: #f8ffe5; --ink: #1e1a3a; --rule: #cfd3c2; }
+  :root { --indigo: #473a7d; --blue: #3f6fd6; --paper: #f4f5f9; --ink: #242a45; --rule: #dcdfe8; }
   * { box-sizing: border-box; }
   body { margin: 0; min-height: 100vh; background: var(--paper); color: var(--ink);
-         font-family: "Montserrat", "Segoe UI", sans-serif; }
+         font-family: "Plus Jakarta Sans", system-ui, sans-serif; }
   header { background: #fff; border-bottom: 1px solid var(--rule); padding: 12px 24px; }
-  header img { height: 32px; display: block; }
+  header { display: flex; align-items: center; gap: 10px; }
+  header img { height: 24px; }
+  header span { font: 18px "Michroma", system-ui, sans-serif; letter-spacing: .04em; }
   main { max-width: 440px; margin: 0 auto; padding: 64px 24px; }
-  h1 { font-family: "Newsreader", Georgia, serif; font-weight: 300; font-size: 40px; line-height: 1.1; margin: 0 0 12px; }
+  h1 { font-family: "Space Grotesk", system-ui, sans-serif; font-weight: 600; font-size: 32px; line-height: 1.1; margin: 0 0 12px; }
   p.lead { margin: 0 0 32px; line-height: 1.5; }
   label { display: block; margin: 20px 0 6px; font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
-  input { width: 100%; padding: 12px; font: inherit; color: inherit; background: #fff; border: 1px solid var(--rule); border-radius: 0; }
-  input:focus-visible { outline: 2px solid var(--grape); outline-offset: 0; border-color: var(--grape); }
+  input { width: 100%; padding: 12px; font: inherit; color: inherit; background: #fff; border: 1px solid var(--rule); border-radius: 6px; }
+  input:focus-visible { outline: 2px solid var(--indigo); outline-offset: 0; border-color: var(--indigo); }
   small { display: block; margin-top: 6px; font-size: 12px; }
   button { margin-top: 28px; width: 100%; padding: 14px; font: inherit; font-weight: 600; letter-spacing: .12em;
-           text-transform: uppercase; font-size: 12px; color: #fff; background: var(--grape); border: 0; border-radius: 0; cursor: pointer; }
-  button:hover { background: #3d3270; }
+           text-transform: uppercase; font-size: 12px; color: #fff; background: var(--indigo); border: 0; border-radius: 6px; cursor: pointer; }
+  button:hover { background: #3a2f68; }
   button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
   .error { margin: 0 0 8px; padding: 12px; border: 1px solid #a4262c; background: #fff; color: #7a1c20; }
   .back { margin-top: 24px; }
-  a { color: var(--azure-ink); }
+  a { color: var(--blue); }
 </style>
 </head>
 <body>
-<header><img src="/public/logo_light.svg" alt="Financial Advisor"></header>
+<header><img src="/public/logo_light.svg" alt=""><span>FACT</span></header>
 <main>
   <h1>Create an account</h1>
   <p class="lead">Your conversations are saved to this account, so you can pick them up later.</p>

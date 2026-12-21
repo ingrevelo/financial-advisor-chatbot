@@ -1,23 +1,33 @@
 /*
- * Theme for the Chainlit UI.
- * Layout cues: square corners, thin rules, serif display type and uppercase
- * letter-spaced labels, as on large financial-services sites; filled user
- * block and plain assistant text, as in enterprise chat patterns.
+ * FACT theme for the Chainlit UI, from the FACT design system and
+ * docs/prototype-deck/index.html. Rounded corners, thin rules, uppercase
+ * letter-spaced labels.
  * Rules: no text under 12px, and boxes have a border on every side or none.
- * Palette: Dusty Grape #4E4187, Brilliant Azure #3083DC, Light Yellow #F8FFE5,
- * Light Green #7DDE92, Ocean Mist #2EBFA5. Fonts: Montserrat (interface)
- * and Newsreader (display and answers), loaded from theme.json.
+ * Palette: indigo #473a7d, blue #3f6fd6, teal #2fb79e, green #5bd0a8,
+ * paper #f4f5f9. Fonts: Michroma (the FACT name only), Space Grotesk
+ * (headings and labels) and Plus Jakarta Sans (text), loaded from theme.json.
  */
 
 :root {
-  --grape: #4e4187;
-  --azure: #3083dc;
-  --azure-ink: #1d5fa8; /* azure darkened so small text keeps 4.5:1 on light backgrounds */
-  --paper: #f8ffe5;
-  --green: #7dde92;
-  --mist: #2ebfa5;
-  --ink: #1e1a3a;
-  --serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --indigo: #473a7d;
+  --indigo-deep: #3a2f68;
+  --blue: #3f6fd6;
+  --teal: #2fb79e;
+  --green: #5bd0a8;
+  --ink: #242a45;
+  --eyebrow: #5a4e9a;
+  --bubble: #473a7d;
+  --on-bubble: #fff;
+  --brand: "Michroma", system-ui, sans-serif;
+  --display: "Space Grotesk", system-ui, sans-serif;
+}
+
+.dark {
+  --blue: #6f8cff;
+  --ink: #e8e9f1;
+  --eyebrow: #c3bce6;
+  --bubble: #3a3570;
+  --on-bubble: #e9e7fb;
 }
 
 html,
@@ -25,15 +35,16 @@ body {
   font-family: var(--font-sans);
 }
 
-/* Square corners everywhere (Tailwind radii are fixed values, not the theme variable). */
-#root .rounded-full,
+/* Chainlit uses large fixed Tailwind radii: bring them to the FACT ones (6px controls, 8px boxes). */
 #root .rounded-3xl,
+#root .rounded-2xl,
 #root .rounded-xl,
-#root .rounded-lg,
-#root .rounded-md,
-#root .rounded-sm,
-#root .rounded {
-  border-radius: 0 !important;
+#root .rounded-lg {
+  border-radius: 8px !important;
+}
+#root button.rounded-full,
+#root #message-composer {
+  border-radius: 6px !important;
 }
 
 /* ---------- Header ---------- */
@@ -44,20 +55,19 @@ body {
   min-height: 56px;
 }
 #header::before {
-  content: "";
+  content: "FACT";
   position: absolute;
   left: 64px;
   top: 50%;
-  width: 222px;
-  height: 32px;
   transform: translateY(-50%);
-  background: url("/public/logo_light.svg") no-repeat left center;
+  padding-left: 34px;
+  background: url("/public/logo_light.svg") no-repeat left center / 24px;
+  font-family: var(--brand);
+  font-size: 18px;
+  line-height: 24px;
+  letter-spacing: 0.04em;
+  color: var(--ink);
   pointer-events: none;
-}
-@media (max-width: 560px) {
-  #header::before {
-    width: 32px; /* show only the mark, so it does not run into the header buttons */
-  }
 }
 .dark #header {
   background: hsl(var(--background));
@@ -68,6 +78,7 @@ body {
 #readme-button {
   text-transform: uppercase;
   letter-spacing: 0.12em;
+  font-family: var(--display);
   font-size: 12px;
   font-weight: 600;
 }
@@ -83,10 +94,10 @@ body {
 #welcome-screen::before {
   content: "What do the annual reports say?";
   display: block;
-  font-family: var(--serif);
-  font-weight: 300;
-  font-size: clamp(34px, 5vw, 56px);
-  line-height: 1.08;
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: clamp(28px, 4vw, 40px);
+  line-height: 1.1;
   letter-spacing: -0.015em;
   color: hsl(var(--foreground));
   text-align: left;
@@ -109,6 +120,7 @@ body {
 #starters::before {
   content: "Start with an example";
   grid-column: 1 / -1;
+  font-family: var(--display);
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.14em;
@@ -130,6 +142,7 @@ body {
   white-space: normal;
   text-align: left;
   color: hsl(var(--foreground));
+  font-family: var(--display);
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.1em;
@@ -137,8 +150,8 @@ body {
   line-height: 1.5;
 }
 #starters button:hover {
-  background: var(--paper);
-  border-color: var(--grape);
+  background: hsl(var(--background));
+  border-color: var(--eyebrow);
 }
 
 /* ---------- Composer ---------- */
@@ -148,14 +161,14 @@ body {
   box-shadow: none;
 }
 #message-composer:focus-within {
-  border-color: var(--grape);
+  border-color: var(--indigo);
 }
 #chat-input {
   font-size: 16px;
 }
 #chat-submit {
-  background: var(--grape);
-  color: var(--paper);
+  background: var(--indigo);
+  color: #fff;
 }
 #chat-submit:disabled {
   background: hsl(var(--muted));
@@ -163,7 +176,7 @@ body {
   opacity: 1;
 }
 #chat-submit:not(:disabled):hover {
-  background: var(--azure-ink);
+  background: var(--indigo-deep);
 }
 .watermark .prose {
   font-size: 12px;
@@ -172,8 +185,8 @@ body {
 
 /* ---------- Messages ---------- */
 [data-step-type="user_message"] .bg-accent {
-  background: var(--grape);
-  color: var(--paper);
+  background: var(--bubble);
+  color: var(--on-bubble);
 }
 [data-step-type="user_message"] .prose,
 [data-step-type="user_message"] [role="article"] {
@@ -187,23 +200,23 @@ body {
   display: none;
 }
 [data-step-type="assistant_message"] .message-content .prose [role="article"] {
-  font-family: var(--serif);
-  font-size: 19px;
+  font-size: 15px;
   line-height: 1.6;
   color: hsl(var(--foreground));
 }
 [data-step-type="assistant_message"] .message-content .font-bold {
-  font-family: var(--font-sans);
+  font-family: var(--display);
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--grape);
+  color: var(--eyebrow);
 }
 
 /* Search step, shown as a small label. */
 [data-step-type="tool"] p,
 [data-step-type="tool"] button {
+  font-family: var(--display);
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.14em;
@@ -216,14 +229,14 @@ body {
   width: 8px;
   height: 8px;
   margin-right: 8px;
-  background: var(--mist);
+  background: var(--teal);
 }
 
 /* Link that opens the sources panel. */
 .element-link {
   background: transparent !important;
-  color: var(--azure-ink) !important;
-  border: 1px solid var(--azure-ink);
+  color: var(--blue) !important;
+  border: 1px solid var(--blue);
   padding: 4px 10px !important;
   font-size: 12px !important;
   font-weight: 600 !important;
@@ -231,12 +244,13 @@ body {
   transform: none !important;
 }
 .element-link:hover {
-  background: var(--azure-ink) !important;
+  background: var(--blue) !important;
   color: #fff !important;
 }
 
 /* ---------- Sources panel ---------- */
 #side-view-title {
+  font-family: var(--display);
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.14em;
@@ -249,19 +263,25 @@ body {
 }
 #side-view-content th {
   text-align: left;
+  font-family: var(--display);
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: hsl(var(--muted-foreground));
-  border-bottom: 2px solid var(--grape);
-  padding: 8px 10px 8px 0;
+  border-bottom: 2px solid var(--indigo);
+  padding: 8px 10px;
 }
 #side-view-content td {
   overflow-wrap: anywhere;
   border-bottom: 1px solid hsl(var(--border));
-  padding: 10px 10px 10px 0;
+  padding: 10px;
   vertical-align: top;
+}
+
+/* A year split over two lines reads as two numbers. */
+#side-view-content td:nth-child(2) {
+  white-space: nowrap;
 }
 
 /* ---------- Dark theme adjustments ---------- */
@@ -276,20 +296,12 @@ body {
 .dark #message-composer:focus-within {
   border-color: var(--green);
 }
-.dark [data-step-type="assistant_message"] .message-content .font-bold {
-  color: var(--green);
-}
-.dark .element-link {
-  color: var(--azure) !important;
-  border-color: var(--azure);
-}
 .dark .element-link:hover {
-  background: var(--azure) !important;
-  color: var(--ink) !important;
+  color: hsl(var(--background)) !important;
 }
 .dark #chat-submit {
   background: var(--green);
-  color: var(--ink);
+  color: #13141f;
 }
 .dark #chat-submit:disabled {
   background: hsl(var(--muted));
@@ -297,18 +309,32 @@ body {
 }
 
 /* ---------- Sign-in page ---------- */
+/* The logo file is the mark only: size it and write the name beside it. */
+.min-h-svh img.logo {
+  width: 32px;
+}
+.min-h-svh div:has(> img.logo) {
+  align-items: center;
+}
+.min-h-svh div:has(> img.logo)::after {
+  content: "FACT";
+  font-family: var(--brand);
+  font-size: 22px;
+  color: var(--ink);
+}
 #account-links {
   margin-top: 16px;
   font-size: 14px;
   text-align: center;
 }
 #account-links a {
-  color: var(--azure-ink);
+  color: var(--blue);
   text-decoration: underline;
 }
 #account-links .account-note {
   margin-bottom: 8px;
   padding: 10px 12px;
-  border: 1px solid var(--mist);
+  border: 1px solid var(--teal);
+  border-radius: 6px;
   color: var(--ink);
 }
