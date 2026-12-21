@@ -33,7 +33,7 @@ INF = float("inf")
 
 @pytest.fixture(scope="module")
 def coverage() -> Coverage:
-    """The real coverage: the 48 companies of scripts/tech_companies.csv, fiscal 2016-2022."""
+    """The real coverage: the 49 companies of scripts/tech_companies.csv, fiscal 2016-2022."""
     return Coverage.from_csv(TECH_COMPANIES_CSV)
 
 

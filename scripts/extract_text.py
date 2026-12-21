@@ -56,6 +56,8 @@ from typing import Any
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SAMPLE_DIR = REPO_ROOT / "data" / "sample"
 EXTRACTED_DIR = REPO_ROOT / "data" / "extracted"
+# Companies in scope: the one place where a ticker gets its name.
+COMPANIES_CSV = Path(__file__).with_name("tech_companies.csv")
 
 HEADER_BAND = 0.07        # fracción superior de la página que se trata como encabezado
 FOOTER_BAND = 0.07        # fracción inferior que se trata como pie
@@ -112,6 +114,19 @@ def load_manifest(path: Path | None) -> dict[str, str]:
             if tk and nm:
                 out.setdefault(tk, nm)
     return out
+
+
+def load_aliases(path: Path) -> dict[str, str]:
+    """{ticker antiguo: ticker actual} según la columna `aliases` (BRCM -> AVGO).
+
+    Así los informes de una misma empresa quedan bajo un solo ticker.
+    """
+    with open(path, encoding="utf-8-sig", newline="") as fh:
+        return {
+            alias.upper(): row["ticker"].strip().upper()
+            for row in csv.DictReader(fh)
+            for alias in (row.get("aliases") or "").split()
+        }
 
 
 def looks_table_heavy(text: str) -> bool:
@@ -242,6 +257,7 @@ def extract_document(
     company: str | None = None,
     ocr: bool = False,
     tables: bool = False,
+    ticker: str | None = None,
 ) -> dict[str, Any]:
     """Extrae un PDF al dict a nivel de página del contrato de arriba (no escribe a disco).
 
@@ -254,7 +270,7 @@ def extract_document(
     parsed = parse_filename(pdf_path.name)
     if not parsed:
         raise ValueError(f"no se pudo deducir ticker/año del nombre: {pdf_path.name}")
-    ticker, year = parsed
+    ticker, year = ticker or parsed[0], parsed[1]
 
     pages: list[dict[str, Any]] = []
     ocr_pages: list[int] = []
@@ -330,21 +346,39 @@ def extract_corpus(
     """
     input_dir, out_dir = Path(input_dir), Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
-    companies = load_manifest(manifest)
+    companies = {**load_manifest(COMPANIES_CSV), **load_manifest(manifest)}
+    aliases = load_aliases(COMPANIES_CSV)
     pdfs = sorted(input_dir.rglob("*.pdf"))
     if limit:
         pdfs = pdfs[:limit]
 
     stats = {"ok": 0, "skipped": 0, "failed": 0}
+    sources: dict[Path, str] = {}
     for n, pdf in enumerate(pdfs, start=1):
         parsed = parse_filename(pdf.name)
+        if parsed:
+            parsed = (aliases.get(parsed[0], parsed[0]), parsed[1])
+            if parsed[0] not in companies:
+                print(f"AVISO {pdf.name}: {parsed[0]} no está en {COMPANIES_CSV.name}; queda sin nombre "
+                      "y el chat lo trata como fuera de alcance", file=sys.stderr)
         target = out_dir / (f"{parsed[0]}_{parsed[1]}.json" if parsed else f"{pdf.stem}.json")
+        if target in sources:
+            print(f"AVISO {pdf.name}: mismo informe que {sources[target]}; se omite", file=sys.stderr)
+            stats["skipped"] += 1
+            continue
+        sources[target] = pdf.name
         if resume and target.exists():
             stats["skipped"] += 1
             continue
         t0 = time.time()
         try:
-            doc = extract_document(pdf, pretty_company(parsed[0], companies) if parsed else None, ocr, tables)
+            doc = extract_document(
+                pdf,
+                pretty_company(parsed[0], companies) if parsed else None,
+                ocr,
+                tables,
+                ticker=parsed[0] if parsed else None,
+            )
             _atomic_write_json(target, doc)
             stats["ok"] += 1
             ex = doc["extraction"]
@@ -366,7 +400,7 @@ def main() -> None:
     ap.add_argument("--no-resume", action="store_true", help="Ignorar checkpoints y re-extraer todo")
     ap.add_argument("--ocr", action="store_true", help="OCR gated en páginas vacías o dominadas por imagen")
     ap.add_argument("--tables", action="store_true", help="Reconstruir por filas las páginas-tabla (estados financieros)")
-    ap.add_argument("--manifest", type=Path, default=None, help="CSV con ticker y nombre de la empresa")
+    ap.add_argument("--manifest", type=Path, default=None, help="CSV con ticker y nombre que se suma a tech_companies.csv")
     ap.add_argument("--limit", type=int, default=None, help="Procesar solo los N primeros PDF (pruebas)")
     args = ap.parse_args()
     stats = extract_corpus(args.input, args.out, not args.no_resume, args.ocr, args.tables, args.manifest, args.limit)
