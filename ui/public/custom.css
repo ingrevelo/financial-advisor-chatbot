@@ -35,6 +35,19 @@ body {
   font-family: var(--font-sans);
 }
 
+/* Scrollbars: thin, no track, in the theme's colors. color-scheme darkens the
+   native controls too, so none of them shows up white in the dark theme. */
+:root {
+  color-scheme: light;
+}
+.dark {
+  color-scheme: dark;
+}
+* {
+  scrollbar-width: thin;
+  scrollbar-color: hsl(var(--muted-foreground) / 0.4) transparent;
+}
+
 /* Chainlit uses large fixed Tailwind radii: bring them to the FACT ones (6px controls, 8px boxes). */
 #root .rounded-3xl,
 #root .rounded-2xl,
