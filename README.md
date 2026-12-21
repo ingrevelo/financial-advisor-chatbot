@@ -220,6 +220,7 @@ Optional settings in `.env` for the Docker stack (the defaults work as they are)
 | Variable | Default | Purpose |
 |---|---|---|
 | `UI_MOCK` | `false` | `true` starts the UI in demo mode |
+| `COMPANIES_PATH` | `data/companies.json` | Company list for the UI's pickers, written by the ingestion job |
 | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | `fact` | Database credentials and name; avoid `@`, `/` and `:` in the password, it is placed inside a URL |
 | `DB_PORT` | `5432` | Port where the database is published on your machine |
 

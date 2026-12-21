@@ -15,6 +15,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.openapi.utils import get_openapi
 
+from app.companies import load_companies
 from app.errors import register_error_handlers
 from app.pipeline import RagError, build_pipeline
 from app.router import router
@@ -35,6 +36,7 @@ async def lifespan(app: FastAPI):
     If it cannot be built, the API still starts and /chat answers
     503 pipeline_unavailable, instead of the whole API being down.
     """
+    app.state.companies = load_companies(get_settings().companies_path)
     try:
         app.state.pipeline = build_pipeline(get_settings())
         app.state.pipeline_error = ""
