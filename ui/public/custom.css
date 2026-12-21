@@ -103,6 +103,25 @@ body {
   text-align: left;
   width: 100%;
 }
+/* Footer wordmark of the first screen. */
+#welcome-screen::after {
+  content: "FACT";
+  position: fixed;
+  bottom: 16px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-family: var(--brand);
+  font-size: 22px;
+  color: var(--ink);
+  pointer-events: none;
+}
+/* On small screens a fixed footer would cover the example cards. */
+@media (max-width: 720px), (max-height: 700px) {
+  #welcome-screen::after {
+    position: static;
+  }
+}
 #starters {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -310,13 +329,13 @@ body {
 
 /* ---------- Sign-in page ---------- */
 /* The logo file is the mark only: size it and write the name beside it. */
-.min-h-svh img.logo {
+.min-h-svh .md\:justify-start > img.logo {
   width: 32px;
 }
-.min-h-svh div:has(> img.logo) {
+.min-h-svh .md\:justify-start:has(> img.logo) {
   align-items: center;
 }
-.min-h-svh div:has(> img.logo)::after {
+.min-h-svh .md\:justify-start:has(> img.logo)::after {
   content: "FACT";
   font-family: var(--brand);
   font-size: 22px;
