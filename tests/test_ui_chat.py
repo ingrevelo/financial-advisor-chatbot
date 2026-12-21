@@ -319,7 +319,13 @@ def test_a_new_or_reopened_conversation_uses_the_thread_id_as_session_id(chat, m
             return {"demo_mode": False}
 
     monkeypatch.setattr(app.cl, "ChatSettings", Settings)
-    monkeypatch.setattr(app.cl, "context", SimpleNamespace(session=SimpleNamespace(thread_id="thread-42")))
+
+    async def nothing(*args):
+        return []
+
+    monkeypatch.setattr(app.api_client, "get_companies", nothing)
+    context = SimpleNamespace(session=SimpleNamespace(thread_id="thread-42"), emitter=SimpleNamespace(set_modes=nothing))
+    monkeypatch.setattr(app.cl, "context", context)
 
     asyncio.run(app.on_chat_start())
     assert chat.session["session_id"] == "thread-42" and chat.session["demo_mode"] is False

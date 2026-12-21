@@ -11,6 +11,7 @@ metadata columns itself.
 """
 
 import base64
+import json
 from datetime import datetime, timezone
 from typing import Any
 
@@ -158,6 +159,13 @@ class InlineStorage(BaseStorageClient):
 
 
 class UtcDataLayer(SQLAlchemyDataLayer):
+    async def execute_sql(self, query, parameters):
+        # Chainlit passes a step's picker selection (`modes`) as a dict, and the
+        # column is text: without this, a question asked with filters is not saved.
+        if isinstance(parameters.get("modes"), dict):
+            parameters = {**parameters, "modes": json.dumps(parameters["modes"])}
+        return await super().execute_sql(query=query, parameters=parameters)
+
     async def get_current_timestamp(self) -> str:
         # Chainlit writes local time followed by "Z", which shifts every thread by the
         # UTC offset and files evening conversations under the wrong day.

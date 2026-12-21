@@ -34,6 +34,10 @@ class Settings(BaseSettings):
     request_timeout_s: PositiveInt = 60
     history_turns: NonNegativeInt = 5  # 0 = no history
 
+    # ---- Companies ----
+    # Written by the indexing job; GET /companies serves it.
+    companies_path: Path = Path("data/companies.json")
+
     # ---- Sessions ----
     # true: /chat and /sessions/{id}/cancel need the bearer token of the auth service.
     auth_required: bool = False

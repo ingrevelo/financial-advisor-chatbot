@@ -60,6 +60,31 @@ class ChatError(Exception):
     """A failure that the UI can explain to the user."""
 
 
+async def get_companies(api_url: str) -> list[dict]:
+    """The indexed companies, from GET /companies. Empty if there is no usable list."""
+    url = f"{api_url.rstrip('/')}/companies"
+    try:
+        async with httpx.AsyncClient(timeout=HEALTH_TIMEOUT_SECONDS) as client:
+            response = (await client.get(url)).raise_for_status()
+        companies = response.json()
+        if not isinstance(companies, list) or not all(_is_company(entry) for entry in companies):
+            raise ValueError("unexpected shape")
+    except (httpx.HTTPError, ValueError) as error:
+        logger.warning("No company list from %s: %s", url, error)
+        return []
+    return companies
+
+
+def _is_company(entry: Any) -> bool:
+    return (
+        isinstance(entry, dict)
+        and isinstance(entry.get("ticker"), str)
+        and isinstance(entry.get("company"), str)
+        and isinstance(entry.get("years"), list)
+        and all(isinstance(year, int) for year in entry["years"])
+    )
+
+
 class SessionExpired(ChatError):
     """The API rejected the session token: the person has to log in again."""
 
@@ -70,20 +95,29 @@ def auth_headers(token: str | None) -> dict[str, str]:
 
 
 async def ask_stream(
-    question: str, session_id: str, api_url: str, token: str | None = None
+    question: str,
+    session_id: str,
+    api_url: str,
+    token: str | None = None,
+    *,
+    ticker: str | None = None,
+    year: int | None = None,
 ) -> AsyncIterator[StreamEvent]:
     """Post a question and yield its SSE events until done or an error.
+
+    `ticker` and `year` limit the search to one company or report year.
 
     The async client lets Chainlit cancel a blocked read when the user presses
     Stop. Exiting this generator closes the response in the same event loop.
     """
     response_started = False
+    filters = {name: value for name, value in (("ticker", ticker), ("year", year)) if value is not None}
     try:
         async with httpx.AsyncClient(timeout=httpx.Timeout(CHAT_TIMEOUT_SECONDS)) as client:
             async with client.stream(
                 "POST",
                 f"{api_url.rstrip('/')}/chat",
-                json={"question": question, "session_id": session_id},
+                json={"question": question, "session_id": session_id, **filters},
                 headers={"Accept": "text/event-stream", **auth_headers(token)},
             ) as response:
                 response_started = True
