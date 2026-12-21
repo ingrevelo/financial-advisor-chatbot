@@ -370,6 +370,14 @@ body {
   line-height: 72px;
   color: var(--ink);
 }
+/* Wide screens: the right half already carries the mark and the name. Below
+   1024px that half is hidden, so the small ones above the form stay. */
+@media (min-width: 1024px) {
+  .min-h-svh .md\:justify-start:has(> img.logo) {
+    display: none;
+  }
+}
+
 /* The logo file is the mark only: size it and write the name beside it. */
 .min-h-svh .md\:justify-start > img.logo {
   width: 32px;
