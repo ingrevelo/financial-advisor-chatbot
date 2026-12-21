@@ -1,0 +1,4 @@
+# Dependencies for scripts/extract_text.py (ING-1).
+# OCR also needs the Tesseract program installed on the system (not a pip package):
+#   Windows: UB-Mannheim installer. Linux: apt install tesseract-ocr.
+pymupdf
