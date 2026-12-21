@@ -46,7 +46,7 @@ def test_a_good_login_returns_the_account_and_sends_the_credentials_as_json():
 
     account = accounts.login("Ana", "secret-pass", AUTH_URL, post=fake_post(json=LOGIN_OK, calls=calls))
 
-    assert account == accounts.Account(id="u1", username="ana", display_name="Ana")
+    assert account == accounts.Account(id="u1", username="ana", display_name="Ana", token="t")
     url, kwargs = calls[0]
     assert url == f"{AUTH_URL}/login"
     assert kwargs["json"] == {"username": "Ana", "password": "secret-pass"}
@@ -67,6 +67,7 @@ def test_wrong_credentials_and_lockouts_are_a_plain_no(status):
         fake_post(error=httpx.ReadTimeout("slow")),
         fake_post(500, {"detail": "boom"}),
         fake_post(200, {"unexpected": "shape"}),
+        fake_post(200, {"user": {"id": "u1", "username": "ana", "display_name": "Ana"}}),  # no token
     ],
 )
 def test_a_broken_auth_service_is_reported_instead_of_looking_like_a_bad_password(post):

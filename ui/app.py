@@ -31,6 +31,12 @@ MOCK_BY_DEFAULT = os.getenv("UI_MOCK", "false").strip().lower() in ("1", "true",
 AUTH_URL = os.getenv("AUTH_URL", "").strip().rstrip("/")
 HISTORY_DATABASE_URL = os.getenv("HISTORY_DATABASE_URL", "").strip()
 
+# The API token of each signed-in person, by username. Chainlit saves a user's
+# metadata in the database (and in its cookie), so the token is kept here, in
+# memory, instead. It is lost when the UI restarts: the API then answers 401 and
+# the person signs in again. One UI process only.
+_tokens: dict[str, str] = {}
+
 if AUTH_URL:
     from chainlit.server import app as chainlit_app
 
@@ -47,6 +53,7 @@ if AUTH_URL:
             raise  # the login form then says "Unable to sign in", not "wrong password"
         if account is None:
             return None
+        _tokens[account.username] = account.token
         return cl.User(
             identifier=account.username,
             metadata={"user_id": account.id, "display_name": account.display_name},
@@ -189,7 +196,13 @@ async def on_stop():
     # Only the Stop button gets here. The API keeps generating when a connection
     # drops (a closed window), so stopping it takes an explicit request.
     if not cl.user_session.get("demo_mode"):
-        await api_client.cancel(cl.user_session.get("session_id"), API_URL)
+        await api_client.cancel(cl.user_session.get("session_id"), API_URL, session_token())
+
+
+def session_token() -> str | None:
+    """The auth service's token of the signed-in person; None without accounts."""
+    user = cl.user_session.get("user")
+    return _tokens.get(user.identifier) if user else None
 
 
 STOPPED_NOTE = "\n\n*Stopped. The answer is incomplete.*"
@@ -231,6 +244,7 @@ async def on_message(message: cl.Message):
             question,
             cl.user_session.get("session_id"),
             API_URL,
+            session_token(),
             **chosen_filters(getattr(message, "modes", None)),
         )
 
@@ -248,6 +262,11 @@ async def on_message(message: cl.Message):
             elif event.kind == "done":
                 answer_type = event.data.get("answer_type")
             event = await anext(events, None)
+    except api_client.SessionExpired as failure:
+        await cl.Message(
+            content=f"**Session expired**\n\n{failure} Use the menu to log out, then sign in again."
+        ).send()
+        return
     except api_client.ChatError as failure:
         if answer.content:  # part of the answer is already on screen: keep it and say what happened
             answer.content += INTERRUPTED_NOTE + str(failure)

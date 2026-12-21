@@ -183,8 +183,23 @@ def test_embed_chunks_embeds_the_text_in_batches():
     vectors = ix.embed_chunks(chunks, batch_size=2, embed=embed)
 
     assert [len(c) for c in embed.calls] == [2, 2, 1]
-    assert embed.calls[0] == ["chunk 0", "chunk 1"]
+    assert [text.splitlines()[-1] for text in embed.calls[0]] == ["chunk 0", "chunk 1"]
     assert len(vectors) == 5
+
+
+def test_embed_chunks_names_the_company_and_year_in_the_embedded_text():
+    embed = fake_embedder()
+
+    ix.embed_chunks([make_chunk(0), msft_chunk(1)], embed=embed)
+
+    assert embed.calls[0] == [
+        "NetApp, Inc. (NTAP), fiscal year 2022\nchunk 0",
+        "Microsoft Corp. (MSFT), fiscal year 2021\nchunk 1",
+    ]
+
+
+def test_the_table_keeps_the_chunk_text_without_the_company_line():
+    assert ix.upsert_rows([make_chunk(0)], [[0.0]])[0][1] == "chunk 0"
 
 
 def test_embed_chunks_rejects_a_wrong_number_of_vectors():

@@ -9,6 +9,11 @@ in a separate file while the team integrates the full stack.
 - `auth/` is a small FastAPI service with accounts: `POST /register`, `POST /login`,
   `GET /me`, `GET /health`. Passwords are hashed with argon2id. A login returns a
   signed token (HS256) that expires after `AUTH_TOKEN_MINUTES` (60 by default).
+- The UI sends the login token to the API as `Authorization: Bearer` on every
+  question, and the API checks its signature and expiry with the same
+  `AUTH_JWT_SECRET` (see `docs/api.md`, "Sessions"). The UI keeps the token in memory,
+  by username, and not in the Chainlit user: Chainlit saves a user's metadata in
+  Postgres and in its cookie.
 - The fifth login attempt on a username that fails locks it for 15 minutes
   (`AUTH_MAX_FAILED_LOGINS`, `AUTH_LOCKOUT_MINUTES`). Attempts are counted before the
   password is checked, so parallel guesses cannot get past the limit. The lock is kept
@@ -59,7 +64,7 @@ history tables in a `ui` schema.
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `AUTH_JWT_SECRET` | none | Signs tokens. At least 32 characters. The service does not start without it. |
+| `AUTH_JWT_SECRET` | none | Signs tokens. At least 32 characters. The service does not start without it. The API reads the same value when `AUTH_REQUIRED=true`. |
 | `AUTH_DATABASE_URL` | `sqlite:///auth.db` | SQLite, or `postgresql+psycopg://...` |
 | `AUTH_ALLOW_REGISTRATION` | `true` | `false` closes sign-up. |
 | `AUTH_SEED_USERNAME`, `AUTH_SEED_PASSWORD` | unset | Creates this account at startup if it does not exist. |
@@ -90,9 +95,11 @@ the sources of an answer come back with it.
 - The `/register` page has no CSRF token, frame protection or CSP, and loads its fonts
   from Google, like the rest of the UI. There is no session behind it, so the impact is
   small, but a public deployment should set those headers at the proxy.
-- The UI session cookie lasts 15 days and is not checked against the auth service
-  again, so a disabled account would stay open until it expires. Nothing can disable an
-  account yet.
+- The UI session cookie lasts 15 days, but the token the API checks lasts
+  `AUTH_TOKEN_MINUTES` (60) and is not renewed. After that the API answers 401 and the
+  UI asks the person to log out and sign in again. The same happens after a UI restart,
+  because the tokens are kept in memory and the UI runs as a single process. A disabled
+  account would stay open until its token expires. Nothing can disable an account yet.
 - `.chainlit/config.toml` allows any origin (`allow_origins = ["*"]`). It was already
   like that, and it should list the real origins before this goes public.
 - The tables share the API's Postgres user. A dedicated role per service would be

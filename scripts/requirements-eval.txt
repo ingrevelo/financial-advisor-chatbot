@@ -1,0 +1,5 @@
+# Extra packages for scripts/eval_retrieval.py. The API and the tests do not need them.
+# Install torch for your GPU first: https://pytorch.org/get-started/locally/
+sentence-transformers>=5
+pymupdf
+numpy

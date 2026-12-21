@@ -106,3 +106,16 @@ def test_real_mode_requires_openai_key(env):
 
 def test_env_file_is_the_repo_root_dotenv():
     assert ENV_FILE == ROOT / ".env"
+
+
+def test_auth_required_needs_the_jwt_secret(env):
+    env.setenv("AUTH_REQUIRED", "true")
+    with pytest.raises(ValidationError, match="AUTH_JWT_SECRET"):
+        load()
+
+    env.setenv("AUTH_JWT_SECRET", "x" * 32)
+    assert load().auth_required is True
+
+
+def test_auth_is_off_by_default(env):
+    assert load().auth_required is False

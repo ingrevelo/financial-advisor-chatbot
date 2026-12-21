@@ -254,15 +254,60 @@ def test_without_demo_mode_the_question_goes_to_the_api_with_the_session_id(chat
     chat.session["demo_mode"] = False
     seen = {}
 
-    def ask_stream(question, session_id, api_url):
-        seen.update(question=question, session_id=session_id, api_url=api_url)
+    def ask_stream(question, session_id, api_url, token):
+        seen.update(question=question, session_id=session_id, api_url=api_url, token=token)
         return ScriptedStream([api_client.StreamEvent("sources", []), *words("ok")])
 
     monkeypatch.setattr(app.api_client, "ask_stream", ask_stream)
 
     say("Revenue?")
 
-    assert seen == {"question": "Revenue?", "session_id": "thread-1", "api_url": app.API_URL}
+    assert seen == {"question": "Revenue?", "session_id": "thread-1", "api_url": app.API_URL, "token": None}
+
+
+def test_the_question_carries_the_token_of_the_signed_in_person(chat, monkeypatch):
+    chat.session["demo_mode"] = False
+    chat.session["user"] = SimpleNamespace(identifier="ana")
+    monkeypatch.setitem(app._tokens, "ana", "jwt-1")
+    seen = {}
+
+    def ask_stream(question, session_id, api_url, token):
+        seen["token"] = token
+        return ScriptedStream([api_client.StreamEvent("sources", []), *words("ok")])
+
+    monkeypatch.setattr(app.api_client, "ask_stream", ask_stream)
+
+    say("Revenue?")
+
+    assert seen == {"token": "jwt-1"}
+
+
+def test_a_person_the_ui_has_no_token_for_asks_without_one(chat, monkeypatch):
+    """After a UI restart the token is gone: the API answers 401 and the person signs in again."""
+    chat.session["demo_mode"] = False
+    chat.session["user"] = SimpleNamespace(identifier="ana")
+    monkeypatch.setattr(app, "_tokens", {})
+    seen = {}
+
+    def ask_stream(question, session_id, api_url, token):
+        seen["token"] = token
+        return ScriptedStream([api_client.StreamEvent("sources", []), *words("ok")])
+
+    monkeypatch.setattr(app.api_client, "ask_stream", ask_stream)
+
+    say("Revenue?")
+
+    assert seen == {"token": None}
+
+
+def test_an_expired_session_says_to_log_in_again(chat, monkeypatch):
+    use_demo_stream(monkeypatch, ScriptedStream([], end=api_client.SessionExpired("Your session expired.")))
+
+    say("question?")
+
+    [message] = chat.messages
+    assert message.content.startswith("**Session expired**")
+    assert "sign in again" in message.content
 
 
 def test_a_new_or_reopened_conversation_uses_the_thread_id_as_session_id(chat, monkeypatch):
@@ -290,19 +335,46 @@ def test_a_new_or_reopened_conversation_uses_the_thread_id_as_session_id(chat, m
     assert chat.session["session_id"] == "thread-42"
 
 
+def test_login_keeps_the_token_in_memory_and_out_of_the_user_metadata(monkeypatch):
+    """The password callback only exists with AUTH_URL, so load a second copy of app.py with it."""
+    import importlib.util
+    import sys
+
+    from tests.test_ui import UI_DIR
+
+    monkeypatch.setenv("AUTH_URL", "http://auth:8001")
+    monkeypatch.setenv("CHAINLIT_AUTH_SECRET", "s" * 40)
+    monkeypatch.setattr(app.cl, "password_auth_callback", lambda function: function)
+    spec = importlib.util.spec_from_file_location("ui_app_with_accounts", UI_DIR / "app.py")
+    module = importlib.util.module_from_spec(spec)
+    monkeypatch.setitem(sys.modules, "ui_app_with_accounts", module)
+    spec.loader.exec_module(module)
+    account = module.accounts.Account(id="u1", username="ana", display_name="Ana", token="jwt-1")
+    monkeypatch.setattr(module.accounts, "login", lambda *args: account)
+
+    user = asyncio.run(module.authenticate("ana", "secret-pass"))
+
+    assert user.identifier == "ana"
+    assert user.metadata == {"user_id": "u1", "display_name": "Ana"}
+    assert "jwt-1" not in str(user.to_dict())
+    assert module._tokens == {"ana": "jwt-1"}
+
+
 def test_the_default_run_needs_neither_the_accounts_nor_the_history_modules():
     assert app.AUTH_URL == "" and app.HISTORY_DATABASE_URL == ""
     assert not hasattr(app, "accounts") and not hasattr(app, "history")
     assert mock_api.ask_stream  # the demo stream is what the default run uses with UI_MOCK
 
 
-@pytest.mark.parametrize("demo_mode, expected", [(False, [("thread-1", app.API_URL)]), (True, [])])
+@pytest.mark.parametrize("demo_mode, expected", [(False, [("thread-1", app.API_URL, "jwt-1")]), (True, [])])
 def test_the_stop_button_cancels_the_answer_in_the_api(chat, monkeypatch, demo_mode, expected):
     chat.session["demo_mode"] = demo_mode
+    chat.session["user"] = SimpleNamespace(identifier="ana")
+    monkeypatch.setitem(app._tokens, "ana", "jwt-1")
     cancelled = []
 
-    async def cancel(session_id, api_url):
-        cancelled.append((session_id, api_url))
+    async def cancel(session_id, api_url, token):
+        cancelled.append((session_id, api_url, token))
 
     monkeypatch.setattr(app.api_client, "cancel", cancel)
 

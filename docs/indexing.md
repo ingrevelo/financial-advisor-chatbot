@@ -24,12 +24,24 @@ Tabla `rag.chunks` (schema `rag`, separado del schema `api` que usa la API en la
 |---|---|---|
 | `chunk_id` | `TEXT` PK | `chunk_id` |
 | `content` | `TEXT` | `text` |
-| `embedding` | `vector(N)`, con N = `OPENAI_EMBEDDING_DIMENSIONS` (1536) | embedding de `text` |
+| `embedding` | `vector(N)`, con N = `OPENAI_EMBEDDING_DIMENSIONS` (1536) | embedding de la línea de empresa y año seguida de `text` (ver abajo) |
 | `content_tsv` | `tsvector`, generada por Postgres | `to_tsvector('english', content)` |
 | `source_file`, `page`, `company`, `ticker`, `year` | `NOT NULL` | los campos del mismo nombre |
 | `is_table`, `is_ocr` | `BOOLEAN NOT NULL` | los campos del mismo nombre |
 | `section`, `statement_type` | `TEXT`, pueden ser `NULL` | campos opcionales |
 | `indexed_at` | `TIMESTAMPTZ` | hora de la carga |
+
+### Qué texto se embebe
+
+A cada chunk se le antepone una línea con la empresa, el ticker y el año antes de pedir el embedding:
+
+```
+NetApp, Inc. (NTAP), fiscal year 2022
+```
+
+Una página de un 10-K casi nunca repite esos datos, así que sin la línea los vectores de dos reportes se parecen. En las pruebas de [`chunking-embedding-eval.md`](chunking-embedding-eval.md) mejoró la búsqueda en todas las combinaciones de modelo y chunking. La línea no se guarda: `content` sigue siendo el `text` del chunk. La pregunta del usuario se embebe sin ella.
+
+Si ya tenías documentos indexados, hay que correr `index_documents.py` de nuevo para que tengan la línea.
 
 `statement_type` todavía no está en el esquema del chunk (se suma en un PR aparte). La columna ya existe para no tener que migrar la tabla cuando llegue.
 

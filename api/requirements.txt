@@ -3,6 +3,7 @@ fastapi
 uvicorn[standard]
 pydantic
 pydantic-settings
+PyJWT>=2.8,<3
 python-dotenv
 # --- RAG stack (uncomment/pin as the pipeline is built) ---
 # haystack-ai

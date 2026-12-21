@@ -134,7 +134,7 @@ def test_a_question_is_sent_with_the_selected_company(chat, monkeypatch, demo_mo
     chat.session["demo_mode"] = demo_mode
     seen = []
 
-    def ask_stream(question, session_id=None, api_url=None, **filters):
+    def ask_stream(question, session_id=None, api_url=None, token=None, **filters):
         if session_id is not None:  # the API client, not the demo
             seen.append(filters)
         return ScriptedStream(words("ok"))

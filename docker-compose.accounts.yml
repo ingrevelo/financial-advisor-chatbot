@@ -31,6 +31,11 @@ services:
       start_period: 10s
     restart: unless-stopped
 
+  api:
+    environment:
+      AUTH_REQUIRED: "true"
+      AUTH_JWT_SECRET: ${AUTH_JWT_SECRET:?set AUTH_JWT_SECRET in .env (32+ random characters)}
+
   ui:
     environment:
       AUTH_URL: http://auth:8001
