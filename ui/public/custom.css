@@ -341,6 +341,35 @@ body {
 }
 
 /* ---------- Sign-in page ---------- */
+/* Right half: the mark and the name, centered on gray, instead of the image.
+   Chainlit hides this half under 1024px. */
+.min-h-svh > .bg-muted > img {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .min-h-svh > .bg-muted {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+  }
+}
+.min-h-svh > .bg-muted::before {
+  content: "";
+  width: 72px;
+  height: 72px;
+  background: url("/public/logo_light.svg") no-repeat center / contain;
+}
+.dark .min-h-svh > .bg-muted::before {
+  background-image: url("/public/logo_dark.svg");
+}
+.min-h-svh > .bg-muted::after {
+  content: "FACT";
+  font-family: var(--brand);
+  font-size: 64px;
+  line-height: 72px;
+  color: var(--ink);
+}
 /* The logo file is the mark only: size it and write the name beside it. */
 .min-h-svh .md\:justify-start > img.logo {
   width: 32px;
