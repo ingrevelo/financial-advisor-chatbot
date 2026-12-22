@@ -30,6 +30,7 @@ from app.rag.coverage import Coverage
 RefusalReason = Literal[
     "ticker_not_covered",
     "year_not_covered",
+    "company_not_named",
     "no_evidence",
     "low_similarity",
     "invalid_citations",
@@ -192,6 +193,17 @@ NOT_FOUND_ES = (
     "No encontré esta información en los informes anuales disponibles, "
     "así que no voy a adivinar ninguna cifra."
 )
+# Asked when neither the question nor the conversation names a company: a search over every
+# report would answer about the wrong one. It is reported as `not_found` (no contract change).
+COMPANY_NOT_NAMED_EN = (
+    "Which company is your question about? Name one of the companies this assistant covers, "
+    "or pick it in the company selector, and I will answer from its annual reports."
+)
+COMPANY_NOT_NAMED_ES = (
+    "¿Sobre qué empresa es la pregunta? Nombrá una de las empresas que cubre este asistente, "
+    "o elegila en el selector de empresa, y te respondo con sus informes anuales."
+)
+COMPANY_NOT_NAMED_TEXTS = frozenset({COMPANY_NOT_NAMED_EN, COMPANY_NOT_NAMED_ES})
 
 _MESSAGES = {
     ("out_of_scope", "en"): OUT_OF_SCOPE_EN,
@@ -234,7 +246,11 @@ def refusal_message(refusal: Refusal, *, language: Literal["en", "es"], coverage
     The text depends on the answer type only: `out_of_scope` states what the assistant
     answers (annual reports of the covered companies for the covered fiscal years, taken
     from `coverage`) and that it gives no investment advice; `not_found` says the
-    information is not in the available reports and that no figure is guessed.
+    information is not in the available reports and that no figure is guessed. The one
+    exception is the reason `company_not_named`, which asks which company the question is
+    about.
     """
+    if refusal.reason == "company_not_named":
+        return COMPANY_NOT_NAMED_ES if language == "es" else COMPANY_NOT_NAMED_EN
     text = _MESSAGES[(refusal.answer_type, language)]
     return text.format(min_year=coverage.min_year, max_year=coverage.max_year)
