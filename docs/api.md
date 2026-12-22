@@ -317,6 +317,24 @@ The indexing job writes this list to `data/companies.json`
 startup, so restart it after indexing. Without the file, or if it cannot be
 read, the answer is `[]` and the log has a warning.
 
+## `GET /documents/{file_name}`
+
+The annual report PDF a source points to, for the UI's File column. The UI
+links it as `/documents/NASDAQ_NTAP_2022.pdf#page=35`: the browser's PDF viewer
+opens the report on that page.
+
+- The PDF answers with `Content-Type: application/pdf`, shown inline. Range
+  requests work, so a page far into a large report opens without downloading it all.
+- Only names like `NASDAQ_<ticker>_<year>.pdf` are served, from the folder in
+  `DOCUMENTS_DIR` (default `data/tech`, where the download job puts them).
+  Any other name, including a path, answers `404`, whatever the folder holds.
+- A report that is not in the folder answers `404` with the usual error body
+  (`invalid_request`).
+- It needs no token, also with `AUTH_REQUIRED=true`: a link opens in a new tab,
+  which sends no `Authorization` header. The reports are public SEC filings.
+- In Compose the folder is `data/tech` under the mounted `./data`. A deployment
+  without the PDFs answers `404`, and the UI link then shows that error.
+
 ## `POST /chat/sync`
 
 The answer of `/chat` as a single JSON body, to try the API by hand or from

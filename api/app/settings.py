@@ -38,6 +38,11 @@ class Settings(BaseSettings):
     # Written by the indexing job; GET /companies serves it.
     companies_path: Path = Path("data/companies.json")
 
+    # ---- Reports ----
+    # The folder with the annual report PDFs; GET /documents/{file_name} serves them.
+    # The ingestion job downloads them to data/tech.
+    documents_dir: Path = Path("data/tech")
+
     # ---- Sessions ----
     # true: /chat and /sessions/{id}/cancel need the bearer token of the auth service.
     auth_required: bool = False

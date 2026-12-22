@@ -265,6 +265,52 @@
         }
       }
     },
+    "/documents/{file_name}": {
+      "get": {
+        "summary": "Open an annual report PDF",
+        "description": "The PDF of one annual report. Add `#page=N` to the URL to open it on that page.",
+        "operationId": "document_documents__file_name__get",
+        "parameters": [
+          {
+            "name": "file_name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "File Name"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The report, to show in the browser.",
+            "content": {
+              "application/pdf": {}
+            }
+          },
+          "404": {
+            "description": "No such report. Code `invalid_request`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request: empty or too long question, or a missing field. Code `invalid_request`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/health": {
       "get": {
         "summary": "Health",

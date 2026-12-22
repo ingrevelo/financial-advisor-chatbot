@@ -542,6 +542,43 @@ def test_sources_become_one_table_without_repeated_pages():
     ]
 
 
+REPORTS_URL = "http://localhost:8000"
+
+
+def test_the_file_is_a_link_to_the_report_on_the_page_of_the_source():
+    _, content = app.sources_table(SOURCES, REPORTS_URL)
+
+    assert content.splitlines()[2:] == [
+        "| NetApp, Inc. | 2022 | 35 | [NASDAQ_NTAP_2022.pdf](http://localhost:8000/documents/NASDAQ_NTAP_2022.pdf#page=35) |",
+        "| NetApp, Inc. | 2022 | 55 | [NASDAQ_NTAP_2022.pdf](http://localhost:8000/documents/NASDAQ_NTAP_2022.pdf#page=55) |",
+    ]
+
+
+def test_a_link_without_a_page_opens_the_report_from_the_start():
+    source = {"company": "Cisco Systems, Inc.", "year": 2020, "page": None, "source_file": "NASDAQ_CSCO_2020.pdf"}
+
+    _, content = app.sources_table((source,), REPORTS_URL)
+
+    assert content.splitlines()[2].endswith("[NASDAQ_CSCO_2020.pdf](http://localhost:8000/documents/NASDAQ_CSCO_2020.pdf) |")
+
+
+def test_the_reports_address_may_end_in_a_slash():
+    _, content = app.sources_table(SOURCES[:1], "https://api.example.com/")
+
+    assert "(https://api.example.com/documents/NASDAQ_NTAP_2022.pdf#page=35)" in content
+
+
+def test_a_file_name_is_escaped_in_the_link_and_a_missing_name_is_not_a_link():
+    odd = {"company": "X", "year": 2021, "page": 3, "source_file": "NASDAQ_A B)_2021.pdf"}
+    nameless = {"company": "Y", "year": 2021, "page": 4, "source_file": None}
+
+    _, content = app.sources_table((odd, nameless), REPORTS_URL)
+
+    odd_row, nameless_row = content.splitlines()[2:]
+    assert "(http://localhost:8000/documents/NASDAQ_A%20B%29_2021.pdf#page=3)" in odd_row
+    assert nameless_row == "| Y | 2021 | 4 | n/a |"
+
+
 def test_a_missing_page_shows_as_n_a():
     _, content = app.sources_table(({"company": "Cisco Systems, Inc.", "year": 2020, "page": None, "source_file": "NASDAQ_CSCO_2020.pdf"},))
 
