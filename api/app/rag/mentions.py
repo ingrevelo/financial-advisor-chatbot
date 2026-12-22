@@ -70,6 +70,10 @@ _MIN_LOWER_TICKER = 3
 # Shortest capitalised word that can be a typo of a ticker.
 _MIN_TYPO_LENGTH = 4
 
+# Years a question can name and still be answered by one report: a 10-K has the income statement
+# of three years, so the report of the latest year holds the others.
+_YEARS_IN_ONE_REPORT = 2
+
 # A word that is a year, for `without_mentions`.
 _YEAR_WORD = re.compile(r"(?:19|20)\d{2}")
 
@@ -196,12 +200,19 @@ def resolve_filters(
             (directory.find_tickers(turn.question) for turn in reversed(history)),
         )
     if year is None:
-        year = _one_or_carried(
+        year = _latest_year_of_one_report(extract_years(question)) or _one_or_carried(
             extract_years(question),
             (extract_years(turn.question) for turn in reversed(history)),
             carry=_RELATIVE_YEAR.search(question) is None,
         )
     return RetrievalFilters(ticker=ticker, year=year)
+
+
+def _latest_year_of_one_report(years: Sequence[int]) -> int | None:
+    """The latest of several years named close together ("2022 compared with 2021"), else None."""
+    if len(years) > 1 and years[-1] - years[0] <= _YEARS_IN_ONE_REPORT:
+        return years[-1]
+    return None
 
 
 def _one_or_carried(

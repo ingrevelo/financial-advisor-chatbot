@@ -10,6 +10,7 @@ import json
 from pathlib import Path
 
 import pytest
+
 from app.rag import ConversationTurn, RetrievalFilters
 from app.rag.mentions import CompanyDirectory, resolve_filters
 
@@ -125,10 +126,35 @@ def test_a_question_without_company_or_year_has_no_filters(directory):
     assert resolve_filters("What are the risk factors?", (), None, directory) == RetrievalFilters()
 
 
-def test_two_years_or_two_companies_set_no_filter(directory):
-    result = resolve_filters("Apple vs Microsoft, 2020 and 2021", (), None, directory)
+def test_two_companies_set_no_company_filter(directory):
+    result = resolve_filters("Apple vs Microsoft in 2021", (), None, directory)
 
-    assert result == RetrievalFilters()
+    assert result == RetrievalFilters(year=2021)
+
+
+def test_years_close_together_search_the_report_of_the_latest(directory):
+    # A 10-K holds the figures of the year before (and the income statement, of two before).
+    compared = resolve_filters(
+        "What were NetApp's net revenues in fiscal 2022 compared to fiscal 2021?", (), None, directory
+    )
+    three = resolve_filters("Apple's revenue in 2018, 2019 and 2020", (), None, directory)
+
+    assert compared == RetrievalFilters(ticker="NTAP", year=2022)
+    assert three == RetrievalFilters(ticker="AAPL", year=2020)
+
+
+def test_years_far_apart_set_no_year_filter(directory):
+    result = resolve_filters("Apple's revenue in 2016 and 2022", (), None, directory)
+
+    assert result == RetrievalFilters(ticker="AAPL")
+
+
+def test_the_year_chosen_in_the_ui_wins_over_several_years_in_the_question(directory):
+    chosen = RetrievalFilters(year=2021)
+
+    result = resolve_filters("NetApp revenue in 2022 and 2021", (), chosen, directory)
+
+    assert result == RetrievalFilters(ticker="NTAP", year=2021)
 
 
 def test_a_year_alone_is_a_filter(directory):
