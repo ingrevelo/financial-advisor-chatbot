@@ -154,6 +154,12 @@ values, ordered oldest first. It contains only finished turns: the question
 being answered is never in it. The API passes the last `HISTORY_TURNS` turns
 (5 by default, `0` for none). The pipeline reads `history` and never mutates it.
 
+The API keeps the turns by user and `session_id`. In real mode it stores each finished turn in
+the table `rag.chat_turns` of the same Postgres the retriever reads, so a restart of the API or a
+second API process keeps the conversations. In mock mode it keeps them in memory. If the
+database fails, the API logs a warning and goes on from memory. A turn that ended in an error
+is not stored.
+
 ## Examples
 
 Consuming the stream, as the API does:

@@ -17,6 +17,7 @@ from fastapi.openapi.utils import get_openapi
 
 from app.companies import load_companies
 from app.errors import register_error_handlers
+from app.history import ChatHistory, open_pg_history
 from app.pipeline import RagError, build_pipeline
 from app.router import router
 from app.schemas import STREAM_EVENTS, ErrorResponse
@@ -37,6 +38,12 @@ async def lifespan(app: FastAPI):
     503 pipeline_unavailable, instead of the whole API being down.
     """
     app.state.companies = load_companies(get_settings().companies_path)
+    settings = get_settings()
+    if settings.pipeline_mode == "real":
+        # The same Postgres as the retriever: conversations survive a restart.
+        app.state.history = await open_pg_history(settings.database_url, settings.history_turns)
+    else:
+        app.state.history = ChatHistory(max_turns=settings.history_turns)
     try:
         app.state.pipeline = build_pipeline(get_settings())
         app.state.pipeline_error = ""
@@ -47,6 +54,7 @@ async def lifespan(app: FastAPI):
     try:
         yield
     finally:
+        await app.state.history.aclose()
         if app.state.pipeline is not None:
             await app.state.pipeline.aclose()
 

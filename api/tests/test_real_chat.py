@@ -19,6 +19,7 @@ from types import SimpleNamespace
 import pytest
 from fastapi.testclient import TestClient
 
+from app.history import ChatHistory
 from app.rag import RetrievedChunk
 from app.rag.refusals import NOT_FOUND_EN, OUT_OF_SCOPE_EN
 from app.settings import get_settings
@@ -37,7 +38,7 @@ CHUNK = RetrievedChunk(
 
 
 class FakeRetriever:
-    async def retrieve(self, question, filters):
+    async def retrieve(self, question, filters, keywords=None):
         return [CHUNK]
 
     async def aclose(self):
@@ -81,6 +82,11 @@ def real_mode(monkeypatch):
     monkeypatch.setenv("PIPELINE_MODE", "real")
     monkeypatch.setenv("OPENAI_API_KEY", "sk-test")
     monkeypatch.setattr("app.pipeline.openai.AsyncOpenAI", FakeOpenAI)
+
+    async def memory_history(database_url, max_turns):
+        return ChatHistory(max_turns)
+
+    monkeypatch.setattr("main.open_pg_history", memory_history)  # no database in these tests
     get_settings.cache_clear()
     yield monkeypatch
     get_settings.cache_clear()
