@@ -28,6 +28,7 @@ from app.rag.refusals import (
     COMPANY_NOT_NAMED_ES,
     NOT_FOUND_EN,
     NOT_FOUND_ES,
+    OUT_OF_SCOPE_EN,
     OUT_OF_SCOPE_ES,
 )
 
@@ -231,12 +232,12 @@ def test_filters_reach_the_retriever(filters, expected):
     assert retriever.calls == [("What were NetApp's revenues?", expected)]
 
 
-def resolving_pipeline(retriever):
+def resolving_pipeline(retriever, model=None):
     """A pipeline that reads the company and the year out of the conversation."""
     directory = CompanyDirectory.from_csv(TECH_COMPANIES_CSV)
     return AnswerPipeline(
         retriever,
-        FakeModel(GROUNDED, "Revenue was $6.3 billion [1]."),
+        model if model is not None else FakeModel(GROUNDED, "Revenue was $6.3 billion [1]."),
         Coverage.from_csv(TECH_COMPANIES_CSV),
         sim_threshold=-1.0,
         max_history_turns=5,
@@ -279,6 +280,30 @@ def test_a_question_without_a_company_asks_which_one_and_searches_nothing():
         Done(answer_type="not_found"),
     ]
     assert retriever.calls == []
+
+
+def test_an_off_topic_question_without_a_company_stays_out_of_scope():
+    # The model reads the question with no passages: off-topic or advice is still refused.
+    retriever = FakeRetriever([chunk()])
+    model = FakeModel("ANSWER_TYPE: out_of_scope\n\n", "I only answer about annual reports.")
+
+    events = answer(resolving_pipeline(retriever, model), "Tell me a joke.")
+
+    assert text_of(events) == OUT_OF_SCOPE_EN.format(min_year=2016, max_year=2022)
+    assert events[-1] == Done(answer_type="out_of_scope")
+    assert retriever.calls == []
+    assert "[1]" not in model.calls[0][-1].content  # no passages are sent
+    assert model.sent == 1  # only the header is read
+    assert model.stream_closed
+
+
+def test_a_model_that_finds_nothing_without_passages_asks_for_the_company():
+    model = FakeModel("ANSWER_TYPE: not_found\n\n", "No passages were retrieved.")
+
+    events = answer(resolving_pipeline(FakeRetriever([chunk()]), model), "How many employees?")
+
+    assert text_of(events) == COMPANY_NOT_NAMED_EN
+    assert events[-1] == Done(answer_type="not_found")
 
 
 def test_the_company_is_asked_in_the_language_of_the_question():

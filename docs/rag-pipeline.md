@@ -12,7 +12,7 @@ With `PIPELINE_MODE=real`, `POST /chat` answers from the indexed reports. This p
 
 0. `resolve_filters` ([`mentions.py`](../api/app/rag/mentions.py)) reads the company and the year out of the question and, when it names none, takes them from the last earlier question that named one. "Pega", "pegasystems-inc" and "APPL" all become `ticker=PEGA`/`AAPL`, and "and its net sales?" keeps the company and the year of the question before it. A filter the user picked in the interface is never changed, and two companies set no company filter. Several years named within three of each other ("2022 compared with 2021") search the report of the latest one, which also holds the earlier ones; years further apart set no year filter. A relative question ("the previous year") does not keep the old year.
 1. `check_scope` refuses a year outside 2016–2022 (or a `filters.ticker` outside the company list). Nothing is searched.
-   With no company in the question, the selector or the conversation, the assistant asks which company it is about, once, and nothing is searched ([why and when](rag-refusals.md#asking-for-the-company)).
+   With no company in the question, the selector or the conversation, nothing is searched: the model refuses an off-topic request as `out_of_scope`, and for any other the assistant asks which company it is about, once ([why and when](rag-refusals.md#asking-for-the-company)).
 2. The [hybrid retriever](rag-retriever.md) returns the best `TOP_K` passages.
 3. `check_retrieval` answers `not_found` if there is no passage, or the best one is below `SIM_THRESHOLD`.
 4. `OPENAI_CHAT_MODEL` answers from the passages ([prompt](rag-prompting.md)), with `temperature=0` (gpt-6 models also get `reasoning_effort=none`, which they need to accept it).

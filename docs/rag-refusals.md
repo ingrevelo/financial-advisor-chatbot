@@ -42,7 +42,7 @@ sees it.
 | `check_scope` | `filters.ticker` is given and not covered | `out_of_scope` | `ticker_not_covered` |
 | `check_scope` | `filters.year` is given and not covered | `out_of_scope` | `year_not_covered` |
 | `check_scope` | The question mentions at least one year and none of them is covered | `out_of_scope` | `year_not_covered` |
-| `AnswerPipeline` | No company in the question, the selector or the conversation, and the assistant has not just asked for it | `not_found` | `company_not_named` |
+| `AnswerPipeline` | No company in the question, the selector or the conversation, the assistant has not just asked for it, and the model does not call the question out of scope | `not_found` | `company_not_named` |
 | `check_retrieval` | No chunks were retrieved | `not_found` | `no_evidence` |
 | `check_retrieval` | The best score is below the threshold (equal passes), or no chunk has a finite score | `not_found` | `low_similarity` |
 | `check_answer` | A `grounded` answer has no citations, or cites a number outside `1..chunk_count` | `not_found` | `invalid_citations` |
@@ -134,6 +134,12 @@ and searches nothing. The rules:
   earlier question of the conversation.
 - Two or more companies in the question are a comparison: it is searched
   without a company filter, as before.
+- Before asking, the model reads the question with no passages, and only the
+  header of its reply is used. An off-topic request or one for investment advice
+  ("tell me a joke", "which stock should I buy") stays `out_of_scope`. Any other
+  reply becomes the question about the company. Nothing is searched either way.
+  A company outside the list ("JPMorgan's 2021 revenues") gets the question
+  too: the prompt skips the "company not covered" check when it has no passages.
 - It asks once. If the next message still names no covered company, the search
   runs over every report, as before.
 - A short reply ("Pegasystems", "for Pega in 2020") is joined to the question

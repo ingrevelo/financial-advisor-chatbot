@@ -6,7 +6,8 @@ For each question:
     0. resolve_filters  the company and year the question (or the conversation) is about
     1. check_scope      a year or ticker outside the reports is refused, nothing is searched
        no company       with no company in the question, the selector or the conversation,
-                        the assistant asks which one, once, and nothing is searched
+                        nothing is searched: the model refuses an off-topic request, and
+                        for any other the assistant asks which company, once
     2. retrieve         the best passages
     3. check_retrieval  no passage, or none similar enough, is not_found
     4. generate         the model answers from the passages and cites them as [n]
@@ -109,7 +110,7 @@ class AnswerPipeline:
         refusal = check_scope(question, filters, self._coverage)
         if refusal is None and not company_known and not asked_before:
             # Asked once: a second question without a company is searched in every report.
-            refusal = Refusal("not_found", "company_not_named")
+            refusal = await self._refusal_without_a_company(question, history)
         if refusal is None:
             chunks = await self._retriever.retrieve(
                 question, filters or RetrievalFilters(), keywords
@@ -162,6 +163,30 @@ class AnswerPipeline:
     async def aclose(self) -> None:
         await self._retriever.aclose()
         await self._model.aclose()
+
+    async def _refusal_without_a_company(
+        self, question: str, history: Sequence[ConversationTurn]
+    ) -> Refusal:
+        """What to reply to a question that names no company: out of scope, or which company.
+
+        The model reads the question with no passages and nothing is searched. An off-topic
+        request or one for investment advice ("tell me a joke", "which stock should I buy")
+        stays `out_of_scope`, as before. Anything else may be about a report, so the
+        assistant asks for the company. Only the header of the reply is read.
+        """
+        messages = build_messages(question, history, (), max_history_turns=self._max_history_turns)
+        parser = AnswerStreamParser()
+        pieces = self._model.stream(messages)
+        try:
+            async for piece in pieces:
+                parser.feed(piece)
+                if parser.header_found:
+                    break
+        finally:
+            await pieces.aclose()
+        if parser.answer_type == "out_of_scope":
+            return Refusal("out_of_scope", "model_declared")
+        return Refusal("not_found", "company_not_named")
 
     def _refused(self, refusal: Refusal, language: Literal["en", "es"]) -> tuple[PipelineEvent, ...]:
         text = refusal_message(refusal, language=language, coverage=self._coverage)
