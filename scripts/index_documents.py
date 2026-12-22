@@ -61,7 +61,9 @@ SCHEMA = "rag"
 TABLE = f"{SCHEMA}.chunks"
 EMBEDDING_MODEL = "text-embedding-3-small"
 DEFAULT_DIMENSIONS = 1536
-DEFAULT_BATCH_SIZE = 128
+# OpenAI rejects a request over 300,000 tokens. A table chunk can reach 1,500 words, so 128 of
+# them in one call can pass the limit; 32 never did with the 203 reports of the corpus.
+DEFAULT_BATCH_SIZE = 32
 
 # Takes a batch of texts, returns one vector per text in the same order.
 Embedder = Callable[[Sequence[str]], List[List[float]]]
@@ -97,7 +99,9 @@ def load_chunks(chunks_dir: Path = CHUNKS_DIR) -> List[Dict[str, Any]]:
             if chunk["chunk_id"] in seen:
                 raise ValueError(f"{where} repeats chunk_id {chunk['chunk_id']!r} (first seen at {seen[chunk['chunk_id']]})")
             seen[chunk["chunk_id"]] = where
-            chunks.append(chunk)
+            # Postgres rejects NUL in a TEXT column; chunk files made before the extraction
+            # dropped it (NTAP 2022) would stop the whole run.
+            chunks.append({**chunk, "text": chunk["text"].replace("\x00", "")})
     return chunks
 
 
