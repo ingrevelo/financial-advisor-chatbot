@@ -102,7 +102,9 @@ class AnswerPipeline:
         keywords = None  # the words for the full-text search; None = the whole question
         company_known = True  # without a directory the question is not read
         if self._directory is not None:
-            filters = resolve_filters(question, history, filters, self._directory)
+            filters = resolve_filters(
+                question, history, filters, self._directory, self._coverage
+            )
             keywords = self._directory.without_mentions(question)
             company_known = filters.ticker is not None or names_a_company(
                 question, history, self._directory

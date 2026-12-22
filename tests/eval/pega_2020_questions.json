@@ -17,7 +17,7 @@
     },
     {
       "id": "pega_2020_q2",
-      "question": "What 4 abilities will success depend on?",
+      "question": "In the business overview, the company says that whether it is successful depends, in part, on four abilities. What are they?",
       "expected_answer": [
         "Execute our marketing and sales strategies",
         "Appropriately manage our expenses as we grow our organization",
@@ -26,7 +26,8 @@
       ],
       "answer_type": "grounded",
       "evidence_pages": [
-        5
+        5,
+        12
       ],
       "key_figures": [],
       "source": {}

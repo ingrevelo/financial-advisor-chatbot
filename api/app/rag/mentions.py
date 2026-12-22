@@ -16,6 +16,8 @@ Rules, kept deliberately narrow so a wrong filter is rarer than a missing one:
   question that named exactly one. Only the user's questions are read, never the answers.
 - A year is not carried over when the question asks relative to it ("the previous year",
   "compared to last year"): the old year would be the wrong one.
+- A range of up to five years ("between 2015 and 2020") sets its last year, when that year is
+  covered: the report of the last year holds the five-year series.
 
 The text is matched on whole words. A company is found by its name without the legal suffix
 ("Pegasystems", "Western Digital"), by a short alias ("Pega", "Facebook"), or by its ticker.
@@ -37,6 +39,7 @@ from pathlib import Path
 from typing import Self, TypeVar
 
 from app.rag.contract import ConversationTurn, RetrievalFilters
+from app.rag.coverage import Coverage
 from app.rag.refusals import extract_years
 
 T = TypeVar("T")
@@ -74,6 +77,19 @@ _MIN_TYPO_LENGTH = 4
 # Years a question can name and still be answered by one report: a 10-K has the income statement
 # of three years, so the report of the latest year holds the others.
 _YEARS_IN_ONE_REPORT = 2
+
+# Longest range of years ("between 2015 and 2020") one report can answer: the performance graph
+# and the selected financial data of a 10-K cover five years back from the report's year.
+_YEARS_IN_ONE_RANGE = 5
+
+# Two years written as a range, in English or Spanish: "between 2015 and 2020", "from 2018 to
+# 2021", "2018-2021", "entre 2018 y 2021", "de 2018 a 2021", "desde 2018 hasta 2021".
+_YEAR = r"(?:FY\s?)?((?:19|20)\d{2})"
+_YEAR_RANGE = re.compile(
+    rf"\b(?:between|entre)\s+{_YEAR}\s+(?:and|y)\s+{_YEAR}\b"
+    rf"|\b{_YEAR}\s*(?:[-\u2013\u2014]|\b(?:to|through|thru|until|till|a|al|hasta)\b)\s*{_YEAR}\b",
+    re.IGNORECASE,
+)
 
 # A word that is a year, for `without_mentions`.
 _YEAR_WORD = re.compile(r"(?:19|20)\d{2}")
@@ -191,8 +207,13 @@ def resolve_filters(
     history: Sequence[ConversationTurn],
     filters: RetrievalFilters | None,
     directory: CompanyDirectory,
+    coverage: Coverage | None = None,
 ) -> RetrievalFilters:
-    """The filters to search with: what the user chose, then the question, then the history."""
+    """The filters to search with: what the user chose, then the question, then the history.
+
+    `coverage` is only used for a range of years: its last year becomes the filter when the
+    assistant has that report. Without `coverage` any last year is taken.
+    """
     chosen = filters or RetrievalFilters()
     ticker, year = chosen.ticker, chosen.year
     if ticker is None:
@@ -201,12 +222,37 @@ def resolve_filters(
             (directory.find_tickers(turn.question) for turn in reversed(history)),
         )
     if year is None:
-        year = _latest_year_of_one_report(extract_years(question)) or _one_or_carried(
-            extract_years(question),
-            (extract_years(turn.question) for turn in reversed(history)),
-            carry=_RELATIVE_YEAR.search(question) is None,
+        years = extract_years(question)
+        year = (
+            _latest_year_of_one_report(years)
+            or _last_year_of_a_range(question, years, coverage)
+            or _one_or_carried(
+                years,
+                (extract_years(turn.question) for turn in reversed(history)),
+                carry=_RELATIVE_YEAR.search(question) is None,
+            )
         )
     return RetrievalFilters(ticker=ticker, year=year)
+
+
+def _last_year_of_a_range(
+    question: str, years: Sequence[int], coverage: Coverage | None
+) -> int | None:
+    """The last year of a range the question names ("between 2015 and 2020"), else None.
+
+    Only when the range is all the question names, spans at most `_YEARS_IN_ONE_RANGE` years
+    and its last year is covered: otherwise no single report holds the answer, or the scope
+    gate would refuse a question that today is searched without a year.
+    """
+    match = _YEAR_RANGE.search(question)
+    if match is None:
+        return None
+    start, end = (int(group) for group in match.groups() if group is not None)
+    if set(years) != {start, end} or not 0 < end - start <= _YEARS_IN_ONE_RANGE:
+        return None
+    if coverage is not None and not coverage.covers_year(end):
+        return None
+    return end
 
 
 def names_a_company(

@@ -12,10 +12,12 @@ from pathlib import Path
 import pytest
 
 from app.rag import ConversationTurn, RetrievalFilters
+from app.rag.coverage import Coverage
 from app.rag.mentions import CompanyDirectory, names_a_company, resolve_filters
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 TECH_COMPANIES_CSV = REPO_ROOT / "scripts" / "tech_companies.csv"
+COVERAGE = Coverage.from_csv(TECH_COMPANIES_CSV)  # fiscal years 2016 to 2022
 GOLD_QUESTIONS_JSON = REPO_ROOT / "tests" / "eval" / "all_questions.json"
 
 
@@ -172,6 +174,53 @@ def test_years_far_apart_set_no_year_filter(directory):
     result = resolve_filters("Apple's revenue in 2016 and 2022", (), None, directory)
 
     assert result == RetrievalFilters(ticker="AAPL")
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "Value of $100 invested in Pegasystems between 2015 and 2020, year by year?",
+        "Pega stock performance from 2015 to 2020",
+        "Pega stock performance 2015-2020",
+        "Rendimiento de Pega entre 2015 y 2020",
+        "Rendimiento de Pega de 2015 a 2020",
+        "Rendimiento de Pega desde 2015 hasta 2020",
+    ],
+)
+def test_a_range_of_years_searches_the_report_of_its_last_year(directory, question):
+    # The performance graph of a 10-K covers the five years before the report.
+    result = resolve_filters(question, (), None, directory, COVERAGE)
+
+    assert result == RetrievalFilters(ticker="PEGA", year=2020)
+
+
+def test_a_range_that_ends_outside_the_coverage_sets_no_year_filter(directory):
+    # A filter on 2023 would make the scope gate refuse a question it answers today.
+    result = resolve_filters("Pega revenue from 2019 to 2023", (), None, directory, COVERAGE)
+
+    assert result == RetrievalFilters(ticker="PEGA")
+
+
+def test_a_range_longer_than_one_report_sets_no_year_filter(directory):
+    result = resolve_filters("Pega revenue from 2016 to 2022", (), None, directory, COVERAGE)
+
+    assert result == RetrievalFilters(ticker="PEGA")
+
+
+def test_a_range_next_to_another_year_sets_no_year_filter(directory):
+    question = "Pega revenue between 2016 and 2019, and in 2022"
+
+    result = resolve_filters(question, (), None, directory, COVERAGE)
+
+    assert result == RetrievalFilters(ticker="PEGA")
+
+
+def test_the_year_chosen_in_the_ui_wins_over_a_range(directory):
+    chosen = RetrievalFilters(year=2018)
+
+    result = resolve_filters("Pega revenue from 2015 to 2020", (), chosen, directory, COVERAGE)
+
+    assert result == RetrievalFilters(ticker="PEGA", year=2018)
 
 
 def test_the_year_chosen_in_the_ui_wins_over_several_years_in_the_question(directory):
