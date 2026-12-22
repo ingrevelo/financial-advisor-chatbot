@@ -3,6 +3,7 @@ The real pipeline (ING-7): contract B over a retriever and a chat model.
 
 For each question:
 
+    0. resolve_filters  the company and year the question (or the conversation) is about
     1. check_scope      a year or ticker outside the reports is refused, nothing is searched
     2. retrieve         the best passages
     3. check_retrieval  no passage, or none similar enough, is not_found
@@ -33,6 +34,7 @@ from app.rag.contract import (
     Token,
 )
 from app.rag.coverage import Coverage
+from app.rag.mentions import CompanyDirectory, resolve_filters
 from app.rag.prompt import AnswerStreamParser, PromptMessage, build_messages
 from app.rag.refusals import (
     Refusal,
@@ -45,7 +47,9 @@ from app.rag.refusals import (
 
 
 class Retriever(Protocol):
-    async def retrieve(self, question: str, filters: RetrievalFilters) -> list[RetrievedChunk]: ...
+    async def retrieve(
+        self, question: str, filters: RetrievalFilters, keywords: str | None = None
+    ) -> list[RetrievedChunk]: ...
 
     async def aclose(self) -> None: ...
 
@@ -67,12 +71,14 @@ class AnswerPipeline:
         *,
         sim_threshold: float,
         max_history_turns: int,
+        directory: CompanyDirectory | None = None,
     ) -> None:
         self._retriever = retriever
         self._model = model
         self._coverage = coverage
         self._sim_threshold = sim_threshold
         self._max_history_turns = max_history_turns
+        self._directory = directory
 
     async def stream_answer(
         self,
@@ -81,9 +87,15 @@ class AnswerPipeline:
         filters: RetrievalFilters | None = None,
     ) -> AsyncGenerator[PipelineEvent, None]:
         language = detect_language(question)
+        keywords = None  # the words for the full-text search; None = the whole question
+        if self._directory is not None:
+            filters = resolve_filters(question, history, filters, self._directory)
+            keywords = self._directory.without_mentions(question)
         refusal = check_scope(question, filters, self._coverage)
         if refusal is None:
-            chunks = await self._retriever.retrieve(question, filters or RetrievalFilters())
+            chunks = await self._retriever.retrieve(
+                question, filters or RetrievalFilters(), keywords
+            )
             refusal = check_retrieval(chunks, threshold=self._sim_threshold)
         if refusal is not None:
             for event in self._refused(refusal, language):

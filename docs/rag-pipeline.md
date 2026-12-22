@@ -10,6 +10,7 @@ With `PIPELINE_MODE=real`, `POST /chat` answers from the indexed reports. This p
 
 ## Steps
 
+0. `resolve_filters` ([`mentions.py`](../api/app/rag/mentions.py)) reads the company and the year out of the question and, when it names none, takes them from the last earlier question that named one. "Pega", "pegasystems-inc" and "APPL" all become `ticker=PEGA`/`AAPL`, and "and its net sales?" keeps the company and the year of the question before it. A filter the user picked in the interface is never changed, two companies or two years set no filter, and a relative question ("the previous year") does not keep the old year.
 1. `check_scope` refuses a year outside 2016–2022 (or a `filters.ticker` outside the company list). Nothing is searched.
 2. The [hybrid retriever](rag-retriever.md) returns the best `TOP_K` passages.
 3. `check_retrieval` answers `not_found` if there is no passage, or the best one is below `SIM_THRESHOLD`.

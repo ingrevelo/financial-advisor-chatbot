@@ -63,3 +63,24 @@ def test_one_empty_ranking_keeps_the_other_order():
 def test_non_positive_k_is_rejected(k):
     with pytest.raises(ValueError, match="k must be positive"):
         reciprocal_rank_fusion([["a"]], k=k)
+
+
+def test_a_weight_scales_what_its_ranking_adds():
+    fused = reciprocal_rank_fusion([["a"], ["b"]], k=1, weights=[3.0, 1.0])
+
+    assert fused == [("a", 3 / 2), ("b", 1 / 2)]
+
+
+def test_a_heavier_ranking_can_reorder_the_result():
+    rankings = [["x", "a"], ["b", "y"]]
+
+    assert [i for i, _ in reciprocal_rank_fusion(rankings, k=20)] == ["x", "b", "a", "y"]
+    assert [i for i, _ in reciprocal_rank_fusion(rankings, k=20, weights=[3.0, 1.0])] == [
+        "x", "a", "b", "y"
+    ]  # fmt: skip
+
+
+@pytest.mark.parametrize("weights", [[1.0], [1.0, 1.0, 1.0], [1.0, 0.0], [1.0, -2.0]])
+def test_weights_must_be_one_positive_number_per_ranking(weights):
+    with pytest.raises(ValueError, match="weights"):
+        reciprocal_rank_fusion([["a"], ["b"]], k=20, weights=weights)
