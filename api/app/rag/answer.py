@@ -89,7 +89,9 @@ class AnswerPipeline:
         language = detect_language(question)
         keywords = None  # the words for the full-text search; None = the whole question
         if self._directory is not None:
-            filters = resolve_filters(question, history, filters, self._directory)
+            filters = resolve_filters(
+                question, history, filters, self._directory, self._coverage
+            )
             keywords = self._directory.without_mentions(question)
         refusal = check_scope(question, filters, self._coverage)
         if refusal is None:
