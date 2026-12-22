@@ -18,7 +18,7 @@
     },
     "auth": {
         "login": {
-            "title": "Sign in to Financial Advisor",
+            "title": "Sign in to FACT",
             "form": {
                 "email": {
                     "label": "Username",
