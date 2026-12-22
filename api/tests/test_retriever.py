@@ -98,11 +98,25 @@ class FakeEmbedder:
         return VECTOR
 
 
-def retrieve(conn, filters=RetrievalFilters(), top_k=5, rrf_k=20, embedder=None, table_boost=False):
+def retrieve(
+    conn,
+    filters=RetrievalFilters(),
+    top_k=5,
+    rrf_k=20,
+    embedder=None,
+    table_boost=False,
+    dense_weight=1.0,
+    keywords=None,
+):
     retriever = HybridRetriever(
-        FakePool(conn), embedder or FakeEmbedder(), top_k=top_k, rrf_k=rrf_k, table_boost=table_boost
+        FakePool(conn),
+        embedder or FakeEmbedder(),
+        top_k=top_k,
+        rrf_k=rrf_k,
+        table_boost=table_boost,
+        dense_weight=dense_weight,
     )
-    return asyncio.run(retriever.retrieve(QUESTION, filters))
+    return asyncio.run(retriever.retrieve(QUESTION, filters, keywords=keywords))
 
 
 def queries_of(conn, kind):
@@ -331,3 +345,37 @@ def test_build_retriever_reads_the_settings(monkeypatch):
     assert (retriever._top_k, retriever._rrf_k, retriever._table_boost) == (7, 30, True)
     assert retriever._embedder._model == "text-embedding-3-small"
     assert retriever._embedder._dimensions == 1536
+
+
+def test_dense_weight_favours_the_dense_ranking():
+    # Equal weights: "b" (1st in full text) ties "x" (1st in dense) and beats "a" (2nd in dense).
+    # With the dense list weighing 3 times as much, "a" overtakes "b".
+    dense, full_text = ["x", "a"], ["b", "y"]
+    rows = [row(i) for i in ["x", "a", "b", "y"]]
+
+    equal = retrieve(FakeConnection(dense, full_text, rows), top_k=3)
+    heavy = retrieve(FakeConnection(dense, full_text, rows), top_k=3, dense_weight=3.0)
+
+    assert [c.content for c in equal] == ["text of x", "text of b", "text of a"]
+    assert [c.content for c in heavy] == ["text of x", "text of a", "text of b"]
+
+
+def test_keywords_replace_the_question_in_the_full_text_search_only():
+    conn = FakeConnection(dense=["a"], full_text=[], rows=[row("a")])
+    embedder = FakeEmbedder()
+
+    retrieve(conn, embedder=embedder, keywords="employees total")
+
+    assert embedder.questions == [QUESTION]
+    [(_, params)] = queries_of(conn, "full_text")
+    assert params["question"] == "employees total"
+
+
+@pytest.mark.parametrize("keywords", [None, "", "   "])
+def test_without_usable_keywords_the_full_text_search_uses_the_question(keywords):
+    conn = FakeConnection(dense=["a"], full_text=[], rows=[row("a")])
+
+    retrieve(conn, keywords=keywords)
+
+    [(_, params)] = queries_of(conn, "full_text")
+    assert params["question"] == QUESTION

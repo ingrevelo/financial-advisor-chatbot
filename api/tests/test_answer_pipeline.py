@@ -22,9 +22,11 @@ from app.rag import (
 from app.rag.answer import AnswerPipeline
 from app.rag.conformance import collect_events, validate_event_stream
 from app.rag.coverage import Coverage
+from app.rag.mentions import CompanyDirectory
 from app.rag.refusals import NOT_FOUND_EN, NOT_FOUND_ES, OUT_OF_SCOPE_ES
 
 COVERAGE = Coverage(tickers=frozenset({"NTAP"}), years=frozenset(range(2016, 2023)))
+TECH_COMPANIES_CSV = Path(__file__).resolve().parents[2] / "scripts" / "tech_companies.csv"
 GROUNDED = "ANSWER_TYPE: grounded\n\n"
 
 
@@ -45,10 +47,12 @@ class FakeRetriever:
         self.chunks = list(chunks)
         self.error = error
         self.calls = []
+        self.keywords = []
         self.closed = 0
 
-    async def retrieve(self, question, filters):
+    async def retrieve(self, question, filters, keywords=None):
         self.calls.append((question, filters))
+        self.keywords.append(keywords)
         if self.error is not None:
             raise self.error
         return self.chunks
@@ -221,6 +225,47 @@ def test_filters_reach_the_retriever(filters, expected):
     assert retriever.calls == [("What were NetApp's revenues?", expected)]
 
 
+def resolving_pipeline(retriever):
+    """A pipeline that reads the company and the year out of the conversation."""
+    directory = CompanyDirectory.from_csv(TECH_COMPANIES_CSV)
+    return AnswerPipeline(
+        retriever,
+        FakeModel(GROUNDED, "Revenue was $6.3 billion [1]."),
+        Coverage.from_csv(TECH_COMPANIES_CSV),
+        sim_threshold=-1.0,
+        max_history_turns=5,
+        directory=directory,
+    )
+
+
+def test_the_company_and_the_year_of_the_question_reach_the_retriever():
+    retriever = FakeRetriever([chunk()])
+
+    answer(resolving_pipeline(retriever), "How many employees were in Pega in 2016?")
+
+    [(_, filters)] = retriever.calls
+    assert filters == RetrievalFilters(ticker="PEGA", year=2016)
+
+
+def test_a_follow_up_searches_the_company_and_the_year_of_the_last_question():
+    retriever = FakeRetriever([chunk()])
+    history = [ConversationTurn("What was Apple's revenue in 2020?", "It was $274.5 billion [1].")]
+
+    answer(resolving_pipeline(retriever), "And its net sales?", history)
+
+    [(question, filters)] = retriever.calls
+    assert question == "And its net sales?"
+    assert filters == RetrievalFilters(ticker="AAPL", year=2020)
+
+
+def test_without_a_directory_the_question_is_not_read():
+    retriever = FakeRetriever([chunk()])
+
+    answer(pipeline(retriever), "How many employees were in NetApp in 2022?")
+
+    assert retriever.calls[0][1] == RetrievalFilters()
+
+
 def test_the_model_gets_the_last_turns_of_history():
     model = FakeModel(GROUNDED, "It was $6.3 billion [1].")
     history = [ConversationTurn("first?", "one"), ConversationTurn("second?", "two")]
@@ -283,3 +328,19 @@ def test_the_api_copy_of_the_company_list_matches_the_one_in_scripts():
     copy = (root / "api" / "app" / "rag" / "tech_companies.csv").read_text(encoding="utf-8")
 
     assert copy == original
+
+
+def test_the_company_and_the_year_are_left_out_of_the_words_to_search():
+    retriever = FakeRetriever([chunk()])
+
+    answer(resolving_pipeline(retriever), "How many employees were in Pega in 2016?")
+
+    assert retriever.keywords == ["How many employees were in in"]
+
+
+def test_without_a_directory_no_keywords_are_sent():
+    retriever = FakeRetriever([chunk()])
+
+    answer(pipeline(retriever), "How many employees were in NetApp in 2022?")
+
+    assert retriever.keywords == [None]

@@ -12,7 +12,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field, NonNegativeInt, PositiveInt, model_validator
+from pydantic import Field, NonNegativeInt, PositiveFloat, PositiveInt, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # Repo root (.env lives there). Inside Docker the file is absent and the
@@ -66,6 +66,7 @@ class Settings(BaseSettings):
     # (0.869 combined with a routed statement boost), so 20 is the default the
     # hybrid retriever should read once it is built. See docs/poc-parte3/.
     rrf_k: PositiveInt = 20
+    rrf_dense_weight: PositiveFloat = 2.0  # how much more the dense ranking counts than full text
     # Adds app.rag.table_boost.TABLE_BOOST to the financial statement tables a
     # question asks about. Off until it is measured with the real index.
     table_boost_enabled: bool = False

@@ -38,6 +38,7 @@ from app.rag import (
 )
 from app.rag.answer import AnswerPipeline
 from app.rag.coverage import Coverage
+from app.rag.mentions import CompanyDirectory
 from app.retriever import HybridRetriever
 from app.settings import Settings
 
@@ -84,6 +85,7 @@ def build_pipeline(settings: Settings) -> RagPipeline:
         Coverage.from_csv(COMPANIES_CSV),
         sim_threshold=settings.sim_threshold,
         max_history_turns=settings.history_turns,
+        directory=CompanyDirectory.from_csv(COMPANIES_CSV),
     )
 
 
@@ -99,11 +101,13 @@ class _LazyRetriever:
         self._retriever: HybridRetriever | None = None
         self._lock = asyncio.Lock()
 
-    async def retrieve(self, question: str, filters: RetrievalFilters) -> list[RetrievedChunk]:
+    async def retrieve(
+        self, question: str, filters: RetrievalFilters, keywords: str | None = None
+    ) -> list[RetrievedChunk]:
         async with self._lock:  # two first questions must not open two pools
             if self._retriever is None:
                 self._retriever = await build_retriever(self._settings)
-        return await self._retriever.retrieve(question, filters)
+        return await self._retriever.retrieve(question, filters, keywords)
 
     async def aclose(self) -> None:
         if self._retriever is not None:
@@ -133,4 +137,5 @@ async def build_retriever(settings: Settings) -> HybridRetriever:
         top_k=settings.top_k,
         rrf_k=settings.rrf_k,
         table_boost=settings.table_boost_enabled,
+        dense_weight=settings.rrf_dense_weight,
     )

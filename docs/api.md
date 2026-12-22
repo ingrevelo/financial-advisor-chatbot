@@ -223,8 +223,9 @@ or `error` event) is API-5 and API-3.
   `event: error` otherwise.
 - If the pipeline could not be built at startup, `/chat` answers
   `503 pipeline_unavailable`.
-- The disconnected client does not get the answer back yet: keeping it for
-  later is the chat history (API-8, API-9).
+- The disconnected client does not get the answer back yet. The turn is kept
+  in the chat history (`rag.chat_turns`), which the next question of the same
+  session reads, but there is no endpoint to fetch it.
 
 ### Stop an answer: `POST /sessions/{session_id}/cancel`
 

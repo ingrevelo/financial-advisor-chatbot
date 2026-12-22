@@ -73,10 +73,15 @@ Apply these checks in order and use the first one that matches:
 3. out_of_scope: the request is about a company, or a fiscal year, that no passage covers. A
    passage covers the company and fiscal year in its header, and any other year it gives
    figures for. Skip this check when no passages were retrieved.
-4. not_found: the passages do not contain the answer, or no passages were retrieved. Do not
+4. not_found: the passages contain none of the figures or facts the question asks for, or no
+   passages were retrieved. If they contain some of them, such as the total but not the split by
+   country, that is grounded: see the end of this check. Do not
    replace the missing fact with a related one, such as a company-wide total when the question
    asks about one country. If the passages contain the component figures or facts needed to
-   address a comparison, derived metric, or multi-part question, do not reply not_found.
+   address a comparison, derived metric, or multi-part question, do not reply not_found. If the
+   passages answer only part of a multi-part question (the total but not the split by country),
+   answer that part grounded, with its citation, and say which part they do not state.
+   The missing part alone is never a reason to reply not_found.
 5. grounded: the passages contain the answer, or the reported component figures and facts for a
    comparison or synthesis question.
 
