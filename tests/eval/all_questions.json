@@ -368,10 +368,11 @@
       {
         "id": "aapl_2022_q7",
         "question": "How much common stock did Apple repurchase and how much did it pay in dividends during fiscal year 2022?",
-        "expected_answer": "During fiscal year 2022, the Company repurchased $90.2 billion of its common stock and paid dividends and dividend equivalents of $14.8 billion.",
+        "expected_answer": "During fiscal year 2022, the Company repurchased $90.2 billion of its common stock and paid dividends and dividend equivalents of $14.8 billion. The cash flow statement reports $89,402 million of repurchases of common stock and $14,841 million of payments for dividends and dividend equivalents; either pair of figures is a correct answer.",
         "answer_type": "grounded",
         "evidence_pages": [
           23,
+          36,
           49
         ],
         "key_figures": [
@@ -1896,7 +1897,7 @@
       },
       {
         "id": "pega_2020_q2",
-        "question": "What 4 abilities will success depend on?",
+        "question": "In the business overview, the company says that whether it is successful depends, in part, on four abilities. What are they?",
         "expected_answer": [
           "Execute our marketing and sales strategies",
           "Appropriately manage our expenses as we grow our organization",
@@ -1905,7 +1906,8 @@
         ],
         "answer_type": "grounded",
         "evidence_pages": [
-          5
+          5,
+          12
         ],
         "key_figures": [],
         "source": {}
