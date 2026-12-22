@@ -121,6 +121,29 @@ def test_the_answer_grows_word_by_word_and_ends_with_a_link_to_its_sources(chat,
     assert answer.updates == 1 and stream.closed
 
 
+def test_the_files_of_a_real_answer_link_to_the_reports(chat, monkeypatch):
+    chat.session["demo_mode"] = False
+    monkeypatch.setattr(app, "REPORTS_URL", "http://localhost:8000")
+    stream = ScriptedStream([api_client.StreamEvent("sources", SOURCES), *words("Grew."), api_client.StreamEvent("done", {})])
+    monkeypatch.setattr(app.api_client, "ask_stream", lambda *args, **kwargs: stream)
+
+    say("What were NetApp's revenues?")
+
+    [answer] = chat.messages
+    assert "](http://localhost:8000/documents/NASDAQ_NTAP_2022.pdf#page=" in answer.elements[0].content
+
+
+def test_a_demo_answer_has_no_links_because_it_does_not_need_the_api(chat, monkeypatch):
+    monkeypatch.setattr(app, "REPORTS_URL", "http://localhost:8000")
+    use_demo_stream(monkeypatch, ScriptedStream([api_client.StreamEvent("sources", SOURCES), *words("Grew.")]))
+
+    say("What were NetApp's revenues?")
+
+    [answer] = chat.messages
+    assert "](" not in answer.elements[0].content
+    assert "NASDAQ_NTAP_2022.pdf" in answer.elements[0].content
+
+
 def test_an_answer_with_no_sources_has_no_link(chat, monkeypatch):
     use_demo_stream(monkeypatch, ScriptedStream([api_client.StreamEvent("sources", []), *words("I can't advise.")]))
 

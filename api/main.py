@@ -16,6 +16,7 @@ from fastapi import FastAPI
 from fastapi.openapi.utils import get_openapi
 
 from app.companies import load_companies
+from app.documents import router as documents_router
 from app.errors import register_error_handlers
 from app.history import ChatHistory, open_pg_history
 from app.pipeline import RagError, build_pipeline
@@ -72,6 +73,7 @@ app = FastAPI(
 
 # Register all endpoints declared in app/router.py.
 app.include_router(router)
+app.include_router(documents_router)
 
 # Every error answers {"error": {"code", "message"}}; see app/errors.py.
 register_error_handlers(app)

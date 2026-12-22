@@ -16,6 +16,7 @@ Owner: UI role (see README "Role split").
 import asyncio
 import logging
 import os
+from urllib.parse import quote
 
 import chainlit as cl
 from chainlit.input_widget import Switch
@@ -27,6 +28,10 @@ import mock_api
 logger = logging.getLogger(__name__)
 
 API_URL = os.getenv("API_URL", "http://localhost:8000")
+# Where the browser opens the report PDFs (GET /documents/{file_name}). It is not
+# API_URL: inside Docker or Railway that address can be private, and the browser
+# cannot reach it. Set API_PUBLIC_URL to the API's public address there.
+REPORTS_URL = os.getenv("API_PUBLIC_URL", "").strip().rstrip("/") or API_URL
 MOCK_BY_DEFAULT = os.getenv("UI_MOCK", "false").strip().lower() in ("1", "true", "yes")
 AUTH_URL = os.getenv("AUTH_URL", "").strip().rstrip("/")
 HISTORY_DATABASE_URL = os.getenv("HISTORY_DATABASE_URL", "").strip()
@@ -95,12 +100,35 @@ SOURCE_COLUMNS = (
 )
 
 
-def sources_table(sources) -> tuple[str, str] | None:
-    """(name, markdown table) with a row per cited page, or None when nothing was cited."""
+def file_cell(source: dict, reports_url: str | None) -> str:
+    """The file name, as a link to the PDF on the cited page when there is an address for it."""
+    name = source.get("source_file")
+    if name in (None, ""):
+        return "n/a"
+    if not reports_url:
+        return str(name)
+    link = f"{reports_url.rstrip('/')}/documents/{quote(str(name), safe='')}"
+    page = source.get("page")
+    if isinstance(page, int) and page > 0:
+        link += f"#page={page}"  # the browser's PDF viewer opens on that page
+    label = str(name).replace("[", "\\[").replace("]", "\\]")
+    return f"[{label}]({link})"
+
+
+def sources_table(sources, reports_url: str | None = None) -> tuple[str, str] | None:
+    """(name, markdown table) with a row per cited page, or None when nothing was cited.
+
+    With `reports_url`, the File column links to the report PDF.
+    """
     rows = []
     for source in sources:
-        cells = (source.get(key) for key, _ in SOURCE_COLUMNS)
-        row = "| " + " | ".join("n/a" if cell in (None, "") else str(cell) for cell in cells) + " |"
+        cells = [
+            file_cell(source, reports_url)
+            if key == "source_file"
+            else "n/a" if source.get(key) in (None, "") else str(source[key])
+            for key, _ in SOURCE_COLUMNS
+        ]
+        row = "| " + " | ".join(cells) + " |"
         if row not in rows:
             rows.append(row)
     if not rows:
@@ -225,7 +253,8 @@ async def finish_answer(answer: cl.Message, sources, answer_type: str | None = N
         )
         answer.elements = []
     else:
-        table = sources_table(sources)
+        demo = cl.user_session.get("demo_mode")
+        table = sources_table(sources, None if demo else REPORTS_URL)  # a demo has no API to link to
         if table is not None:
             answer.content = answer_with_sources(answer.content, table[0])
             answer.elements = [cl.Text(name=table[0], content=table[1], display="side")]

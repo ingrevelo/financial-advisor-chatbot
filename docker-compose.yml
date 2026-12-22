@@ -70,6 +70,7 @@ services:
     build: ./ui                  # builds the image from ui/Dockerfile
     environment:                 # only what the UI reads; no API keys in here
       API_URL: http://api:8000
+      API_PUBLIC_URL: ${API_PUBLIC_URL:-http://localhost:8000}   # where the browser opens the report PDFs
       UI_MOCK: ${UI_MOCK:-false}   # set UI_MOCK=true in .env for demo mode
     ports:
       - "8501:8501"              # UI at localhost:8501

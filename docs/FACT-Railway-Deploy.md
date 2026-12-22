@@ -49,6 +49,7 @@ Cargar en **Railway → Service → Variables**. 🔒 = secret (nunca al repo).
 
 **UI (Chainlit)**
 - `API_URL` — **apuntar al servicio API de Railway**, no a `http://api:8000` (eso es solo dentro de Compose). Usá el dominio privado de Railway, p. ej. `http://${{api.RAILWAY_PRIVATE_DOMAIN}}:$PORT` (red privada) o la URL pública de la API.
+- `API_PUBLIC_URL` — dirección **pública** de la API, la que abre el navegador para los PDF de la tabla de fuentes. Si falta, usa `API_URL`, que con el dominio privado no llega desde el navegador.
 - `UI_MOCK` (`false`).
 - 🔒 `CHAINLIT_AUTH_SECRET` — si se usa login.
 
