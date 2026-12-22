@@ -4,25 +4,64 @@
  * letter-spaced labels, as on large financial-services sites; filled user
  * block and plain assistant text, as in enterprise chat patterns.
  * Rules: no text under 12px, and boxes have a border on every side or none.
- * Palette: Dusty Grape #4E4187, Brilliant Azure #3083DC, Light Yellow #F8FFE5,
- * Light Green #7DDE92, Ocean Mist #2EBFA5. Fonts: Montserrat (interface)
- * and Newsreader (display and answers), loaded from theme.json.
+ *
+ * Palette: Graphite #484349, Paper #f7f0f0, Cyan #8af3ff, Teal #18a999 and
+ * Green #109648. Fonts: Montserrat (interface) and Newsreader (display and
+ * answers), loaded from theme.json.
+ *
+ * Roles. Graphite is the text, the header band and the user block in light
+ * mode. Cyan is the highlight: the send button, hover fills, selection and
+ * the focus ring in dark mode. Teal marks labels, links and the search step.
+ * Green marks what is cited. Raw teal and green do not reach 4.5:1 as text on
+ * paper, so --teal-ink and --green-ink are the darker versions for small text.
+ * The header is graphite in both modes, where cyan and paper read best.
  */
 
 :root {
-  --grape: #4e4187;
-  --azure: #3083dc;
-  --azure-ink: #1d5fa8; /* azure darkened so small text keeps 4.5:1 on light backgrounds */
-  --paper: #f8ffe5;
-  --green: #7dde92;
-  --mist: #2ebfa5;
-  --ink: #1e1a3a;
+  --graphite: #484349;
+  --graphite-up: #5b5560; /* graphite one step lighter, for hover on graphite */
+  --paper: #f7f0f0;
+  --cyan: #8af3ff;
+  --teal: #18a999;
+  --teal-ink: #0d776b; /* 4.8:1 on paper */
+  --green: #109648;
+  --green-ink: #0b7336; /* 5.3:1 on paper */
+  --night: #1c191e;
   --serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 html,
 body {
   font-family: var(--font-sans);
+}
+
+/* A soft cyan wash in the top corner. In dark mode it is teal, which holds on the night surface. */
+body {
+  background-image: radial-gradient(60% 50% at 90% -8%, rgb(138 243 255 / 0.42), transparent 72%);
+  background-attachment: fixed;
+}
+.dark body {
+  background-image: radial-gradient(60% 50% at 90% -8%, rgb(24 169 153 / 0.22), transparent 72%);
+}
+
+/* Browser surfaces, drawn from the palette. */
+::selection {
+  background: var(--cyan);
+  color: var(--graphite);
+}
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(72 67 73 / 0.4) transparent;
+}
+.dark * {
+  scrollbar-color: rgb(247 240 240 / 0.28) transparent;
+}
+#chat-input {
+  caret-color: var(--teal-ink);
+}
+.dark #chat-input {
+  caret-color: var(--cyan);
 }
 
 /* Square corners everywhere (Tailwind radii are fixed values, not the theme variable). */
@@ -37,10 +76,19 @@ body {
 }
 
 /* ---------- Header ---------- */
+/* Graphite in both modes. The variables below make Chainlit's own buttons and
+   focus rings read on graphite without touching their classes. */
 #header {
+  --background: 290 4.3% 27.5%;
+  --foreground: 0 30.4% 95.5%;
+  --muted-foreground: 0 30.4% 95.5%;
+  --accent: 272.7 6.1% 35.5%;
+  --accent-foreground: 186.2 100% 77.1%;
+  --ring: 186.2 100% 77.1%;
   position: relative;
-  background: #fff;
-  border-bottom: 1px solid hsl(var(--border));
+  color: hsl(var(--foreground));
+  background: var(--graphite);
+  border-bottom: 2px solid var(--teal);
   min-height: 56px;
 }
 #header::before {
@@ -51,7 +99,7 @@ body {
   width: 222px;
   height: 32px;
   transform: translateY(-50%);
-  background: url("/public/logo_light.svg") no-repeat left center;
+  background: url("/public/logo_dark.svg") no-repeat left center;
   pointer-events: none;
 }
 @media (max-width: 560px) {
@@ -59,11 +107,8 @@ body {
     width: 32px; /* show only the mark, so it does not run into the header buttons */
   }
 }
-.dark #header {
-  background: hsl(var(--background));
-}
-.dark #header::before {
-  background-image: url("/public/logo_dark.svg");
+#header button:hover {
+  color: var(--cyan);
 }
 #readme-button {
   text-transform: uppercase;
@@ -91,20 +136,19 @@ body {
   color: hsl(var(--foreground));
   text-align: left;
   width: 100%;
+  text-wrap: balance;
+  /* A highlighter stripe under each line, as on a marked-up report. */
+  text-decoration: underline;
+  text-decoration-color: var(--cyan);
+  text-decoration-thickness: 0.2em;
+  text-decoration-skip-ink: none;
+  text-underline-offset: 0.06em;
 }
 #starters {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
   width: 100%;
-}
-@media (max-width: 720px) {
-  #starters {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  #starters button {
-    min-height: 0;
-  }
 }
 #starters::before {
   content: "Start with an example";
@@ -122,9 +166,9 @@ body {
   align-items: flex-start;
   padding: 16px 18px;
   white-space: normal;
-  background: #fff;
+  background: hsl(var(--card));
   border: 1px solid hsl(var(--border));
-  transition: border-color 0.15s, background-color 0.15s;
+  transition: border-color 0.18s var(--ease), background-color 0.18s var(--ease);
 }
 #starters button p {
   white-space: normal;
@@ -136,26 +180,57 @@ body {
   text-transform: uppercase;
   line-height: 1.5;
 }
+/* Same square as the search step, so the first screen and the answer share one mark. */
+#starters button p::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 10px;
+  background: var(--teal);
+  transition: background-color 0.18s var(--ease);
+}
 #starters button:hover {
-  background: var(--paper);
-  border-color: var(--grape);
+  background: var(--cyan);
+  border-color: var(--graphite);
+}
+#starters button:hover p {
+  color: var(--graphite);
+}
+#starters button:hover p::before {
+  background: var(--graphite);
+}
+@media (max-width: 720px) {
+  #welcome-screen {
+    margin-top: 0; /* the desktop offset centres the block; on a phone it only crowds the header */
+    padding-top: 28px;
+  }
+  #starters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #starters button {
+    min-height: 0;
+  }
 }
 
 /* ---------- Composer ---------- */
 #message-composer {
-  background: #fff;
+  background: hsl(var(--card));
   border: 1px solid hsl(var(--border));
-  box-shadow: none;
+  box-shadow: 0 14px 32px -18px rgb(72 67 73 / 0.45);
+  transition: border-color 0.18s var(--ease), box-shadow 0.18s var(--ease);
 }
 #message-composer:focus-within {
-  border-color: var(--grape);
+  border-color: var(--teal-ink);
+  box-shadow: 0 0 0 3px rgb(138 243 255 / 0.6), 0 14px 32px -18px rgb(72 67 73 / 0.45);
 }
 #chat-input {
   font-size: 16px;
 }
 #chat-submit {
-  background: var(--grape);
+  background: var(--graphite);
   color: var(--paper);
+  transition: background-color 0.18s var(--ease), color 0.18s var(--ease);
 }
 #chat-submit:disabled {
   background: hsl(var(--muted));
@@ -163,7 +238,8 @@ body {
   opacity: 1;
 }
 #chat-submit:not(:disabled):hover {
-  background: var(--azure-ink);
+  background: var(--cyan);
+  color: var(--graphite);
 }
 .watermark .prose {
   font-size: 12px;
@@ -172,7 +248,7 @@ body {
 
 /* ---------- Messages ---------- */
 [data-step-type="user_message"] .bg-accent {
-  background: var(--grape);
+  background: var(--graphite);
   color: var(--paper);
 }
 [data-step-type="user_message"] .prose,
@@ -191,6 +267,7 @@ body {
   font-size: 19px;
   line-height: 1.6;
   color: hsl(var(--foreground));
+  font-variant-numeric: lining-nums tabular-nums; /* figures line up when answers list amounts */
 }
 [data-step-type="assistant_message"] .message-content .font-bold {
   font-family: var(--font-sans);
@@ -198,7 +275,7 @@ body {
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--grape);
+  color: var(--teal-ink);
 }
 
 /* Search step, shown as a small label. */
@@ -216,23 +293,25 @@ body {
   width: 8px;
   height: 8px;
   margin-right: 8px;
-  background: var(--mist);
+  background: var(--teal);
 }
 
 /* Link that opens the sources panel. */
 .element-link {
   background: transparent !important;
-  color: var(--azure-ink) !important;
-  border: 1px solid var(--azure-ink);
+  color: var(--green-ink) !important;
+  border: 1px solid var(--green-ink);
   padding: 4px 10px !important;
   font-size: 12px !important;
   font-weight: 600 !important;
   letter-spacing: 0.12em;
   transform: none !important;
+  transition: background-color 0.18s var(--ease), color 0.18s var(--ease), border-color 0.18s var(--ease);
 }
 .element-link:hover {
-  background: var(--azure-ink) !important;
-  color: #fff !important;
+  background: var(--cyan) !important;
+  color: var(--graphite) !important;
+  border-color: var(--graphite);
 }
 
 /* ---------- Sources panel ---------- */
@@ -246,6 +325,7 @@ body {
   border-collapse: collapse;
   width: 100%;
   font-size: 14px;
+  font-variant-numeric: tabular-nums;
 }
 #side-view-content th {
   text-align: left;
@@ -254,7 +334,7 @@ body {
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: hsl(var(--muted-foreground));
-  border-bottom: 2px solid var(--grape);
+  border-bottom: 2px solid var(--teal);
   padding: 8px 10px 8px 0;
 }
 #side-view-content td {
@@ -265,35 +345,68 @@ body {
 }
 
 /* ---------- Dark theme adjustments ---------- */
-.dark #message-composer,
-.dark #starters button {
-  background: hsl(var(--card));
+/* A deeper graphite than the light header, so the band does not read as grey on the night page. */
+.dark #header {
+  --background: 285 7% 17%;
+  --accent: 290 4% 27%;
+  background: #2c282f;
 }
-.dark #starters button:hover {
-  background: hsl(var(--secondary));
-  border-color: var(--green);
+.dark #message-composer {
+  box-shadow: 0 14px 32px -18px rgb(0 0 0 / 0.7);
 }
 .dark #message-composer:focus-within {
-  border-color: var(--green);
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 3px rgb(138 243 255 / 0.28), 0 14px 32px -18px rgb(0 0 0 / 0.7);
+}
+.dark #starters button p::before {
+  background: var(--teal);
+}
+.dark #starters button:hover {
+  background: var(--cyan);
+  border-color: var(--cyan);
+}
+.dark #starters button:hover p {
+  color: var(--night);
+}
+.dark #starters button:hover p::before {
+  background: var(--night);
+}
+.dark [data-step-type="user_message"] .bg-accent {
+  background: var(--graphite);
 }
 .dark [data-step-type="assistant_message"] .message-content .font-bold {
-  color: var(--green);
+  color: var(--cyan);
 }
 .dark .element-link {
-  color: var(--azure) !important;
-  border-color: var(--azure);
+  color: #3fd07c !important; /* green lifted for small text on the night surface: 8.7:1 */
+  border-color: #3fd07c;
 }
 .dark .element-link:hover {
-  background: var(--azure) !important;
-  color: var(--ink) !important;
+  background: var(--cyan) !important;
+  color: var(--night) !important;
+  border-color: var(--cyan);
 }
 .dark #chat-submit {
-  background: var(--green);
-  color: var(--ink);
+  background: var(--cyan);
+  color: var(--night);
+}
+.dark #chat-submit:not(:disabled):hover {
+  background: var(--paper);
+  color: var(--night);
 }
 .dark #chat-submit:disabled {
   background: hsl(var(--muted));
   color: hsl(var(--muted-foreground));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #starters button,
+  #starters button p::before,
+  #message-composer,
+  #chat-submit,
+  .element-link {
+    transition: none;
+  }
 }
 
 /* ---------- Sign-in page ---------- */
@@ -303,12 +416,16 @@ body {
   text-align: center;
 }
 #account-links a {
-  color: var(--azure-ink);
+  color: var(--teal-ink);
   text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.dark #account-links a {
+  color: var(--cyan);
 }
 #account-links .account-note {
   margin-bottom: 8px;
   padding: 10px 12px;
-  border: 1px solid var(--mist);
-  color: var(--ink);
+  border: 1px solid var(--teal);
+  color: hsl(var(--foreground));
 }

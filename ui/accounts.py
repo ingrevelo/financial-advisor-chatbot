@@ -87,31 +87,43 @@ PAGE = """<!doctype html>
 <title>Create an account | Financial Advisor</title>
 <link rel="icon" href="/public/favicon.svg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Newsreader:opsz,wght@6..72,300;6..72,400&display=swap">
-<style>
-  :root { --grape: #4e4187; --azure-ink: #1d5fa8; --paper: #f8ffe5; --ink: #1e1a3a; --rule: #cfd3c2; }
+<style>  :root { --graphite: #484349; --paper: #f7f0f0; --cyan: #8af3ff; --teal: #18a999; --teal-ink: #0d776b; --rule: #ddd1d2; }
   * { box-sizing: border-box; }
-  body { margin: 0; min-height: 100vh; background: var(--paper); color: var(--ink);
+  body { margin: 0; min-height: 100vh; background: var(--paper); color: var(--graphite);
          font-family: "Montserrat", "Segoe UI", sans-serif; }
-  header { background: #fff; border-bottom: 1px solid var(--rule); padding: 12px 24px; }
+  header { background: var(--graphite); border-bottom: 2px solid var(--teal); padding: 12px 24px; }
   header img { height: 32px; display: block; }
   main { max-width: 440px; margin: 0 auto; padding: 64px 24px; }
-  h1 { font-family: "Newsreader", Georgia, serif; font-weight: 300; font-size: 40px; line-height: 1.1; margin: 0 0 12px; }
+  h1 { font-family: "Newsreader", Georgia, serif; font-weight: 300; font-size: 40px; line-height: 1.1; margin: 0 0 12px;
+       text-decoration: underline; text-decoration-color: var(--cyan); text-decoration-thickness: .2em;
+       text-decoration-skip-ink: none; text-underline-offset: .06em; }
   p.lead { margin: 0 0 32px; line-height: 1.5; }
   label { display: block; margin: 20px 0 6px; font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
-  input { width: 100%; padding: 12px; font: inherit; color: inherit; background: #fff; border: 1px solid var(--rule); border-radius: 0; }
-  input:focus-visible { outline: 2px solid var(--grape); outline-offset: 0; border-color: var(--grape); }
+  input { width: 100%; padding: 12px; font: inherit; color: inherit; background: #fffbfb; border: 1px solid var(--rule); border-radius: 0; }
+  input:focus-visible { outline: 2px solid var(--teal-ink); outline-offset: 0; border-color: var(--teal-ink); }
   small { display: block; margin-top: 6px; font-size: 12px; }
   button { margin-top: 28px; width: 100%; padding: 14px; font: inherit; font-weight: 600; letter-spacing: .12em;
-           text-transform: uppercase; font-size: 12px; color: #fff; background: var(--grape); border: 0; border-radius: 0; cursor: pointer; }
-  button:hover { background: #3d3270; }
-  button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-  .error { margin: 0 0 8px; padding: 12px; border: 1px solid #a4262c; background: #fff; color: #7a1c20; }
+           text-transform: uppercase; font-size: 12px; color: var(--paper); background: var(--graphite); border: 0; border-radius: 0; cursor: pointer; }
+  button:hover { background: var(--cyan); color: var(--graphite); }
+  button:focus-visible { outline: 2px solid var(--teal-ink); outline-offset: 2px; }
+  .error { margin: 0 0 8px; padding: 12px; border: 1px solid #a4262c; background: #fffbfb; color: #7a1c20; }
   .back { margin-top: 24px; }
-  a { color: var(--azure-ink); }
+  a { color: var(--teal-ink); text-underline-offset: 3px; }
+  @media (prefers-color-scheme: dark) {
+    body { background: #1c191e; color: var(--paper); }
+    header { background: #2c282f; }
+    input { background: #262229; border-color: #3d383f; }
+    input:focus-visible { outline-color: var(--cyan); border-color: var(--cyan); }
+    button { background: var(--cyan); color: #1c191e; }
+    button:hover { background: var(--paper); }
+    button:focus-visible { outline-color: var(--cyan); }
+    .error { background: #262229; border-color: #ff8a8f; color: #ff8a8f; }
+    a { color: var(--cyan); }
+  }
 </style>
 </head>
 <body>
-<header><img src="/public/logo_light.svg" alt="Financial Advisor"></header>
+<header><img src="/public/logo_dark.svg" alt="Financial Advisor"></header>
 <main>
   <h1>Create an account</h1>
   <p class="lead">Your conversations are saved to this account, so you can pick them up later.</p>

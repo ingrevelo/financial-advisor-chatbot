@@ -569,7 +569,7 @@ def test_theme_files_are_consistent():
     assert 'custom_css = "/public/custom.css"' in config
     assert set(theme["variables"]) == {"light", "dark"}
     assert all("Montserrat" in url for url in theme["custom_fonts"][:1])
-    for color in ("#4e4187", "#3083dc", "#f8ffe5", "#7dde92", "#2ebfa5"):
+    for color in ("#484349", "#f7f0f0", "#8af3ff", "#18a999", "#109648"):
         assert color in css.lower()
     for logo in ("logo_light.svg", "logo_dark.svg", "favicon.svg"):
         assert (UI_DIR / "public" / logo).exists()
