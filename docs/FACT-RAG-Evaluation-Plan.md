@@ -16,10 +16,36 @@ El dataset de evaluación ya existe en el repo, en `tests/eval/`:
 | Cisco 2020 | `csco_2020_questions.json` | 10 | Francesco ([@Franccesco1907](https://github.com/Franccesco1907)) |
 | Microsoft 2021 | `msft_2021_questions.json` | 12 | Cesar ([@ingrevelo](https://github.com/ingrevelo)) |
 | Pegasystems 2020 | `pega_2020_questions.json` | 8 | Leo ([@leomerlo](https://github.com/leomerlo)) |
-| Allscripts 2021 | `mdrx_2021_questions.json` | 6 | Albano ([@Albanog](https://github.com/Albanog)) |
+| Intel 2021 | `intc_2021_questions.json` | 4 | Dario ([@dariovillar1902](https://github.com/dariovillar1902)) |
+| Adobe 2021 | `adbe_2021_questions.json` | 3 | Dario |
+| NVIDIA 2021 | `nvda_2021_questions.json` | 3 | Dario |
+| Qualcomm 2021 | `qcom_2021_questions.json` | 3 | Dario |
 | NetApp 2022 | `ntap_2022_questions.json` | 6 | Dario ([@dariovillar1902](https://github.com/dariovillar1902)) |
-| 1-800-Flowers | *(solo en consolidado)* | 7 | Juan Pablo ([@JuanPabloS1610](https://github.com/JuanPabloS1610)) |
-| **Total** | **`all_questions.json`** | **61** | — |
+| **Total** | **`all_questions.json`** | **65** | — |
+
+> **Cambio del 2026-12-21:** se quitaron las 13 preguntas de Allscripts (6) y 1-800-Flowers (7) porque esas empresas no están en `scripts/tech_companies.csv` ni en el corpus indexado. Las reemplazan 13 preguntas de Intel, Adobe, NVIDIA y Qualcomm, cuyas cifras se verificaron contra las páginas de evidencia. Los números históricos de abajo (61 preguntas, FLWS, MDRX) son de las mediciones anteriores y no se recalcularon.
+
+### Medición end to end con el juez (2026-12-21)
+
+`scripts/eval_answers.py` hace cada pregunta del banco al pipeline real (la misma llamada que `POST /chat`) y un modelo más fuerte (`gpt-6-sol`) califica la respuesta contra `expected_answer`, con la misma rúbrica que `docs/poc-parte3/llm_judge.py`. También anota si alguna fuente devuelta es una página de evidencia del reporte de la pregunta.
+
+```powershell
+python scripts/eval_answers.py --filters ui --database-url postgresql://fact:fact@127.0.0.1:5432/fact
+python scripts/eval_answers.py --filters none
+```
+
+Índice real (203 reportes, 54.007 chunks), 65 preguntas, pipeline de la rama `feature/rag-query-resolution`. Los resultados completos están en `tests/eval/results/answers_ui.json` y `answers_none.json`.
+
+| | `--filters ui` (empresa y año del selector) | `--filters none` (solo el texto) |
+|---|---|---|
+| Correctas | 55 | 43 |
+| Parcialmente correctas | 5 | 3 |
+| Incorrectas | 2 | 7 |
+| Rechazo indebido (`over_refusal`) | 3 | 12 |
+| Puntaje del juez (1 / 0,5 / 0 / 0) | 88% | 68% |
+| Fuente de evidencia entre las devueltas | 89% | 72% |
+
+`--filters none` incluye 24 preguntas que no nombran la empresa ("the company", "their business model"). Sin selector no hay forma de saber de cuál hablan: acierta 11 de 24, contra 21 de 24 con los filtros de la UI. Las 41 que sí la nombran: 32 correctas sin filtros, 34 con ellos. Lo que falla en ambos modos son preguntas difíciles (margen por segmento, flujo de caja libre, retornos por año contra el S&P 500).
 
 **Esquema actual de cada pregunta** (ejemplo real de NetApp):
 

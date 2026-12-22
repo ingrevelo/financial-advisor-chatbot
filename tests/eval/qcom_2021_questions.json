@@ -1,0 +1,140 @@
+{
+  "doc": "NASDAQ_QCOM_2021.pdf",
+  "company": "qualcomm-incorporated",
+  "period": 2021,
+  "questions": [
+    {
+      "id": "qcom_2021_q1",
+      "question": "What were Qualcomm's total revenues and net income in fiscal 2021, and how did they compare with fiscal 2020?",
+      "expected_answer": "Total revenues were $33,566 million in fiscal 2021, up from $23,531 million in fiscal 2020 (about 43% more; the percentage is our calculation). Net income was $9,043 million, up from $5,198 million.",
+      "difficulty": "simple",
+      "answer_type": "grounded",
+      "evidence_pages": [
+        42,
+        62
+      ],
+      "key_figures": [
+        {
+          "label": "total revenues FY2021",
+          "value": 33566,
+          "unit": "USD_millions",
+          "tolerance": 0
+        },
+        {
+          "label": "total revenues FY2020",
+          "value": 23531,
+          "unit": "USD_millions",
+          "tolerance": 0
+        },
+        {
+          "label": "total revenues growth",
+          "value": 43,
+          "unit": "percent",
+          "tolerance": 1
+        },
+        {
+          "label": "net income FY2021",
+          "value": 9043,
+          "unit": "USD_millions",
+          "tolerance": 0
+        },
+        {
+          "label": "net income FY2020",
+          "value": 5198,
+          "unit": "USD_millions",
+          "tolerance": 0
+        }
+      ],
+      "source": {
+        "section": "Item 7, MD&A, and consolidated statements of operations (pages 42 and 62)",
+        "page": 62
+      }
+    },
+    {
+      "id": "qcom_2021_q2",
+      "question": "How much revenue did Qualcomm's QCT segment generate in fiscal 2021, and how was it split between handsets, RFFE, automotive and IoT?",
+      "expected_answer": "QCT revenues were $27,019 million in fiscal 2021: handsets $16,830 million, RFFE $4,158 million, automotive $975 million and IoT $5,056 million.",
+      "difficulty": "medium",
+      "answer_type": "grounded",
+      "evidence_pages": [
+        44
+      ],
+      "key_figures": [
+        {
+          "label": "QCT total revenues FY2021",
+          "value": 27019,
+          "unit": "USD_millions",
+          "tolerance": 0
+        },
+        {
+          "label": "handsets revenues FY2021",
+          "value": 16830,
+          "unit": "USD_millions",
+          "tolerance": 0
+        },
+        {
+          "label": "RFFE revenues FY2021",
+          "value": 4158,
+          "unit": "USD_millions",
+          "tolerance": 0
+        },
+        {
+          "label": "automotive revenues FY2021",
+          "value": 975,
+          "unit": "USD_millions",
+          "tolerance": 0
+        },
+        {
+          "label": "IoT revenues FY2021",
+          "value": 5056,
+          "unit": "USD_millions",
+          "tolerance": 0
+        }
+      ],
+      "source": {
+        "section": "Item 7, MD&A, QCT segment (page 44)",
+        "page": 44
+      }
+    },
+    {
+      "id": "qcom_2021_q3",
+      "question": "What were the licensing revenues and the earnings before taxes of Qualcomm's QTL segment in fiscal 2021, and what margin did that give?",
+      "expected_answer": "QTL licensing revenues were $6,320 million in fiscal 2021, up from $5,028 million in fiscal 2020. Earnings before taxes were $4,627 million, 73% of revenues, up from 68%.",
+      "difficulty": "medium",
+      "answer_type": "grounded",
+      "evidence_pages": [
+        45
+      ],
+      "key_figures": [
+        {
+          "label": "QTL licensing revenues FY2021",
+          "value": 6320,
+          "unit": "USD_millions",
+          "tolerance": 0
+        },
+        {
+          "label": "QTL licensing revenues FY2020",
+          "value": 5028,
+          "unit": "USD_millions",
+          "tolerance": 0
+        },
+        {
+          "label": "QTL EBT FY2021",
+          "value": 4627,
+          "unit": "USD_millions",
+          "tolerance": 0
+        },
+        {
+          "label": "QTL EBT margin FY2021",
+          "value": 73,
+          "unit": "percent",
+          "tolerance": 1
+        }
+      ],
+      "source": {
+        "section": "Item 7, MD&A, QTL segment (page 45)",
+        "page": 45
+      }
+    }
+  ]
+}

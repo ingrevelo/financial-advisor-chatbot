@@ -1,0 +1,139 @@
+{
+  "doc": "NASDAQ_INTC_2021.pdf",
+  "company": "intel-corporation",
+  "period": 2021,
+  "questions": [
+    {
+      "id": "intc_2021_q1",
+      "question": "What were Intel's net revenue and net income in 2021, and how did net revenue change from 2020?",
+      "expected_answer": "Net revenue was $79,024 million in 2021, up about 1% from $77,867 million in 2020. Net income was $19,868 million in 2021, down from $20,899 million in 2020.",
+      "difficulty": "simple",
+      "answer_type": "grounded",
+      "evidence_pages": [
+        42,
+        77
+      ],
+      "key_figures": [
+        {
+          "label": "net revenue 2021",
+          "value": 79024,
+          "unit": "USD_millions",
+          "tolerance": 0
+        },
+        {
+          "label": "net revenue 2020",
+          "value": 77867,
+          "unit": "USD_millions",
+          "tolerance": 0
+        },
+        {
+          "label": "net income 2021",
+          "value": 19868,
+          "unit": "USD_millions",
+          "tolerance": 0
+        },
+        {
+          "label": "net income 2020",
+          "value": 20899,
+          "unit": "USD_millions",
+          "tolerance": 0
+        }
+      ],
+      "source": {
+        "section": "Item 7, MD&A, and consolidated statements of income (pages 42 and 77)",
+        "page": 42
+      }
+    },
+    {
+      "id": "intc_2021_q2",
+      "question": "How many people did Intel employ in 2021?",
+      "expected_answer": "Intel had a workforce of 121,100 people in 2021.",
+      "difficulty": "simple",
+      "answer_type": "grounded",
+      "evidence_pages": [
+        18
+      ],
+      "key_figures": [
+        {
+          "label": "workforce",
+          "value": 121100,
+          "unit": "people",
+          "tolerance": 0
+        }
+      ],
+      "source": {
+        "section": "Item 1, Business, human capital (page 18)",
+        "page": 18
+      }
+    },
+    {
+      "id": "intc_2021_q3",
+      "question": "How much did Intel spend on research and development in 2021, and what share of net revenue was that compared with 2020?",
+      "expected_answer": "Research and development was $15,190 million in 2021, 19.2% of net revenue, up from $13,556 million, 17.4% of net revenue, in 2020.",
+      "difficulty": "medium",
+      "answer_type": "grounded",
+      "evidence_pages": [
+        42,
+        77
+      ],
+      "key_figures": [
+        {
+          "label": "R&D 2021",
+          "value": 15190,
+          "unit": "USD_millions",
+          "tolerance": 0
+        },
+        {
+          "label": "R&D 2020",
+          "value": 13556,
+          "unit": "USD_millions",
+          "tolerance": 0
+        },
+        {
+          "label": "R&D share of revenue 2021",
+          "value": 19.2,
+          "unit": "percent",
+          "tolerance": 0.1
+        },
+        {
+          "label": "R&D share of revenue 2020",
+          "value": 17.4,
+          "unit": "percent",
+          "tolerance": 0.1
+        }
+      ],
+      "source": {
+        "section": "Item 7, MD&A, and consolidated statements of income (pages 42 and 77)",
+        "page": 42
+      }
+    },
+    {
+      "id": "intc_2021_q4",
+      "question": "What share of its net revenue did Intel's three largest customers account for in 2021 and in 2020?",
+      "expected_answer": "Intel's three largest customers together accounted for 43% of its net revenue in 2021, up from 39% in 2020.",
+      "difficulty": "simple",
+      "answer_type": "grounded",
+      "evidence_pages": [
+        67
+      ],
+      "key_figures": [
+        {
+          "label": "three largest customers 2021",
+          "value": 43,
+          "unit": "percent",
+          "tolerance": 0
+        },
+        {
+          "label": "three largest customers 2020",
+          "value": 39,
+          "unit": "percent",
+          "tolerance": 0
+        }
+      ],
+      "source": {
+        "section": "Item 1A, Risk Factors (page 67)",
+        "page": 67
+      }
+    }
+  ]
+}

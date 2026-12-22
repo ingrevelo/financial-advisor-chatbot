@@ -1,0 +1,136 @@
+{
+  "doc": "NASDAQ_ADBE_2021.pdf",
+  "company": "adobe-inc",
+  "period": 2021,
+  "questions": [
+    {
+      "id": "adbe_2021_q1",
+      "question": "What was Adobe's total revenue in fiscal 2021, how much did it grow, and what was its net income compared with fiscal 2020?",
+      "expected_answer": "Total revenue was $15,785 million in fiscal 2021, up 23% from $12,868 million in fiscal 2020. Net income was $4,822 million, down from $5,260 million in fiscal 2020.",
+      "difficulty": "simple",
+      "answer_type": "grounded",
+      "evidence_pages": [
+        43,
+        56
+      ],
+      "key_figures": [
+        {
+          "label": "total revenue FY2021",
+          "value": 15785,
+          "unit": "USD_millions",
+          "tolerance": 0
+        },
+        {
+          "label": "total revenue FY2020",
+          "value": 12868,
+          "unit": "USD_millions",
+          "tolerance": 0
+        },
+        {
+          "label": "total revenue growth",
+          "value": 23,
+          "unit": "percent",
+          "tolerance": 1
+        },
+        {
+          "label": "net income FY2021",
+          "value": 4822,
+          "unit": "USD_millions",
+          "tolerance": 0
+        },
+        {
+          "label": "net income FY2020",
+          "value": 5260,
+          "unit": "USD_millions",
+          "tolerance": 0
+        }
+      ],
+      "source": {
+        "section": "Item 7, MD&A, and consolidated statements of income (pages 43 and 56)",
+        "page": 43
+      }
+    },
+    {
+      "id": "adbe_2021_q2",
+      "question": "How much revenue did Adobe's Digital Media segment generate in fiscal 2021, what share of total revenue was it, and how did Creative Cloud and Document Cloud contribute?",
+      "expected_answer": "Digital Media revenue was $11,520 million in fiscal 2021, 73% of total revenue and up 25% from $9,233 million in fiscal 2020. Creative Cloud contributed $9,546 million and Document Cloud $1,974 million.",
+      "difficulty": "medium",
+      "answer_type": "grounded",
+      "evidence_pages": [
+        44,
+        67
+      ],
+      "key_figures": [
+        {
+          "label": "Digital Media revenue FY2021",
+          "value": 11520,
+          "unit": "USD_millions",
+          "tolerance": 0
+        },
+        {
+          "label": "Digital Media share of revenue",
+          "value": 73,
+          "unit": "percent",
+          "tolerance": 1
+        },
+        {
+          "label": "Creative Cloud revenue FY2021",
+          "value": 9546,
+          "unit": "USD_millions",
+          "tolerance": 0
+        },
+        {
+          "label": "Document Cloud revenue FY2021",
+          "value": 1974,
+          "unit": "USD_millions",
+          "tolerance": 0
+        }
+      ],
+      "source": {
+        "section": "Item 7, MD&A, segment information, and Note 2 revenue by offering (pages 44 and 67)",
+        "page": 44
+      }
+    },
+    {
+      "id": "adbe_2021_q3",
+      "question": "What was Adobe's total Digital Media ARR at the end of fiscal 2021, and how much did it grow?",
+      "expected_answer": "Total Digital Media ARR was $12.24 billion at the end of fiscal 2021, up $1.98 billion, or 19%, from $10.26 billion at the end of fiscal 2020.",
+      "difficulty": "simple",
+      "answer_type": "grounded",
+      "evidence_pages": [
+        41,
+        42
+      ],
+      "key_figures": [
+        {
+          "label": "Digital Media ARR FY2021",
+          "value": 12.24,
+          "unit": "USD_billions",
+          "tolerance": 0.01
+        },
+        {
+          "label": "Digital Media ARR increase",
+          "value": 1.98,
+          "unit": "USD_billions",
+          "tolerance": 0.01
+        },
+        {
+          "label": "Digital Media ARR growth",
+          "value": 19,
+          "unit": "percent",
+          "tolerance": 1
+        },
+        {
+          "label": "Digital Media ARR FY2020",
+          "value": 10.26,
+          "unit": "USD_billions",
+          "tolerance": 0.01
+        }
+      ],
+      "source": {
+        "section": "Item 7, MD&A, executive summary (pages 41 and 42)",
+        "page": 42
+      }
+    }
+  ]
+}

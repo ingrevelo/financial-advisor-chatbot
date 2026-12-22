@@ -1,0 +1,123 @@
+{
+  "doc": "NASDAQ_NVDA_2021.pdf",
+  "company": "nvidia-corporation",
+  "period": 2021,
+  "questions": [
+    {
+      "id": "nvda_2021_q1",
+      "question": "What were NVIDIA's revenue and net income in fiscal year 2021, and how did they compare with fiscal year 2020?",
+      "expected_answer": "Revenue was $16,675 million in fiscal year 2021, up 53% from $10,918 million in fiscal year 2020. Net income was $4,332 million, up from $2,796 million.",
+      "difficulty": "simple",
+      "answer_type": "grounded",
+      "evidence_pages": [
+        119,
+        136
+      ],
+      "key_figures": [
+        {
+          "label": "revenue FY2021",
+          "value": 16675,
+          "unit": "USD_millions",
+          "tolerance": 0
+        },
+        {
+          "label": "revenue FY2020",
+          "value": 10918,
+          "unit": "USD_millions",
+          "tolerance": 0
+        },
+        {
+          "label": "revenue growth",
+          "value": 53,
+          "unit": "percent",
+          "tolerance": 1
+        },
+        {
+          "label": "net income FY2021",
+          "value": 4332,
+          "unit": "USD_millions",
+          "tolerance": 0
+        },
+        {
+          "label": "net income FY2020",
+          "value": 2796,
+          "unit": "USD_millions",
+          "tolerance": 0
+        }
+      ],
+      "source": {
+        "section": "Item 7, MD&A, and consolidated statements of income (pages 119 and 136)",
+        "page": 119
+      }
+    },
+    {
+      "id": "nvda_2021_q2",
+      "question": "How many employees did NVIDIA have at the end of fiscal year 2021, in how many countries, and how many worked in research and development?",
+      "expected_answer": "NVIDIA had 18,975 employees in 29 countries as of January 31, 2021. Of them, 13,532 were engaged in research and development and 5,443 in sales, marketing, operations and administrative positions.",
+      "difficulty": "simple",
+      "answer_type": "grounded",
+      "evidence_pages": [
+        53,
+        100
+      ],
+      "key_figures": [
+        {
+          "label": "employees",
+          "value": 18975,
+          "unit": "people",
+          "tolerance": 0
+        },
+        {
+          "label": "countries",
+          "value": 29,
+          "unit": "countries",
+          "tolerance": 0
+        },
+        {
+          "label": "research and development employees",
+          "value": 13532,
+          "unit": "people",
+          "tolerance": 0
+        },
+        {
+          "label": "sales, marketing, operations and administrative employees",
+          "value": 5443,
+          "unit": "people",
+          "tolerance": 0
+        }
+      ],
+      "source": {
+        "section": "Item 1, Business, human capital (page 53)",
+        "page": 53
+      }
+    },
+    {
+      "id": "nvda_2021_q3",
+      "question": "How did NVIDIA's Data Center revenue change in fiscal year 2021, what drove it, and how much of total revenue did Mellanox contribute?",
+      "expected_answer": "Data Center revenue was up 124% from a year earlier, driven by the Mellanox acquisition and the ramp of the NVIDIA Ampere GPU architecture. Mellanox contributed 10% of total company revenue in fiscal year 2021.",
+      "difficulty": "medium",
+      "answer_type": "grounded",
+      "evidence_pages": [
+        120
+      ],
+      "key_figures": [
+        {
+          "label": "Data Center revenue growth",
+          "value": 124,
+          "unit": "percent",
+          "tolerance": 1
+        },
+        {
+          "label": "Mellanox share of total revenue",
+          "value": 10,
+          "unit": "percent",
+          "tolerance": 1
+        }
+      ],
+      "source": {
+        "section": "Item 7, MD&A, revenue by market platform (page 120)",
+        "page": 120
+      }
+    }
+  ]
+}

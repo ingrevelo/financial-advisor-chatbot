@@ -96,7 +96,7 @@ def test_every_company_bank_has_the_enriched_schema(path):
         pages = q["evidence_pages"]
         assert pages and pages == sorted(set(pages)), q["id"]
         assert all(isinstance(page, int) and page > 0 for page in pages), q["id"]
-        # Some banks (csco/flws/msft/pega) record no source page; evidence_pages is
+        # Some banks (csco/msft/pega) record no source page; evidence_pages is
         # then the sole authority. When a source page is given it must be covered.
         source_page = q.get("source", {}).get("page")
         if source_page is not None:

@@ -61,7 +61,7 @@ The mock pipeline ignores `ticker` and `year`.
 The smallest valid request:
 
 ```json
-{ "question": "Does Allscripts depend heavily on any single customer?", "session_id": "abc" }
+{ "question": "What share of its net revenue did Intel's three largest customers account for in 2021 and in 2020?", "session_id": "abc" }
 ```
 
 ### Stream events

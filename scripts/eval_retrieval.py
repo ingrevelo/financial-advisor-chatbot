@@ -35,11 +35,13 @@ QUESTIONS_ES = ROOT / "tests" / "eval" / "questions_es.json"
 COMPANIES = {
     "AAPL": "Apple Inc.",
     "CSCO": "Cisco Systems, Inc.",
-    "FLWS": "1-800-FLOWERS.COM, Inc.",
-    "MDRX": "Allscripts Healthcare Solutions, Inc.",
+    "ADBE": "Adobe Inc.",
+    "INTC": "Intel Corporation",
     "MSFT": "Microsoft Corporation",
     "NTAP": "NetApp, Inc.",
+    "NVDA": "NVIDIA Corporation",
     "PEGA": "Pegasystems Inc.",
+    "QCOM": "QUALCOMM Incorporated",
 }
 
 MODELS = [
