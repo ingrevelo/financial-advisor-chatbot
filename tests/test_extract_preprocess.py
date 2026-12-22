@@ -35,6 +35,12 @@ def test_parse_filename(name, expected):
     assert extract_text.parse_filename(name) == expected
 
 
+def test_clean_text_drops_nul_and_keeps_everything_else():
+    # PyMuPDF returns NUL for glyphs without a Unicode mapping (bullets in some fonts).
+    assert extract_text.clean_text("report.\x00\u2611\n\x00 We evaluate") == "report.\u2611\n We evaluate"
+    assert extract_text.clean_text("plain text") == "plain text"
+
+
 def test_needs_ocr_and_accept_ocr_thresholds():
     assert extract_text.needs_ocr(10, 0.0)            # página vacía
     assert extract_text.needs_ocr(167, 0.77)          # título + imagen (FLWS p.50)

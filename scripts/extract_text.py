@@ -129,6 +129,15 @@ def load_aliases(path: Path) -> dict[str, str]:
         }
 
 
+def clean_text(text: str) -> str:
+    """El texto sin caracteres NUL.
+
+    PyMuPDF devuelve NUL para los glifos sin mapeo a Unicode (viñetas de algunas fuentes,
+    como en NTAP 2022), y Postgres no acepta NUL en una columna TEXT.
+    """
+    return text.replace("\x00", "")
+
+
 def looks_table_heavy(text: str) -> bool:
     """Heurística barata: muchas líneas que terminan en número (estados financieros)."""
     lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
@@ -303,7 +312,13 @@ def extract_document(
                     table_like = looks_table_heavy(text_ocr)
                     ocr_pages.append(i)
 
-            rec: dict[str, Any] = {"page": i, "text": body, "is_ocr": is_ocr, "header": head, "footer": foot}
+            rec: dict[str, Any] = {
+                "page": i,
+                "text": clean_text(body),
+                "is_ocr": is_ocr,
+                "header": clean_text(head),
+                "footer": clean_text(foot),
+            }
             if table_like:
                 rec["table_like"] = True
                 table_pages.append(i)

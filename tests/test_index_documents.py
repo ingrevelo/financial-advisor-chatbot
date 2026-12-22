@@ -74,6 +74,16 @@ def test_load_chunks_reads_every_file_and_skips_blank_lines(tmp_path):
     assert [c["chunk_id"] for c in chunks] == ["ntap_2022_p35_c00", "ntap_2022_p35_c01", "msft_2021_p35_c00"]
 
 
+def test_load_chunks_drops_nul_characters_from_the_text(tmp_path):
+    # PyMuPDF returns NUL for glyphs without a Unicode mapping (bullets in some fonts);
+    # Postgres rejects it in a TEXT column. json.dumps writes it as \u0000.
+    write_jsonl(tmp_path / "a.jsonl", [make_chunk(0, text="\x00 We evaluate whether\x00 products")])
+
+    (chunk,) = ix.load_chunks(tmp_path)
+
+    assert chunk["text"] == " We evaluate whether products"
+
+
 def test_load_chunks_of_an_empty_folder_is_empty(tmp_path):
     assert ix.load_chunks(tmp_path) == []
 
@@ -533,3 +543,8 @@ def test_real_index_corpus_and_catalog(db, tmp_path):
         {"ticker": "MSFT", "company": "Microsoft Corp.", "years": [2021]},
         {"ticker": "NTAP", "company": "NetApp, Inc.", "years": [2022]},
     ]
+
+
+def test_default_batch_is_small_enough_for_the_openai_request_limit():
+    # 1,500-word table chunks x 128 per call went over 300,000 tokens; 32 stays well under.
+    assert ix.DEFAULT_BATCH_SIZE == 32
