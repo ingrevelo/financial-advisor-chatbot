@@ -91,6 +91,13 @@ def test_system_prompt_prefers_grounded_component_figures_over_not_found_for_syn
     assert "answer\ngrounded by giving the reported component figures or facts" in SYSTEM_PROMPT
 
 
+def test_system_prompt_answers_the_part_of_a_question_the_passages_cover():
+    # "total and split by country" when the report gives the total and a split by region.
+    assert "answer only part of a multi-part question" in SYSTEM_PROMPT
+    assert "say which part they do not state" in SYSTEM_PROMPT
+    assert "The missing part alone is never a reason to reply not_found." in SYSTEM_PROMPT
+
+
 # ---- S9. Context formatting -------------------------------------------------
 
 REVENUE = _chunk(

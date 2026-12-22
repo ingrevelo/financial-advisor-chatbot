@@ -1,0 +1,229 @@
+"""
+The company and the year a question is about, read from its text and from the conversation.
+
+The retriever only filters by `ticker` and `year` when the user picks them in the interface.
+Most users type the company instead ("Pega", "pegasystems-inc", "APPL") and follow up without
+repeating it ("and its net sales?"). `resolve_filters` turns both into the same filters the
+interface would send, before the scope gate and the retrieval, so a follow-up searches the
+same company and year as the question before it.
+
+Rules, kept deliberately narrow so a wrong filter is rarer than a missing one:
+
+- A filter the user already chose is never changed.
+- A question that names exactly one company (or one year) sets it. Two or more set nothing:
+  the question compares them.
+- A question that names none takes the company (and the year) of the most recent earlier
+  question that named exactly one. Only the user's questions are read, never the answers.
+- A year is not carried over when the question asks relative to it ("the previous year",
+  "compared to last year"): the old year would be the wrong one.
+
+The text is matched on whole words. A company is found by its name without the legal suffix
+("Pegasystems", "Western Digital"), by a short alias ("Pega", "Facebook"), or by its ticker.
+Tickers that are also words ("TEAM", "EA") count only in capitals, and a capitalised word one
+letter away from exactly one ticker is read as a typo of it ("APPL" is "AAPL").
+
+This module imports only the standard library and other `app.rag` modules, so offline
+evaluation scripts can use it without the API's dependencies.
+
+Owner: RAG pipeline role.
+"""
+
+import csv
+import re
+import unicodedata
+from collections.abc import Iterable, Sequence
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Self, TypeVar
+
+from app.rag.contract import ConversationTurn, RetrievalFilters
+from app.rag.refusals import extract_years
+
+T = TypeVar("T")
+
+# Words that end a company's legal name and are dropped from the name that is searched.
+_LEGAL_WORDS = frozenset(
+    {"inc", "incorporated", "corp", "corporation", "co", "company", "ltd", "limited", "plc",
+     "nv", "sa", "ag", "holding", "holdings"}
+)  # fmt: skip
+
+# What people call a company when it is not the start of its legal name, by ticker.
+_NAME_ALIASES: dict[str, tuple[str, ...]] = {
+    "AMZN": ("amazon",),
+    "FB": ("facebook", "meta"),
+    "ZM": ("zoom",),
+    "TTWO": ("take two",),
+    "ATVI": ("activision",),
+    "STX": ("seagate",),
+    "LOGI": ("logitech",),
+    "CTSH": ("cognizant",),
+    "ERIC": ("ericsson",),
+    "PEGA": ("pega",),
+    "NXPI": ("nxp",),
+    "MELI": ("mercado libre",),
+}
+
+# Tickers that are ordinary words: they count only when written in capitals.
+_WORD_TICKERS = frozenset({"TEAM", "ERIC"})
+# Shortest ticker that still counts when written in lower case ("amd", "ebay").
+_MIN_LOWER_TICKER = 3
+# Shortest capitalised word that can be a typo of a ticker.
+_MIN_TYPO_LENGTH = 4
+
+# Years a question can name and still be answered by one report: a 10-K has the income statement
+# of three years, so the report of the latest year holds the others.
+_YEARS_IN_ONE_REPORT = 2
+
+# A word that is a year, for `without_mentions`.
+_YEAR_WORD = re.compile(r"(?:19|20)\d{2}")
+
+# A question that asks relative to a year, so the year of the last question does not carry over.
+_RELATIVE_YEAR = re.compile(
+    r"\b(previous|prior|last|next|earlier|later|compared?|versus|vs|since|trend|changed?)\b"
+    r"|anterior|pasado|siguiente|compar|desde",
+    re.IGNORECASE,
+)
+
+
+def _tokens(text: str) -> list[str]:
+    """The words of `text`, case kept. "Apple's" is "Apple" and "Amazon.com" is "Amazoncom"."""
+    text = unicodedata.normalize("NFKC", text)
+    text = re.sub(r"['\u2019]s\b", "", text).replace(".", "")
+    return re.findall(r"[A-Za-z0-9]+", text)
+
+
+def _within_one_edit(a: str, b: str) -> bool:
+    """Whether `a` and `b` differ by one inserted, deleted or replaced letter."""
+    if a == b or abs(len(a) - len(b)) > 1:
+        return False
+    if len(a) > len(b):
+        a, b = b, a
+    i = 0
+    while i < len(a) and a[i] == b[i]:
+        i += 1
+    if len(a) == len(b):
+        return a[i + 1 :] == b[i + 1 :]
+    return a[i:] == b[i + 1 :]
+
+
+@dataclass(frozen=True, slots=True)
+class CompanyDirectory:
+    """The covered companies, to find which of them a text names.
+
+    `names` holds each searched name as a tuple of lower-case words with its ticker.
+    `tickers` maps every ticker, and every old ticker in the CSV's `aliases` column, to the
+    current ticker.
+    """
+
+    names: tuple[tuple[tuple[str, ...], str], ...]
+    tickers: dict[str, str]
+
+    @classmethod
+    def from_csv(cls, path: Path) -> Self:
+        """Read a CSV shaped like `scripts/tech_companies.csv` (`ticker`, `company`, `aliases`)."""
+        names: list[tuple[tuple[str, ...], str]] = []
+        tickers: dict[str, str] = {}
+        with path.open(newline="", encoding="utf-8") as file:
+            for row in csv.DictReader(file):
+                ticker = row["ticker"].strip().upper()
+                tickers[ticker] = ticker
+                for old in (row.get("aliases") or "").split():
+                    tickers[old.upper()] = ticker
+                words = [w.lower() for w in _tokens(row["company"])]
+                core = [w for w in words if w not in _LEGAL_WORDS] or words
+                spellings = [" ".join(core), *_NAME_ALIASES.get(ticker, ())]
+                names.extend((tuple(spelling.split()), ticker) for spelling in spellings)
+        return cls(names=tuple(names), tickers=tickers)
+
+    def find_tickers(self, text: str) -> tuple[str, ...]:
+        """The tickers of the companies `text` names, each once, in order of appearance."""
+        spans = self._spans(_tokens(text))
+        return tuple(dict.fromkeys(ticker for _, ticker in spans.values()))
+
+    def without_mentions(self, text: str) -> str:
+        """`text` without the companies it names (with a legal suffix such as \"Inc\") and its years.
+
+        What is left is what the question asks about, for a full-text search that already
+        filters by company and year: those words match too much to help ranking.
+        """
+        words = _tokens(text)
+        hidden: set[int] = set()
+        for start, (length, _) in self._spans(words).items():
+            hidden.update(range(start, start + length))
+        return " ".join(
+            word
+            for index, word in enumerate(words)
+            if index not in hidden and not _YEAR_WORD.fullmatch(word)
+        )
+
+    def _spans(self, words: list[str]) -> dict[int, tuple[int, str]]:
+        """Where each company is named: first word index -> (number of words, ticker)."""
+        lower = [w.lower() for w in words]
+        found: dict[int, tuple[int, str]] = {}
+        for phrase, ticker in self.names:
+            for start in range(len(lower) - len(phrase) + 1):
+                if tuple(lower[start : start + len(phrase)]) == phrase:
+                    end = start + len(phrase)
+                    while end < len(lower) and lower[end] in _LEGAL_WORDS:
+                        end += 1  # "Pegasystems Inc" is one mention
+                    found.setdefault(start, (end - start, ticker))
+        for index, word in enumerate(words):
+            ticker = self._ticker_of(word)
+            if ticker is not None:
+                found.setdefault(index, (1, ticker))
+        return dict(sorted(found.items()))
+
+    def _ticker_of(self, word: str) -> str | None:
+        upper = word.upper()
+        if upper in self.tickers:
+            lower_ok = len(word) >= _MIN_LOWER_TICKER and upper not in _WORD_TICKERS
+            return self.tickers[upper] if word == upper or lower_ok else None
+        if word.isupper() and word.isalpha() and len(word) >= _MIN_TYPO_LENGTH:
+            close = {t for known, t in self.tickers.items() if _within_one_edit(word, known)}
+            if len(close) == 1:
+                return close.pop()
+        return None
+
+
+def resolve_filters(
+    question: str,
+    history: Sequence[ConversationTurn],
+    filters: RetrievalFilters | None,
+    directory: CompanyDirectory,
+) -> RetrievalFilters:
+    """The filters to search with: what the user chose, then the question, then the history."""
+    chosen = filters or RetrievalFilters()
+    ticker, year = chosen.ticker, chosen.year
+    if ticker is None:
+        ticker = _one_or_carried(
+            directory.find_tickers(question),
+            (directory.find_tickers(turn.question) for turn in reversed(history)),
+        )
+    if year is None:
+        year = _latest_year_of_one_report(extract_years(question)) or _one_or_carried(
+            extract_years(question),
+            (extract_years(turn.question) for turn in reversed(history)),
+            carry=_RELATIVE_YEAR.search(question) is None,
+        )
+    return RetrievalFilters(ticker=ticker, year=year)
+
+
+def _latest_year_of_one_report(years: Sequence[int]) -> int | None:
+    """The latest of several years named close together ("2022 compared with 2021"), else None."""
+    if len(years) > 1 and years[-1] - years[0] <= _YEARS_IN_ONE_REPORT:
+        return years[-1]
+    return None
+
+
+def _one_or_carried(
+    mentioned: Sequence[T], earlier: Iterable[Sequence[T]], *, carry: bool = True
+) -> T | None:
+    """The only item `mentioned` holds; with none, that of the latest earlier text with one."""
+    if len(mentioned) == 1:
+        return mentioned[0]
+    if mentioned or not carry:
+        return None
+    for items in earlier:
+        if len(items) == 1:
+            return items[0]
+    return None

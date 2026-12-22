@@ -1,0 +1,298 @@
+"""
+Tests for reading the company and the year out of a question, and for carrying them over
+from the conversation (api/app/rag/mentions.py).
+
+    pip install -r api/requirements.txt pytest
+    pytest api/tests/test_rag_mentions.py
+"""
+
+import json
+from pathlib import Path
+
+import pytest
+
+from app.rag import ConversationTurn, RetrievalFilters
+from app.rag.mentions import CompanyDirectory, resolve_filters
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+TECH_COMPANIES_CSV = REPO_ROOT / "scripts" / "tech_companies.csv"
+GOLD_QUESTIONS_JSON = REPO_ROOT / "tests" / "eval" / "all_questions.json"
+
+
+@pytest.fixture(scope="module")
+def directory() -> CompanyDirectory:
+    return CompanyDirectory.from_csv(TECH_COMPANIES_CSV)
+
+
+def turn(question: str, answer: str = "An answer. [1]") -> ConversationTurn:
+    return ConversationTurn(question=question, answer=answer)
+
+
+# ---- find_tickers -----------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "How many employees were in Pega in 2016?",
+        "How many employees were in pegasystems in 2016?",
+        "How many employees were in pegasystems-inc in 2016?",
+        "How many employees were in pegasystems inc in 2016?",
+        "How many employees were in Pegasystems, Inc. in 2016?",
+        "How many employees were in PEGA in 2016?",
+    ],
+)
+def test_every_spelling_of_pegasystems_finds_pega(directory, text):
+    assert directory.find_tickers(text) == ("PEGA",)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "What was the employee count for apple in 2020?",
+        "What was Apple's revenue?",
+        "What was the employee count for APPL in 2020?",  # typo of the ticker AAPL
+        "What was the employee count for AAPL in 2020?",
+        "¿Cuántos empleados tenía Apple en 2020?",
+    ],
+)
+def test_apple_is_found_by_name_ticker_and_typo(directory, text):
+    assert directory.find_tickers(text) == ("AAPL",)
+
+
+@pytest.mark.parametrize(
+    "text, ticker",
+    [
+        ("Amazon.com net sales", "AMZN"),
+        ("How much did Amazon earn?", "AMZN"),
+        ("Facebook revenue", "FB"),
+        ("Meta Platforms revenue", "FB"),
+        ("Advanced Micro Devices margins", "AMD"),
+        ("AMD margins", "AMD"),
+        ("Cisco Systems revenue", "CSCO"),
+        ("NetApp revenue", "NTAP"),
+        ("ntap revenue", "NTAP"),
+        ("Zoom revenue", "ZM"),
+        ("Atlassian revenue", "TEAM"),
+        ("Booking Holdings revenue", "BKNG"),
+        ("Take-Two Interactive revenue", "TTWO"),
+        ("Western Digital revenue", "WDC"),
+        ("JD.com revenue", "JD"),
+        ("Electronic Arts revenue", "EA"),
+    ],
+)
+def test_other_companies_are_found(directory, text, ticker):
+    assert directory.find_tickers(text) == (ticker,)
+
+
+def test_two_companies_give_both_tickers_in_order(directory):
+    assert directory.find_tickers("Apple vs Microsoft revenue") == ("AAPL", "MSFT")
+    assert directory.find_tickers("Microsoft or Apple?") == ("MSFT", "AAPL")
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "What are the risk factors?",
+        "Our team grew during the year.",  # TEAM is a ticker, but "team" is a word
+        "Click the apply button.",  # one letter away from "apple"
+        "What is the book value per share?",  # not Booking
+        "How much data center revenue?",  # not Datadog
+        "Describe the auto industry.",  # not Autodesk
+        "Did the pegasus project start?",  # not Pega
+        "Is GAAP revenue higher than non-GAAP?",  # close to AAPL, not a typo of it
+        "What did Eric say?",
+        "He drew a ton of ea attention",  # EA only counts in capitals
+    ],
+)
+def test_common_words_are_not_companies(directory, text):
+    assert directory.find_tickers(text) == ()
+
+
+def test_a_ticker_in_capitals_counts_even_when_it_is_a_word(directory):
+    assert directory.find_tickers("What was TEAM revenue?") == ("TEAM",)
+
+
+# ---- resolve_filters: the question ------------------------------------------
+
+
+def test_the_company_and_the_year_of_the_question_become_filters(directory):
+    result = resolve_filters("Employees at Pega in 2016?", (), None, directory)
+
+    assert result == RetrievalFilters(ticker="PEGA", year=2016)
+
+
+def test_a_question_without_company_or_year_has_no_filters(directory):
+    assert resolve_filters("What are the risk factors?", (), None, directory) == RetrievalFilters()
+
+
+def test_two_companies_set_no_company_filter(directory):
+    result = resolve_filters("Apple vs Microsoft in 2021", (), None, directory)
+
+    assert result == RetrievalFilters(year=2021)
+
+
+def test_years_close_together_search_the_report_of_the_latest(directory):
+    # A 10-K holds the figures of the year before (and the income statement, of two before).
+    compared = resolve_filters(
+        "What were NetApp's net revenues in fiscal 2022 compared to fiscal 2021?", (), None, directory
+    )
+    three = resolve_filters("Apple's revenue in 2018, 2019 and 2020", (), None, directory)
+
+    assert compared == RetrievalFilters(ticker="NTAP", year=2022)
+    assert three == RetrievalFilters(ticker="AAPL", year=2020)
+
+
+def test_years_far_apart_set_no_year_filter(directory):
+    result = resolve_filters("Apple's revenue in 2016 and 2022", (), None, directory)
+
+    assert result == RetrievalFilters(ticker="AAPL")
+
+
+def test_the_year_chosen_in_the_ui_wins_over_several_years_in_the_question(directory):
+    chosen = RetrievalFilters(year=2021)
+
+    result = resolve_filters("NetApp revenue in 2022 and 2021", (), chosen, directory)
+
+    assert result == RetrievalFilters(ticker="NTAP", year=2021)
+
+
+def test_a_year_alone_is_a_filter(directory):
+    assert resolve_filters("Revenue in fiscal 2021?", (), None, directory) == RetrievalFilters(
+        year=2021
+    )
+
+
+def test_the_filters_of_the_user_win_over_the_question(directory):
+    chosen = RetrievalFilters(ticker="MSFT", year=2019)
+
+    result = resolve_filters("Apple revenue in 2020?", (), chosen, directory)
+
+    assert result == chosen
+
+
+def test_a_filter_the_user_set_does_not_stop_the_other_from_being_read(directory):
+    result = resolve_filters(
+        "Apple revenue in 2020?", (), RetrievalFilters(year=2019), directory
+    )
+
+    assert result == RetrievalFilters(ticker="AAPL", year=2019)
+
+
+# ---- resolve_filters: the conversation --------------------------------------
+
+
+def test_a_follow_up_keeps_the_company_and_the_year_of_the_last_question(directory):
+    history = [turn("What was Apple's revenue in 2020?")]
+
+    result = resolve_filters("And its net sales?", history, None, directory)
+
+    assert result == RetrievalFilters(ticker="AAPL", year=2020)
+
+
+def test_a_follow_up_in_spanish_keeps_them_too(directory):
+    history = [turn("¿Cuál fue el revenue de Apple en 2020?")]
+
+    result = resolve_filters("¿Y las net sales?", history, None, directory)
+
+    assert result == RetrievalFilters(ticker="AAPL", year=2020)
+
+
+def test_a_new_company_replaces_the_old_one_but_the_year_stays(directory):
+    history = [turn("What was Apple's revenue in 2020?")]
+
+    result = resolve_filters("And Microsoft's?", history, None, directory)
+
+    assert result == RetrievalFilters(ticker="MSFT", year=2020)
+
+
+def test_a_new_year_replaces_the_old_one(directory):
+    history = [turn("What was Apple's revenue in 2020?")]
+
+    result = resolve_filters("And in 2021?", history, None, directory)
+
+    assert result == RetrievalFilters(ticker="AAPL", year=2021)
+
+
+@pytest.mark.parametrize(
+    "question",
+    ["And the previous year?", "How did it change compared to last year?", "¿Y el año anterior?"],
+)
+def test_a_relative_year_does_not_carry_the_old_year(directory, question):
+    history = [turn("What was Apple's revenue in 2020?")]
+
+    result = resolve_filters(question, history, None, directory)
+
+    assert result == RetrievalFilters(ticker="AAPL")
+
+
+def test_the_latest_company_in_the_conversation_wins(directory):
+    history = [turn("Apple revenue in 2020?"), turn("And Microsoft's?")]
+
+    result = resolve_filters("And its margin?", history, None, directory)
+
+    assert result == RetrievalFilters(ticker="MSFT", year=2020)
+
+
+def test_a_turn_that_names_two_companies_is_skipped_for_the_company(directory):
+    history = [turn("Apple revenue in 2020?"), turn("Compare Apple and Microsoft")]
+
+    result = resolve_filters("And its margin?", history, None, directory)
+
+    assert result.ticker == "AAPL"
+
+
+def test_the_answers_of_the_assistant_are_not_read(directory):
+    history = [turn("What was the revenue in 2020?", answer="Cisco Systems reported [1].")]
+
+    result = resolve_filters("And the margin?", history, None, directory)
+
+    assert result == RetrievalFilters(year=2020)
+
+
+def test_the_filters_of_the_user_also_stop_the_carry_over(directory):
+    history = [turn("What was Apple's revenue in 2020?")]
+    chosen = RetrievalFilters(ticker="NTAP", year=2022)
+
+    assert resolve_filters("And its net sales?", history, chosen, directory) == chosen
+
+
+# ---- the gold bank ----------------------------------------------------------
+
+
+def test_no_question_of_the_gold_bank_resolves_to_another_company(directory):
+    """Precision: when a gold question names a company, it is the company of its report."""
+    wrong = []
+    for report in json.loads(GOLD_QUESTIONS_JSON.read_text(encoding="utf-8")):
+        expected = report["doc"].removesuffix(".pdf").split("_")[1]
+        for item in report["questions"]:
+            found = directory.find_tickers(item["question"])
+            if found and found != (expected,):
+                wrong.append((report["doc"], item["question"][:80], found))
+    assert wrong == []
+
+
+# ---- without_mentions -------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        (
+            "How many employees total, and subdivided by countries were in Pega in 2016?",
+            "How many employees total and subdivided by countries were in in",
+        ),
+        ("What was the employee count for APPL in 2020?", "What was the employee count for in"),
+        ("What was Apple's revenue in fiscal 2020?", "What was revenue in fiscal"),
+        ("Pegasystems Inc. employees", "employees"),
+        ("Revenue of Western Digital", "Revenue of"),
+        ("What are the risk factors?", "What are the risk factors"),
+    ],
+)
+def test_the_company_and_the_year_are_taken_out_of_the_words_to_search(directory, text, expected):
+    assert directory.without_mentions(text) == expected
+
+
+def test_only_what_is_a_company_is_taken_out(directory):
+    # "team" and "data" are words here, not Atlassian or Datadog.
+    assert directory.without_mentions("Our team keeps data") == "Our team keeps data"

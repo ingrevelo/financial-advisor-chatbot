@@ -10,7 +10,9 @@ For one question it runs two searches in Postgres and fuses them with RRF:
   same way).
 
 Each search returns up to CANDIDATES chunk ids. `reciprocal_rank_fusion` merges
-them, and the best `top_k` are read back with their content. `score` is the
+them, the dense list weighing `dense_weight` times as much as the full-text one
+(the words of a question are a noisier signal than its meaning: docs/rag-retriever.md),
+and the best `top_k` are read back with their content. `score` is the
 cosine similarity of every returned chunk, also the ones only the full-text
 search found, as docs/rag-contract.md defines it. RRF decides the order.
 
@@ -100,15 +102,23 @@ class HybridRetriever:
         top_k: int,
         rrf_k: int,
         table_boost: bool = False,
+        dense_weight: float = 1.0,
     ) -> None:
         self._pool = pool
         self._embedder = embedder
         self._top_k = top_k
         self._rrf_k = rrf_k
         self._table_boost = table_boost
+        self._dense_weight = dense_weight
 
-    async def retrieve(self, question: str, filters: RetrievalFilters) -> list[RetrievedChunk]:
+    async def retrieve(
+        self, question: str, filters: RetrievalFilters, keywords: str | None = None
+    ) -> list[RetrievedChunk]:
         """Return up to `top_k` chunks, best first. Empty if nothing matches.
+
+        The dense search embeds `question`. The full-text search uses `keywords` when given
+        and not blank (the question without the company and the year, which are filters
+        already), and `question` otherwise.
 
         Raises:
             RagError: "retrieval_error" if the database fails; the embedder's
@@ -117,7 +127,8 @@ class HybridRetriever:
         vector = _vector_literal(await self._embedder.embed(question))
         where, params = _where(filters)
         full_text_where, _ = _where(filters, _MATCHES_WORDS)
-        params |= {"vector": vector, "question": question, "limit": CANDIDATES}
+        words = (keywords or "").strip() or question
+        params |= {"vector": vector, "question": words, "limit": CANDIDATES}
 
         try:
             async with self._pool.connection() as conn, conn.transaction():
@@ -130,6 +141,7 @@ class HybridRetriever:
                 fused = reciprocal_rank_fusion(
                     [[chunk_id for chunk_id, _ in dense], [chunk_id for chunk_id, _ in full_text]],
                     k=self._rrf_k,
+                    weights=[self._dense_weight, 1.0],
                 )
                 route = classify_question(question) if self._table_boost else None
                 if route is not None:
