@@ -100,7 +100,7 @@ Desde código, las funciones del contrato de ING-5 son `load_chunks`, `embed_chu
 ## Comportamiento
 
 - **Primero valida, después gasta:** lee y valida todos los chunks antes de llamar a OpenAI.
-- **Por documento:** agrupa los chunks por `source_file`. Pide los embeddings de cada documento de a `--batch-size` chunks por llamada (128 por defecto) y, cuando los tiene todos, lo escribe en **una sola transacción**: borra las filas anteriores de ese `source_file` e inserta las nuevas. Si se corta, se pierde como mucho el documento que se estaba escribiendo, y ese documento conserva sus filas anteriores.
+- **Por documento:** agrupa los chunks por `source_file`. Pide los embeddings de cada documento de a `--batch-size` chunks por llamada (32 por defecto: con 128, un lote de chunks de tablas grandes supera el límite de 300.000 tokens por llamada de OpenAI) y, cuando los tiene todos, lo escribe en **una sola transacción**: borra las filas anteriores de ese `source_file` e inserta las nuevas. Si se corta, se pierde como mucho el documento que se estaba escribiendo, y ese documento conserva sus filas anteriores.
 - **Reindexar no deja restos:** si cambia la extracción (por ejemplo, con OCR) o el chunking (otro tamaño), un documento puede salir con otra cantidad de chunks o con otros `chunk_id`. Como se borran sus filas viejas antes de insertar, en la tabla quedan exactamente los chunks nuevos. Los demás documentos no se tocan.
 - **No importa el orden de los archivos:** los chunks de un mismo PDF pueden venir repartidos en varios `.jsonl`; se juntan antes de escribir.
 - **Reintentos:** ante rate limit (RPM/TPM), timeout, error de conexión o error 5xx de OpenAI, reintenta con backoff exponencial y jitter (hasta 6 intentos, máximo 60 s de espera).
