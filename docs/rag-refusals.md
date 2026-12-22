@@ -210,12 +210,7 @@ arrive. The pipeline therefore holds the answer back until it cites a passage
    out of scope. Either Tesla leaves the CSV (if it has no reports in the
    corpus) or the example changes. Today the scope gate returns `None` for that
    question either way, because it does not read company names (decision D2).
-2. **Gold questions for companies outside the CSV.** The gold bank has 13
-   questions for two companies that are not among the 49:
-   `1-800-flowerscom` (7 questions) and `allscripts-healthcare-solutions-inc`
-   (6). If the API sends one of their tickers (`FLWS`, `MDRX`, read from the names of the gold files) in `filters`,
-   `check_scope` refuses it as
-   `ticker_not_covered`, although the gold bank expects an answer. Either the
-   companies join the CSV (and the corpus) or their questions leave the gold
-   bank. The regression test passes today only because the gate does not read
-   company names.
+2. **Gold questions for companies outside the CSV.** Solved on 2026-12-21: the 13
+   questions of `1-800-flowerscom` and `allscripts-healthcare-solutions-inc`, which
+   are not among the 49, left the gold bank. Intel, Adobe, NVIDIA and Qualcomm
+   2021 replace them, and all four are in the CSV and in the index.

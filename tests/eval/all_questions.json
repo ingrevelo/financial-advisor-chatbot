@@ -467,6 +467,144 @@
     ]
   },
   {
+    "source_file": "adbe_2021_questions.json",
+    "uploaded_by": "Dario Villar",
+    "doc": "NASDAQ_ADBE_2021.pdf",
+    "company": "adobe-inc",
+    "period": 2021,
+    "questions": [
+      {
+        "id": "adbe_2021_q1",
+        "question": "What was Adobe's total revenue in fiscal 2021, how much did it grow, and what was its net income compared with fiscal 2020?",
+        "expected_answer": "Total revenue was $15,785 million in fiscal 2021, up 23% from $12,868 million in fiscal 2020. Net income was $4,822 million, down from $5,260 million in fiscal 2020.",
+        "difficulty": "simple",
+        "answer_type": "grounded",
+        "evidence_pages": [
+          43,
+          56
+        ],
+        "key_figures": [
+          {
+            "label": "total revenue FY2021",
+            "value": 15785,
+            "unit": "USD_millions",
+            "tolerance": 0
+          },
+          {
+            "label": "total revenue FY2020",
+            "value": 12868,
+            "unit": "USD_millions",
+            "tolerance": 0
+          },
+          {
+            "label": "total revenue growth",
+            "value": 23,
+            "unit": "percent",
+            "tolerance": 1
+          },
+          {
+            "label": "net income FY2021",
+            "value": 4822,
+            "unit": "USD_millions",
+            "tolerance": 0
+          },
+          {
+            "label": "net income FY2020",
+            "value": 5260,
+            "unit": "USD_millions",
+            "tolerance": 0
+          }
+        ],
+        "source": {
+          "section": "Item 7, MD&A, and consolidated statements of income (pages 43 and 56)",
+          "page": 43
+        }
+      },
+      {
+        "id": "adbe_2021_q2",
+        "question": "How much revenue did Adobe's Digital Media segment generate in fiscal 2021, what share of total revenue was it, and how did Creative Cloud and Document Cloud contribute?",
+        "expected_answer": "Digital Media revenue was $11,520 million in fiscal 2021, 73% of total revenue and up 25% from $9,233 million in fiscal 2020. Creative Cloud contributed $9,546 million and Document Cloud $1,974 million.",
+        "difficulty": "medium",
+        "answer_type": "grounded",
+        "evidence_pages": [
+          44,
+          67
+        ],
+        "key_figures": [
+          {
+            "label": "Digital Media revenue FY2021",
+            "value": 11520,
+            "unit": "USD_millions",
+            "tolerance": 0
+          },
+          {
+            "label": "Digital Media share of revenue",
+            "value": 73,
+            "unit": "percent",
+            "tolerance": 1
+          },
+          {
+            "label": "Creative Cloud revenue FY2021",
+            "value": 9546,
+            "unit": "USD_millions",
+            "tolerance": 0
+          },
+          {
+            "label": "Document Cloud revenue FY2021",
+            "value": 1974,
+            "unit": "USD_millions",
+            "tolerance": 0
+          }
+        ],
+        "source": {
+          "section": "Item 7, MD&A, segment information, and Note 2 revenue by offering (pages 44 and 67)",
+          "page": 44
+        }
+      },
+      {
+        "id": "adbe_2021_q3",
+        "question": "What was Adobe's total Digital Media ARR at the end of fiscal 2021, and how much did it grow?",
+        "expected_answer": "Total Digital Media ARR was $12.24 billion at the end of fiscal 2021, up $1.98 billion, or 19%, from $10.26 billion at the end of fiscal 2020.",
+        "difficulty": "simple",
+        "answer_type": "grounded",
+        "evidence_pages": [
+          41,
+          42
+        ],
+        "key_figures": [
+          {
+            "label": "Digital Media ARR FY2021",
+            "value": 12.24,
+            "unit": "USD_billions",
+            "tolerance": 0.01
+          },
+          {
+            "label": "Digital Media ARR increase",
+            "value": 1.98,
+            "unit": "USD_billions",
+            "tolerance": 0.01
+          },
+          {
+            "label": "Digital Media ARR growth",
+            "value": 19,
+            "unit": "percent",
+            "tolerance": 1
+          },
+          {
+            "label": "Digital Media ARR FY2020",
+            "value": 10.26,
+            "unit": "USD_billions",
+            "tolerance": 0.01
+          }
+        ],
+        "source": {
+          "section": "Item 7, MD&A, executive summary (pages 41 and 42)",
+          "page": 42
+        }
+      }
+    ]
+  },
+  {
     "source_file": "csco_2020_questions.json",
     "uploaded_by": "Franccesco Michael Jaimes Agreda",
     "doc": "NASDAQ_CSCO_2020.pdf",
@@ -751,451 +889,142 @@
     ]
   },
   {
-    "source_file": "flws_2021_questions_Juan_Pablo.json",
-    "uploaded_by": "JuanPabloS1610",
-    "doc": "NASDAQ_FLWS_2021.pdf",
-    "company": "1-800-flowerscom",
+    "source_file": "intc_2021_questions.json",
+    "uploaded_by": "Dario Villar",
+    "doc": "NASDAQ_INTC_2021.pdf",
+    "company": "intel-corporation",
     "period": 2021,
     "questions": [
       {
-        "id": "flws_2021_q1",
-        "question": "What is 1-800-Flowers.com's main business activity, and which product or service best represents the company?",
-        "expected_answer": "1-800-Flowers.com is a leading provider of gifts designed to help customers express, connect and celebrate, operating through three segments: Consumer Floral & Gifts, Gourmet Foods & Gift Baskets, and BloomNet. Its flagship 1-800-Flowers.com brand, built on fresh flowers and plants, best represents the company.",
+        "id": "intc_2021_q1",
+        "question": "What were Intel's net revenue and net income in 2021, and how did net revenue change from 2020?",
+        "expected_answer": "Net revenue was $79,024 million in 2021, up about 1% from $77,867 million in 2020. Net income was $19,868 million in 2021, down from $20,899 million in 2020.",
+        "difficulty": "simple",
         "answer_type": "grounded",
         "evidence_pages": [
-          3,
-          33
-        ],
-        "key_figures": [],
-        "source": {}
-      },
-      {
-        "id": "flws_2021_q2",
-        "question": "How much revenue did 1-800-Flowers.com report for fiscal 2021, and how much did it report for the prior year?",
-        "expected_answer": "Net revenues were $2,122.2 million in fiscal 2021 (year ended June 27, 2021), compared with $1,489.6 million in fiscal 2020, an increase of 42.5%.",
-        "answer_type": "grounded",
-        "evidence_pages": [
-          3,
-          40
+          42,
+          77
         ],
         "key_figures": [
           {
-            "label": "net revenues FY2021 (text: 2,122,245 thousands)",
-            "value": 2122.2,
-            "unit": "USD_millions",
-            "tolerance": 0.1
-          },
-          {
-            "label": "net revenues FY2020 (text: 1,489,637 thousands)",
-            "value": 1489.6,
-            "unit": "USD_millions",
-            "tolerance": 0.1
-          },
-          {
-            "label": "net revenues YoY growth",
-            "value": 42.5,
-            "unit": "percent",
-            "tolerance": 0.1
-          }
-        ],
-        "source": {}
-      },
-      {
-        "id": "flws_2021_q3",
-        "question": "Did 1-800-Flowers.com's operating activities generate or use cash in fiscal 2021, and in what amount?",
-        "expected_answer": "Operating activities generated cash: net cash provided by operating activities was $173.3 million in fiscal 2021, compared with $139.4 million in fiscal 2020. It came mainly from net income of $118.7 million adjusted for non-cash charges such as depreciation and amortization, plus a $57.4 million increase in accounts payable and accrued expenses, partly offset by higher inventory, prepaid expenses and trade receivables.",
-        "answer_type": "grounded",
-        "evidence_pages": [
-          46,
-          53
-        ],
-        "key_figures": [
-          {
-            "label": "net cash provided by operating activities FY2021 (OCR p53: 173,290 thousands)",
-            "value": 173.3,
-            "unit": "USD_millions",
-            "tolerance": 0.1
-          },
-          {
-            "label": "net cash provided by operating activities FY2020 (OCR p53: 139,417 thousands)",
-            "value": 139.4,
-            "unit": "USD_millions",
-            "tolerance": 0.1
-          },
-          {
-            "label": "increase in accounts payable & accrued expenses FY2021 (OCR p53: 57,397 thousands)",
-            "value": 57.4,
-            "unit": "USD_millions",
-            "tolerance": 0.1
-          },
-          {
-            "label": "net income FY2021 (text: 118,652 thousands)",
-            "value": 118.7,
-            "unit": "USD_millions",
-            "tolerance": 0.1
-          }
-        ],
-        "source": {},
-        "resolved_note": [
-          "RESOLVED via OCR. FLWS primary statements (pp.50-53) did not textualize natively (only the 'See accompanying Notes' footer did). OCR (Tesseract 5.4, 350 dpi) of p53 (Consolidated Statements of Cash Flows) recovered: 'Net cash provided by operating activities 173,290 139,417 78,100' and 'Accounts payable and accrued expenses 57,397 ...'. So 139.4 (139,417) and 57.4 (57,397) ARE grounded on p53 -- the two item-1 'misses' were an extraction gap, now closed by OCR. Corpus action: OCR FLWS pp.50-53. See out/extracted/FLWS_2021_statements_ocr.json."
-        ]
-      },
-      {
-        "id": "flws_2021_q4",
-        "question": "What risk does 1-800-Flowers.com identify, and how does it explain that the risk could affect its operations or results?",
-        "expected_answer": "The company identifies the COVID-19 pandemic, which it says has affected and is expected to continue to affect its operations and financial results. It cites the permanent closure of 38 of its 39 Harry & David retail stores, reduced wholesale volumes in the Gourmet Foods & Gift Baskets segment, higher operating costs for safety measures and labor, and supply chain constraints such as third-party carrier capacity limits, higher delivery costs and ocean transport shortages.",
-        "answer_type": "grounded",
-        "evidence_pages": [
-          34,
-          35
-        ],
-        "key_figures": [
-          {
-            "label": "Harry & David retail stores permanently closed",
-            "value": 38,
-            "unit": "count",
-            "tolerance": 0
-          },
-          {
-            "label": "Harry & David retail stores total",
-            "value": 39,
-            "unit": "count",
-            "tolerance": 0
-          }
-        ],
-        "source": {}
-      },
-      {
-        "id": "flws_2021_q5",
-        "question": "How did 1-800-Flowers.com's net income change in fiscal 2021 compared with the prior year, and what main factors does management cite as the cause of the change?",
-        "expected_answer": "Net income roughly doubled, rising from $59.0 million in fiscal 2020 to $118.7 million in fiscal 2021. Management attributes the growth to revenue that rose 42.5% (26.6% excluding PersonalizationMall) as the pandemic accelerated the shift to e-commerce, to the August 2020 acquisition of PersonalizationMall, and to the momentum from its e-commerce, loyalty and BloomNet growth initiatives. Gross margin improved from 41.8% to 42.2% and operating income rose from $80.4 million to $149.1 million.",
-        "answer_type": "grounded",
-        "evidence_pages": [
-          40,
-          58,
-          69
-        ],
-        "key_figures": [
-          {
-            "label": "net income FY2020 (text: 58,998 thousands)",
-            "value": 59,
-            "unit": "USD_millions",
-            "tolerance": 0.1
-          },
-          {
-            "label": "net income FY2021 (text: 118,652 thousands)",
-            "value": 118.7,
-            "unit": "USD_millions",
-            "tolerance": 0.1
-          },
-          {
-            "label": "operating income FY2020 (text: 80,3xx thousands, p69)",
-            "value": 80.4,
-            "unit": "USD_millions",
-            "tolerance": 0.2
-          },
-          {
-            "label": "operating income FY2021 (text: 149,0xx thousands, p69)",
-            "value": 149.1,
-            "unit": "USD_millions",
-            "tolerance": 0.2
-          },
-          {
-            "label": "gross margin FY2020",
-            "value": 41.8,
-            "unit": "percent",
-            "tolerance": 0.1
-          },
-          {
-            "label": "gross margin FY2021",
-            "value": 42.2,
-            "unit": "percent",
-            "tolerance": 0.1
-          },
-          {
-            "label": "revenue growth incl. PersonalizationMall",
-            "value": 42.5,
-            "unit": "percent",
-            "tolerance": 0.1
-          },
-          {
-            "label": "revenue growth excl. PersonalizationMall",
-            "value": 26.6,
-            "unit": "percent",
-            "tolerance": 0.1
-          }
-        ],
-        "source": {}
-      },
-      {
-        "id": "flws_2021_q6",
-        "question": "What was 1-800-Flowers.com's total debt at the end of fiscal 2021, how does it compare with the end of the prior year, and what significant payment obligations does the company have in the short term?",
-        "expected_answer": "Total debt was $181.5 million at June 27, 2021 (a $185.0 million term loan less $3.5 million of deferred financing costs), compared with $92.6 million at June 28, 2020. The revolver had no balance in either year. Of the total, $20.0 million is current (versus $5.0 million a year earlier), reflecting term loan principal due within a year, and $161.5 million is long-term.",
-        "answer_type": "grounded",
-        "evidence_pages": [
-          63
-        ],
-        "key_figures": [
-          {
-            "label": "total debt FY2021 (text: 181,5xx thousands)",
-            "value": 181.5,
-            "unit": "USD_millions",
-            "tolerance": 0.2
-          },
-          {
-            "label": "term loan principal (text: 185,000 thousands)",
-            "value": 185,
-            "unit": "USD_millions",
-            "tolerance": 0.1
-          },
-          {
-            "label": "deferred financing costs",
-            "value": 3.5,
-            "unit": "USD_millions",
-            "tolerance": 0.1
-          },
-          {
-            "label": "total debt FY2020",
-            "value": 92.6,
-            "unit": "USD_millions",
-            "tolerance": 0.2
-          },
-          {
-            "label": "current portion FY2021",
-            "value": 20,
-            "unit": "USD_millions",
-            "tolerance": 0.1
-          },
-          {
-            "label": "current portion FY2020",
-            "value": 5,
-            "unit": "USD_millions",
-            "tolerance": 0.1
-          },
-          {
-            "label": "long-term portion FY2021",
-            "value": 161.5,
-            "unit": "USD_millions",
-            "tolerance": 0.2
-          }
-        ],
-        "source": {}
-      },
-      {
-        "id": "flws_2021_q7",
-        "question": "Which business segment generated the largest share of 1-800-Flowers.com's revenue in fiscal 2021, and what dependence on specific customers, suppliers, or markets does the company acknowledge as a risk?",
-        "expected_answer": "Consumer Floral & Gifts generated the most revenue, $1,025.0 million (about 48% of the total and up 72.8% from $593.2 million), ahead of Gourmet Foods & Gift Baskets at $955.6 million and BloomNet at $142.9 million. The report does not name a dependence on any specific customer, supplier or market: it says credit risk concentration is limited because of its large number of customers dispersed across the United States, with receivables mostly owed by major credit card companies. It does note that large wholesale customers were cautious during the pandemic and that third-party carrier capacity and ocean transport constraints raised costs.",
-        "answer_type": "grounded",
-        "evidence_pages": [
-          41,
-          69
-        ],
-        "key_figures": [
-          {
-            "label": "Consumer Floral & Gifts revenue FY2021 (text: 1,025,0xx thousands)",
-            "value": 1025,
-            "unit": "USD_millions",
-            "tolerance": 0.2
-          },
-          {
-            "label": "Consumer Floral & Gifts share of total",
-            "value": 48,
-            "unit": "percent",
-            "tolerance": 1
-          },
-          {
-            "label": "Consumer Floral & Gifts YoY growth",
-            "value": 72.8,
-            "unit": "percent",
-            "tolerance": 0.1
-          },
-          {
-            "label": "Consumer Floral & Gifts revenue FY2020 (text: 593,2xx thousands)",
-            "value": 593.2,
-            "unit": "USD_millions",
-            "tolerance": 0.2
-          },
-          {
-            "label": "Gourmet Foods & Gift Baskets revenue FY2021 (text: 955,6xx thousands)",
-            "value": 955.6,
-            "unit": "USD_millions",
-            "tolerance": 0.2
-          },
-          {
-            "label": "BloomNet revenue FY2021 (text: 142,9xx thousands)",
-            "value": 142.9,
-            "unit": "USD_millions",
-            "tolerance": 0.2
-          }
-        ],
-        "source": {}
-      }
-    ]
-  },
-  {
-    "source_file": "mdrx_2021_questions.json",
-    "uploaded_by": "Albano Galiana",
-    "doc": "NASDAQ_MDRX_2021.pdf",
-    "company": "allscripts-healthcare-solutions-inc",
-    "period": 2021,
-    "questions": [
-      {
-        "id": "mdrx_2021_q1",
-        "question": "What was Allscripts' total revenue in 2021, and how did each revenue category perform compared with the prior year?",
-        "expected_answer": "Total revenue for the year ended December 31, 2021 was $1.5 billion, which remained relatively flat as compared with the year ended December 31, 2020. Software delivery, support and maintenance revenue totaled $916 million in the year ended December 31, 2021, a decrease of 1% compared to the prior year. Client services revenue totaled $587 million in the year ended December 31, 2021, an increase of 1% compared to the prior year.",
-        "answer_type": "grounded",
-        "evidence_pages": [
-          34
-        ],
-        "key_figures": [
-          {
-            "label": "total revenue 2021",
-            "value": 1.5,
-            "unit": "USD_billions",
-            "tolerance": 0
-          },
-          {
-            "label": "software delivery, support & maintenance revenue 2021",
-            "value": 916,
+            "label": "net revenue 2021",
+            "value": 79024,
             "unit": "USD_millions",
             "tolerance": 0
           },
           {
-            "label": "client services revenue 2021",
-            "value": 587,
+            "label": "net revenue 2020",
+            "value": 77867,
             "unit": "USD_millions",
             "tolerance": 0
           },
           {
-            "label": "YoY change per revenue category",
-            "value": 1,
-            "unit": "percent",
-            "tolerance": 0.5
+            "label": "net income 2021",
+            "value": 19868,
+            "unit": "USD_millions",
+            "tolerance": 0
+          },
+          {
+            "label": "net income 2020",
+            "value": 20899,
+            "unit": "USD_millions",
+            "tolerance": 0
           }
         ],
         "source": {
-          "section": "Item 7, Management's Discussion and Analysis",
-          "page": 34
+          "section": "Item 7, MD&A, and consolidated statements of income (pages 42 and 77)",
+          "page": 42
         }
       },
       {
-        "id": "mdrx_2021_q2",
-        "question": "What are Allscripts' two reportable segments, and where does each derive its revenue from?",
-        "expected_answer": "The Hospitals and Large Physician Practices reportable segment derives its revenue from the sale of integrated clinical and financial management solutions, which primarily include EHR-related software, related installation, support and maintenance, outsourcing and private cloud hosting. The Veradigm reportable segment derives its revenue from payer and life sciences solutions, which are mainly targeted at payers, life sciences companies and other key healthcare stakeholders. Additionally, revenue is derived from software applications for patient engagement and the sale of EHR software to single-specialty and small and mid-sized physician practices, including related clinical, financial, administrative and operational solutions.",
-        "answer_type": "grounded",
-        "evidence_pages": [
-          9
-        ],
-        "key_figures": [],
-        "source": {
-          "section": "Item 1, Business (Business Organization)",
-          "page": 9
-        }
-      },
-      {
-        "id": "mdrx_2021_q3",
-        "question": "How many employees did Allscripts have at the end of 2021, and in which countries were they located?",
-        "expected_answer": "As of December 31, 2021, we had nearly 8,000 employees, including approximately 60% in the United States, 35% in India, 1.5% in Canada, 1% in Israel, and 2.5% in other international countries. We also engage contractors and consultants. None of our employees are covered by a collective bargaining agreement or are represented by a labor union.",
-        "answer_type": "grounded",
-        "evidence_pages": [
-          11
-        ],
-        "key_figures": [
-          {
-            "label": "total employees (nearly)",
-            "value": 8000,
-            "unit": "count",
-            "tolerance": 0
-          },
-          {
-            "label": "employees in United States",
-            "value": 60,
-            "unit": "percent",
-            "tolerance": 1
-          },
-          {
-            "label": "employees in India",
-            "value": 35,
-            "unit": "percent",
-            "tolerance": 1
-          },
-          {
-            "label": "employees in Canada",
-            "value": 1.5,
-            "unit": "percent",
-            "tolerance": 0.1
-          },
-          {
-            "label": "employees in Israel",
-            "value": 1,
-            "unit": "percent",
-            "tolerance": 0.5
-          },
-          {
-            "label": "employees elsewhere (Asia-Pacific/other)",
-            "value": 2.5,
-            "unit": "percent",
-            "tolerance": 0.1
-          }
-        ],
-        "source": {
-          "section": "Item 1, Business (Human Capital)",
-          "page": 11
-        }
-      },
-      {
-        "id": "mdrx_2021_q4",
-        "question": "Who were Allscripts' executive officers, and since when has each held their current position?",
-        "expected_answer": "The following sets forth certain information regarding our executive officers as of February 25, 2022, based on information furnished by each of them: Name Age Position Paul Black 63 Chief Executive Officer Richard Poulton 56 President and Chief Financial Officer Tejal Vakharia 49 Senior Vice President and General Counsel. Paul Black has served as our Chief Executive Officer since December 2012 and is also a member of our Board of Directors. Richard Poulton has served concurrently as both our President and Chief Financial Officer since March 2020. Mr. Poulton has served as our President since October 2015. Tejal Vakharia has served as our Senior Vice President and General Counsel since June 2020. Prior to that, Ms. Vakharia was the Senior Vice President and Chief Compliance Counsel for Allscripts.",
-        "answer_type": "grounded",
-        "evidence_pages": [
-          12
-        ],
-        "key_figures": [],
-        "source": {
-          "section": "Item 1, Business (Information about our Executive Officers)",
-          "page": 12
-        }
-      },
-      {
-        "id": "mdrx_2021_q5",
-        "question": "What happened in 2021 with the Oversight Organization required under Practice Fusion's Deferred Prosecution Agreement?",
-        "expected_answer": "On August 17, 2021, Practice Fusion's initial Oversight Organization resigned, and on August 25, 2021, Practice Fusion received a notice from the U.S. Attorney's Office for the District of Vermont stating Practice Fusion was in breach of the Deferred Prosecution Agreement due to such resignation. On September 17, 2021, Practice Fusion engaged a new Oversight Organization, and in February, 2022, Practice Fusion reached an agreement in principle with the U.S. Attorney's Office for the District of Vermont to resolve the matter without finding of a breach.",
+        "id": "intc_2021_q2",
+        "question": "How many people did Intel employ in 2021?",
+        "expected_answer": "Intel had a workforce of 121,100 people in 2021.",
+        "difficulty": "simple",
         "answer_type": "grounded",
         "evidence_pages": [
           18
         ],
-        "key_figures": [],
+        "key_figures": [
+          {
+            "label": "workforce",
+            "value": 121100,
+            "unit": "people",
+            "tolerance": 0
+          }
+        ],
         "source": {
-          "section": "Item 1A, Risk Factors",
+          "section": "Item 1, Business, human capital (page 18)",
           "page": 18
         }
       },
       {
-        "id": "mdrx_2021_q6",
-        "question": "Does Allscripts depend heavily on any single customer?",
-        "expected_answer": "For each of the years ended December 31, 2021 and 2020, we had one client that accounted for 12% of our revenue. No other single client accounted for more than 10% of our revenue in the years ended December 31, 2021, 2020 and 2019.",
+        "id": "intc_2021_q3",
+        "question": "How much did Intel spend on research and development in 2021, and what share of net revenue was that compared with 2020?",
+        "expected_answer": "Research and development was $15,190 million in 2021, 19.2% of net revenue, up from $13,556 million, 17.4% of net revenue, in 2020.",
+        "difficulty": "medium",
         "answer_type": "grounded",
         "evidence_pages": [
-          10
+          42,
+          77
         ],
         "key_figures": [
           {
-            "label": "largest single client share of revenue (2021 and 2020)",
-            "value": 12,
+            "label": "R&D 2021",
+            "value": 15190,
+            "unit": "USD_millions",
+            "tolerance": 0
+          },
+          {
+            "label": "R&D 2020",
+            "value": 13556,
+            "unit": "USD_millions",
+            "tolerance": 0
+          },
+          {
+            "label": "R&D share of revenue 2021",
+            "value": 19.2,
+            "unit": "percent",
+            "tolerance": 0.1
+          },
+          {
+            "label": "R&D share of revenue 2020",
+            "value": 17.4,
+            "unit": "percent",
+            "tolerance": 0.1
+          }
+        ],
+        "source": {
+          "section": "Item 7, MD&A, and consolidated statements of income (pages 42 and 77)",
+          "page": 42
+        }
+      },
+      {
+        "id": "intc_2021_q4",
+        "question": "What share of its net revenue did Intel's three largest customers account for in 2021 and in 2020?",
+        "expected_answer": "Intel's three largest customers together accounted for 43% of its net revenue in 2021, up from 39% in 2020.",
+        "difficulty": "simple",
+        "answer_type": "grounded",
+        "evidence_pages": [
+          67
+        ],
+        "key_figures": [
+          {
+            "label": "three largest customers 2021",
+            "value": 43,
             "unit": "percent",
             "tolerance": 0
           },
           {
-            "label": "threshold no other single client exceeded",
-            "value": 10,
+            "label": "three largest customers 2020",
+            "value": 39,
             "unit": "percent",
             "tolerance": 0
           }
         ],
         "source": {
-          "section": "Item 1, Business (Clients)",
-          "page": 10
+          "section": "Item 1A, Risk Factors (page 67)",
+          "page": 67
         }
       }
     ]
@@ -1922,6 +1751,131 @@
     ]
   },
   {
+    "source_file": "nvda_2021_questions.json",
+    "uploaded_by": "Dario Villar",
+    "doc": "NASDAQ_NVDA_2021.pdf",
+    "company": "nvidia-corporation",
+    "period": 2021,
+    "questions": [
+      {
+        "id": "nvda_2021_q1",
+        "question": "What were NVIDIA's revenue and net income in fiscal year 2021, and how did they compare with fiscal year 2020?",
+        "expected_answer": "Revenue was $16,675 million in fiscal year 2021, up 53% from $10,918 million in fiscal year 2020. Net income was $4,332 million, up from $2,796 million.",
+        "difficulty": "simple",
+        "answer_type": "grounded",
+        "evidence_pages": [
+          119,
+          136
+        ],
+        "key_figures": [
+          {
+            "label": "revenue FY2021",
+            "value": 16675,
+            "unit": "USD_millions",
+            "tolerance": 0
+          },
+          {
+            "label": "revenue FY2020",
+            "value": 10918,
+            "unit": "USD_millions",
+            "tolerance": 0
+          },
+          {
+            "label": "revenue growth",
+            "value": 53,
+            "unit": "percent",
+            "tolerance": 1
+          },
+          {
+            "label": "net income FY2021",
+            "value": 4332,
+            "unit": "USD_millions",
+            "tolerance": 0
+          },
+          {
+            "label": "net income FY2020",
+            "value": 2796,
+            "unit": "USD_millions",
+            "tolerance": 0
+          }
+        ],
+        "source": {
+          "section": "Item 7, MD&A, and consolidated statements of income (pages 119 and 136)",
+          "page": 119
+        }
+      },
+      {
+        "id": "nvda_2021_q2",
+        "question": "How many employees did NVIDIA have at the end of fiscal year 2021, in how many countries, and how many worked in research and development?",
+        "expected_answer": "NVIDIA had 18,975 employees in 29 countries as of January 31, 2021. Of them, 13,532 were engaged in research and development and 5,443 in sales, marketing, operations and administrative positions.",
+        "difficulty": "simple",
+        "answer_type": "grounded",
+        "evidence_pages": [
+          53,
+          100
+        ],
+        "key_figures": [
+          {
+            "label": "employees",
+            "value": 18975,
+            "unit": "people",
+            "tolerance": 0
+          },
+          {
+            "label": "countries",
+            "value": 29,
+            "unit": "countries",
+            "tolerance": 0
+          },
+          {
+            "label": "research and development employees",
+            "value": 13532,
+            "unit": "people",
+            "tolerance": 0
+          },
+          {
+            "label": "sales, marketing, operations and administrative employees",
+            "value": 5443,
+            "unit": "people",
+            "tolerance": 0
+          }
+        ],
+        "source": {
+          "section": "Item 1, Business, human capital (page 53)",
+          "page": 53
+        }
+      },
+      {
+        "id": "nvda_2021_q3",
+        "question": "How did NVIDIA's Data Center revenue change in fiscal year 2021, what drove it, and how much of total revenue did Mellanox contribute?",
+        "expected_answer": "Data Center revenue was up 124% from a year earlier, driven by the Mellanox acquisition and the ramp of the NVIDIA Ampere GPU architecture. Mellanox contributed 10% of total company revenue in fiscal year 2021.",
+        "difficulty": "medium",
+        "answer_type": "grounded",
+        "evidence_pages": [
+          120
+        ],
+        "key_figures": [
+          {
+            "label": "Data Center revenue growth",
+            "value": 124,
+            "unit": "percent",
+            "tolerance": 1
+          },
+          {
+            "label": "Mellanox share of total revenue",
+            "value": 10,
+            "unit": "percent",
+            "tolerance": 1
+          }
+        ],
+        "source": {
+          "section": "Item 7, MD&A, revenue by market platform (page 120)",
+          "page": 120
+        }
+      }
+    ]
+  },
+  {
     "source_file": "pega_2020_questions.json",
     "uploaded_by": "Leo Merlo",
     "doc": "NASDAQ_PEGA_2020.pdf",
@@ -2161,6 +2115,148 @@
         ],
         "key_figures": [],
         "source": {}
+      }
+    ]
+  },
+  {
+    "source_file": "qcom_2021_questions.json",
+    "uploaded_by": "Dario Villar",
+    "doc": "NASDAQ_QCOM_2021.pdf",
+    "company": "qualcomm-incorporated",
+    "period": 2021,
+    "questions": [
+      {
+        "id": "qcom_2021_q1",
+        "question": "What were Qualcomm's total revenues and net income in fiscal 2021, and how did they compare with fiscal 2020?",
+        "expected_answer": "Total revenues were $33,566 million in fiscal 2021, up from $23,531 million in fiscal 2020 (about 43% more; the percentage is our calculation). Net income was $9,043 million, up from $5,198 million.",
+        "difficulty": "simple",
+        "answer_type": "grounded",
+        "evidence_pages": [
+          42,
+          62
+        ],
+        "key_figures": [
+          {
+            "label": "total revenues FY2021",
+            "value": 33566,
+            "unit": "USD_millions",
+            "tolerance": 0
+          },
+          {
+            "label": "total revenues FY2020",
+            "value": 23531,
+            "unit": "USD_millions",
+            "tolerance": 0
+          },
+          {
+            "label": "total revenues growth",
+            "value": 43,
+            "unit": "percent",
+            "tolerance": 1
+          },
+          {
+            "label": "net income FY2021",
+            "value": 9043,
+            "unit": "USD_millions",
+            "tolerance": 0
+          },
+          {
+            "label": "net income FY2020",
+            "value": 5198,
+            "unit": "USD_millions",
+            "tolerance": 0
+          }
+        ],
+        "source": {
+          "section": "Item 7, MD&A, and consolidated statements of operations (pages 42 and 62)",
+          "page": 62
+        }
+      },
+      {
+        "id": "qcom_2021_q2",
+        "question": "How much revenue did Qualcomm's QCT segment generate in fiscal 2021, and how was it split between handsets, RFFE, automotive and IoT?",
+        "expected_answer": "QCT revenues were $27,019 million in fiscal 2021: handsets $16,830 million, RFFE $4,158 million, automotive $975 million and IoT $5,056 million.",
+        "difficulty": "medium",
+        "answer_type": "grounded",
+        "evidence_pages": [
+          44
+        ],
+        "key_figures": [
+          {
+            "label": "QCT total revenues FY2021",
+            "value": 27019,
+            "unit": "USD_millions",
+            "tolerance": 0
+          },
+          {
+            "label": "handsets revenues FY2021",
+            "value": 16830,
+            "unit": "USD_millions",
+            "tolerance": 0
+          },
+          {
+            "label": "RFFE revenues FY2021",
+            "value": 4158,
+            "unit": "USD_millions",
+            "tolerance": 0
+          },
+          {
+            "label": "automotive revenues FY2021",
+            "value": 975,
+            "unit": "USD_millions",
+            "tolerance": 0
+          },
+          {
+            "label": "IoT revenues FY2021",
+            "value": 5056,
+            "unit": "USD_millions",
+            "tolerance": 0
+          }
+        ],
+        "source": {
+          "section": "Item 7, MD&A, QCT segment (page 44)",
+          "page": 44
+        }
+      },
+      {
+        "id": "qcom_2021_q3",
+        "question": "What were the licensing revenues and the earnings before taxes of Qualcomm's QTL segment in fiscal 2021, and what margin did that give?",
+        "expected_answer": "QTL licensing revenues were $6,320 million in fiscal 2021, up from $5,028 million in fiscal 2020. Earnings before taxes were $4,627 million, 73% of revenues, up from 68%.",
+        "difficulty": "medium",
+        "answer_type": "grounded",
+        "evidence_pages": [
+          45
+        ],
+        "key_figures": [
+          {
+            "label": "QTL licensing revenues FY2021",
+            "value": 6320,
+            "unit": "USD_millions",
+            "tolerance": 0
+          },
+          {
+            "label": "QTL licensing revenues FY2020",
+            "value": 5028,
+            "unit": "USD_millions",
+            "tolerance": 0
+          },
+          {
+            "label": "QTL EBT FY2021",
+            "value": 4627,
+            "unit": "USD_millions",
+            "tolerance": 0
+          },
+          {
+            "label": "QTL EBT margin FY2021",
+            "value": 73,
+            "unit": "percent",
+            "tolerance": 1
+          }
+        ],
+        "source": {
+          "section": "Item 7, MD&A, QTL segment (page 45)",
+          "page": 45
+        }
       }
     ]
   }

@@ -97,18 +97,20 @@ EXAMPLES = (
         source_file="NASDAQ_MSFT_2021.pdf",
     ),
     Example(
-        label="Allscripts customer concentration",
-        question="Does Allscripts depend heavily on any single customer?",
-        answer=(
-            "For each of the years ended December 31, 2021 and 2020, we had one client that "
-            "accounted for 12% of our revenue. No other single client accounted for more "
-            "than 10% of our revenue in the years ended December 31, 2021, 2020 and 2019."
+        label="Intel customer concentration",
+        question=(
+            "What share of its net revenue did Intel's three largest customers account for "
+            "in 2021 and in 2020?"
         ),
-        company="Allscripts Healthcare Solutions, Inc.",
-        ticker="MDRX",
+        answer=(
+            "Intel's three largest customers together accounted for 43% of its net revenue "
+            "in 2021, up from 39% in 2020."
+        ),
+        company="Intel Corporation",
+        ticker="INTC",
         year=2021,
-        source_file="NASDAQ_MDRX_2021.pdf",
-        pages=(10,),
+        source_file="NASDAQ_INTC_2021.pdf",
+        pages=(67,),
     ),
     Example(
         label="Apple net sales",
