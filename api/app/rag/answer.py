@@ -109,7 +109,7 @@ class AnswerPipeline:
         )
         parser = AnswerStreamParser()
         answer = ""
-        shown = False  # True once the sources and the text so far were sent
+        shown = False  # True once the text so far was sent
         pieces = self._model.stream(messages)
         texts = _without_header(pieces, parser)
         try:
@@ -122,7 +122,6 @@ class AnswerPipeline:
                 if shown:
                     yield Token(text=text)
                 elif check_answer("grounded", extract_citations(answer), len(chunks)) is None:
-                    yield Sources(sources=to_sources(chunks))
                     yield Token(text=answer)
                     shown = True
         finally:
@@ -133,11 +132,15 @@ class AnswerPipeline:
             for event in self._refused(Refusal(parser.answer_type, "model_declared"), language):
                 yield event
             return
-        refusal = check_answer("grounded", extract_citations(answer), len(chunks))
+        cited = extract_citations(answer)
+        refusal = check_answer("grounded", cited, len(chunks))
         if refusal is None:
+            # Only the passages the answer cites; check_answer made sure each number is in range.
+            yield Sources(sources=to_sources([chunks[n - 1] for n in cited]))
             yield Done(answer_type="grounded")
         elif shown:
             # The text is already on screen: only the outcome can still change.
+            yield Sources(sources=())
             yield Done(answer_type=refusal.answer_type)
         else:
             for event in self._refused(refusal, language):
@@ -149,7 +152,7 @@ class AnswerPipeline:
 
     def _refused(self, refusal: Refusal, language: Literal["en", "es"]) -> tuple[PipelineEvent, ...]:
         text = refusal_message(refusal, language=language, coverage=self._coverage)
-        return (Sources(sources=()), Token(text=text), Done(answer_type=refusal.answer_type))
+        return (Token(text=text), Sources(sources=()), Done(answer_type=refusal.answer_type))
 
 
 async def _without_header(

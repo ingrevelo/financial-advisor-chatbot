@@ -282,7 +282,7 @@ async def on_message(message: cl.Message):
     answer_type = None
     try:
         async with cl.Step(name="Searching the reports", type="tool"):
-            event = await anext(events, None)  # the contract sends the sources first
+            event = await anext(events, None)  # the first token, or the refusal text
         while event is not None:
             if event.kind == "sources":
                 sources = event.data

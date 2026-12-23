@@ -23,7 +23,7 @@
         },
         "responses": {
           "200": {
-            "description": "Server-Sent Events, in this order: one `sources` event, one `token` event per piece of the answer, then `done`. A failure after the stream has started ends it with an `error` event instead of `done`. Each event's `data:` line is JSON in the schema of the same name below.",
+            "description": "Server-Sent Events, in this order: one `token` event per piece of the answer, one `sources` event with the passages it cites, then `done`. A failure after the stream has started ends it with an `error` event instead of `done`. Each event's `data:` line is JSON in the schema of the same name below.",
             "content": {
               "text/event-stream": {
                 "schema": {
@@ -43,7 +43,7 @@
                     }
                   }
                 },
-                "example": "event: sources\ndata: [{\"company\": \"Apple Inc.\", \"ticker\": \"AAPL\", \"year\": 2022, \"page\": 24, \"source_file\": \"NASDAQ_AAPL_2022.pdf\", \"score\": 0.83}]\n\nevent: token\ndata: {\"text\": \"Total net sales were\"}\n\nevent: token\ndata: {\"text\": \" $394,328 million.\"}\n\nevent: done\ndata: {\"answer_type\": \"grounded\"}\n\n"
+                "example": "event: token\ndata: {\"text\": \"Total net sales were\"}\n\nevent: token\ndata: {\"text\": \" $394,328 million.\"}\n\nevent: sources\ndata: [{\"company\": \"Apple Inc.\", \"ticker\": \"AAPL\", \"year\": 2022, \"page\": 24, \"source_file\": \"NASDAQ_AAPL_2022.pdf\", \"score\": 0.83}]\n\nevent: done\ndata: {\"answer_type\": \"grounded\"}\n\n"
               }
             }
           },

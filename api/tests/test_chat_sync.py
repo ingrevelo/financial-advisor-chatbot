@@ -34,7 +34,7 @@ def test_returns_the_same_answer_and_sources_as_chat():
     assert response.status_code == 200
     assert response.json() == {
         "answer": "".join(data["text"] for name, data in events if name == "token"),
-        "sources": events[0][1],
+        "sources": next(data for name, data in events if name == "sources"),
     }
 
 

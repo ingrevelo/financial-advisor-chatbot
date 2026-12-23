@@ -63,7 +63,7 @@ and `PipelineEvent` are type aliases. All are importable from `app.pipeline` or
 | `RetrievalFilters` | `ticker: str \| None = None`, `year: int \| None = None` | `None` means no restriction on that field |
 | `RetrievedChunk` | `content`, `company`, `ticker`, `year`, `source_file`, `page: int \| None`, `score: float` | One passage from the retriever (a row of `rag.chunks`); `score` is cosine similarity, higher is more relevant |
 | `Source` | `company`, `ticker`, `year`, `page: int \| None`, `source_file`, `score: float \| None` | One citation; field for field the same as contract A's `Source` |
-| `Sources` | `sources: tuple[Source, ...]` | Event: the citations, sent first |
+| `Sources` | `sources: tuple[Source, ...]` | Event: the passages the answer cites, sent after the last `Token` |
 | `Token` | `text: str` | Event: one piece of the answer |
 | `Done` | `answer_type: AnswerType` | Event: the answer is complete |
 | `PipelineEvent` | `Sources \| Token \| Done` | The type of every event in the stream |
@@ -74,19 +74,21 @@ A pipeline `Source` converts to contract A's model with
 ## The stream: event order
 
 ```text
-Sources(sources=(Source, ...))     exactly once, first (the tuple may be empty)
 Token(text="...")                  zero or more
+Sources(sources=(Source, ...))     exactly once, right before Done (the tuple may be empty)
 Done(answer_type="grounded")       exactly once, last
 ```
 
-- **I1.** The first event is exactly one `Sources`. Its tuple may be empty.
-- **I2.** Then zero or more `Token` events. Concatenating their `text` gives the
+- **I1.** Exactly one `Sources`, right before `Done`. It holds only the passages
+  the answer cites, so it can be built only once the answer is complete. Its
+  tuple may be empty.
+- **I2.** Before it, zero or more `Token` events. Concatenating their `text` gives the
   full answer.
 - **I3.** The last event is exactly one `Done`, carrying the authoritative
   `answer_type`. Nothing follows it.
 - **I4.** When `Done.answer_type` is not `"grounded"`, the consumer must discard
-  the sources it received: a refusal shows no sources. Refusals decided before
-  generation send an empty `Sources`.
+  the sources it received: a refusal shows no sources. Refusals send the
+  refusal text as a `Token` and an empty `Sources`.
 
 How each event maps to contract A:
 
@@ -134,13 +136,13 @@ like this meets all three:
 ```python
 async def stream_answer(self, question, history, filters=None):
     chunks = await self._retrieve(question, filters)
-    yield Sources(sources=self._sources(chunks))
     stream = await self._start_generation(question, history, chunks)
     try:
         async for text in stream:
             yield Token(text=text)
     finally:
         await stream.close()  # stop requesting tokens upstream
+    yield Sources(sources=self._sources(chunks))
     yield Done(answer_type="grounded")
 ```
 

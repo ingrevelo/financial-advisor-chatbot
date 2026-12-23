@@ -108,7 +108,7 @@ def use_demo_stream(monkeypatch, stream):
 
 
 def test_the_answer_grows_word_by_word_and_ends_with_a_link_to_its_sources(chat, monkeypatch):
-    stream = ScriptedStream([api_client.StreamEvent("sources", SOURCES), *words("Net ", "revenues ", "grew."),
+    stream = ScriptedStream([*words("Net ", "revenues ", "grew."), api_client.StreamEvent("sources", SOURCES),
                              api_client.StreamEvent("done", {})])
     use_demo_stream(monkeypatch, stream)
 
@@ -124,7 +124,7 @@ def test_the_answer_grows_word_by_word_and_ends_with_a_link_to_its_sources(chat,
 def test_the_files_of_a_real_answer_link_to_the_reports(chat, monkeypatch):
     chat.session["demo_mode"] = False
     monkeypatch.setattr(app, "REPORTS_URL", "http://localhost:8000")
-    stream = ScriptedStream([api_client.StreamEvent("sources", SOURCES), *words("Grew."), api_client.StreamEvent("done", {})])
+    stream = ScriptedStream([*words("Grew."), api_client.StreamEvent("sources", SOURCES), api_client.StreamEvent("done", {})])
     monkeypatch.setattr(app.api_client, "ask_stream", lambda *args, **kwargs: stream)
 
     say("What were NetApp's revenues?")

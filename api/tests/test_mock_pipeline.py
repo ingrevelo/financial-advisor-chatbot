@@ -43,7 +43,7 @@ def run(pipeline, question):
 def test_mock_streams_sample_sources_and_then_tokens(pipeline):
     events = asyncio.run(collect_events(pipeline, "What were Apple's net sales?"))
     validate_event_stream(events)
-    sources, *tokens, done = events
+    *tokens, sources, done = events
     assert sources.sources and all(source.score is None for source in sources.sources)
     assert len(tokens) > 1
     assert "$394,328 million" in "".join(token.text for token in tokens)
@@ -74,7 +74,7 @@ def test_mock_has_the_signature_of_the_contract(pipeline):
 def test_mock_simulates_each_refusal(pipeline, answer_type):
     events = asyncio.run(collect_events(pipeline, f"Revenue? mock:{answer_type}"))
     validate_event_stream(events)
-    sources, token, done = events
+    token, sources, done = events
     assert sources.sources == ()
     assert token.text
     assert done.answer_type == answer_type
@@ -90,7 +90,7 @@ def test_mock_simulates_each_error_before_the_first_event(pipeline, code):
 @pytest.mark.parametrize("code", (*RAG_ERROR_CODES, "internal_error"))
 def test_mock_simulates_each_error_halfway_through_the_answer(pipeline, code):
     events, error = run(pipeline, f"mock:{code}:midstream")
-    assert [type(event) for event in events] == [Sources, Token]
+    assert [type(event) for event in events] == [Token]
     expected = RuntimeError if code == "internal_error" else RagError
     assert type(error) is expected and code in str(error)
 
@@ -113,5 +113,5 @@ def test_mock_simulates_an_unexpected_failure(pipeline):
 )
 def test_mock_marker_must_end_the_question(pipeline, question):
     events, error = run(pipeline, question)
-    assert [type(event) for event in events] == [Sources, Token, Token, Token, Token, Done]
+    assert [type(event) for event in events] == [Token, Token, Token, Token, Sources, Done]
     assert error is None

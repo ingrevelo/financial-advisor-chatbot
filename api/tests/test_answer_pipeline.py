@@ -116,7 +116,7 @@ def test_a_grounded_answer_sends_its_sources_and_the_text_without_the_header():
 
     events = answer(pipeline(model=model))
 
-    [source] = events[0].sources
+    [source] = events[-2].sources
     assert (source.ticker, source.page, source.score) == ("NTAP", 30, 0.8)
     assert text_of(events) == "Revenue was $6.3 billion [1]. It grew."
     assert events[-1] == Done("grounded")
@@ -145,7 +145,7 @@ def test_text_is_held_until_the_first_citation_and_streamed_after_it():
 def test_an_answer_without_a_valid_citation_is_never_shown(reply):
     events = answer(pipeline(model=FakeModel(GROUNDED, reply)))
 
-    assert events == [Sources(()), Token(NOT_FOUND_EN), Done("not_found")]
+    assert events == [Token(NOT_FOUND_EN), Sources(()), Done("not_found")]
 
 
 def test_an_invalid_citation_after_a_valid_one_downgrades_the_answer():
@@ -169,7 +169,7 @@ def test_a_refusal_from_the_model_uses_the_standard_text_and_stops_the_model():
 
     events = answer(pipeline(model=model))
 
-    assert events == [Sources(()), Token(NOT_FOUND_EN), Done("not_found")]
+    assert events == [Token(NOT_FOUND_EN), Sources(()), Done("not_found")]
     assert model.sent == 1
     assert model.stream_closed
 
@@ -197,7 +197,7 @@ def test_no_passages_is_not_found_without_asking_the_model():
 
     events = answer(pipeline(FakeRetriever([]), model), "¿Cuántos empleados tenía NetApp?")
 
-    assert events == [Sources(()), Token(NOT_FOUND_ES), Done("not_found")]
+    assert events == [Token(NOT_FOUND_ES), Sources(()), Done("not_found")]
     assert model.calls == []
 
 
@@ -287,6 +287,42 @@ def test_a_retrieval_error_reaches_the_caller():
     assert caught.value is error
 
 
+def three_pages():
+    return FakeRetriever([chunk(page=10, score=0.5), chunk(page=20, score=0.9), chunk(page=30)])
+
+
+def pages_of(events):
+    [sources] = [e for e in events if isinstance(e, Sources)]
+    return [s.page for s in sources.sources]
+
+
+def test_the_sources_are_only_the_passages_the_answer_cites():
+    model = FakeModel(GROUNDED, "Revenue grew [2]. Margins held [3].")
+
+    events = answer(pipeline(three_pages(), model))
+
+    assert pages_of(events) == [20, 30]
+
+
+def test_an_answer_that_cites_every_passage_lists_every_page():
+    events = answer(pipeline(three_pages(), FakeModel(GROUNDED, "A [1], B [2], C [3].")))
+
+    assert pages_of(events) == [10, 20, 30]
+
+
+def test_a_passage_cited_twice_is_listed_once():
+    events = answer(pipeline(three_pages(), FakeModel(GROUNDED, "A [2]. B [2]. C [1, 2].")))
+
+    assert pages_of(events) == [10, 20]
+
+
+def test_the_sources_come_after_the_text_and_right_before_done():
+    events = answer(pipeline(three_pages(), FakeModel(GROUNDED, "A [", "2].", " B [3].")))
+
+    assert [type(e) for e in events[:-2]] == [Token] * (len(events) - 2)
+    assert (type(events[-2]), events[-1]) == (Sources, Done("grounded"))
+
+
 def test_a_model_error_midstream_reaches_the_caller_and_closes_the_stream():
     error = RagError("llm_error", "The answer could not be written.")
     model = FakeModel(GROUNDED, "Revenue was $6.3 billion [1].", error=error)
@@ -302,7 +338,6 @@ def test_closing_the_answer_stops_the_model():
 
     async def stop_after_the_first_words():
         stream = pipeline(model=model).stream_answer("Revenue?", ())
-        assert isinstance(await anext(stream), Sources)
         assert isinstance(await anext(stream), Token)
         await stream.aclose()
         return model.stream_closed, model.sent
@@ -310,7 +345,7 @@ def test_closing_the_answer_stops_the_model():
     closed, sent = asyncio.run(stop_after_the_first_words())
 
     assert closed
-    assert sent == 2
+    assert sent == 2  # the header and the first words
 
 
 def test_aclose_releases_the_retriever_and_the_model():
