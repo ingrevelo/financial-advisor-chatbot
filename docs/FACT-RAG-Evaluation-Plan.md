@@ -47,6 +47,31 @@ python scripts/eval_answers.py --filters none
 
 `--filters none` incluye 24 preguntas que no nombran la empresa ("the company", "their business model"). Sin selector no hay forma de saber de cuál hablan: acierta 11 de 24, contra 21 de 24 con los filtros de la UI. Las 41 que sí la nombran: 32 correctas sin filtros, 34 con ellos. Lo que falla en ambos modos son preguntas difíciles (margen por segmento, flujo de caja libre, retornos por año contra el S&P 500).
 
+### Medición end to end con el juez (2026-12-23)
+
+Misma medición, repetida sobre `main` (`052afd0`) con un índice local nuevo de 203 reportes y 54.007 chunks. Entre una y otra cambiaron el banco (#130 corrigió `aapl_2022_q7` y `pega_2020_q2`) y el pipeline (#131, rango de años; #132, preguntar por la empresa). Estos son los resultados que hoy están en `tests/eval/results/answers_ui.json` y `answers_none.json`; los del 2026-12-21 quedan en el historial de git.
+
+| | `--filters ui` | `--filters none` |
+|---|---|---|
+| Correctas | 57 | 39 |
+| Parcialmente correctas | 3 | 5 |
+| Incorrectas | 2 | 2 |
+| Rechazo indebido (`over_refusal`) | 3 | 19 |
+| Puntaje del juez (1 / 0,5 / 0 / 0) | 90% | 64% |
+| Fuente de evidencia entre las devueltas | 91% | 69% |
+
+Es una corrida por modo. Dos corridas de la misma configuración se mueven hasta 1 punto, así que el 88% → 90% con filtros no es una mejora medida.
+
+Sin filtros, los 19 rechazos se reparten así:
+
+- 12 son la pregunta "¿sobre qué empresa?" de #132. El evaluador hace una sola pregunta y no contesta la repregunta, así que el juez la cuenta como rechazo.
+- 6 son `out_of_scope` en preguntas válidas que no nombran empresa. 5 las clasifica mal el paso sin pasajes de #132, que #133 corrige. La otra (`ntap_2022_q3`) nombra "fiscal 2023" y la rechaza la capa de años.
+- 1 es `not_found` porque la búsqueda no trae la página (`msft_2021_q8`).
+
+Las respuestas incorrectas sin filtros bajaron de 7 a 2: las preguntas de Pegasystems que se contestaban con el reporte de otra empresa ahora reciben la repregunta. De las 46 preguntas que se respondieron sin filtros, 39 son correctas y 5 parciales (90%).
+
+La comparación de `TOP_K` 5 contra 8 y del boost de tablas, medida el mismo día, está en [`rag-retriever.md`](rag-retriever.md#measured-with-the-real-index-2026-12-23).
+
 **Esquema actual de cada pregunta** (ejemplo real de NetApp):
 
 ```jsonc
