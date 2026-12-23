@@ -72,17 +72,30 @@ def test_summary_of_nothing_does_not_divide_by_zero():
     assert ev.summarize([])["n_questions"] == 0
 
 
-def test_the_recording_retriever_keeps_what_was_retrieved_for_each_question():
+def test_the_recording_retriever_keeps_the_chunks_of_each_question_even_if_asked_together():
     import asyncio
     from types import SimpleNamespace
 
     class Fake:
         async def retrieve(self, question, filters, keywords=None):
-            return [SimpleNamespace(source_file=DOC, page=42, content="x")]
+            await asyncio.sleep(0)  # lets the other question run in between
+            return [SimpleNamespace(source_file=DOC, page=int(question), content="x")]
 
     recorder = ev.RecordingRetriever(Fake())
 
-    chunks = asyncio.run(recorder.retrieve("Revenue?", None))
+    async def ask(question_id, question):
+        recorder.current.set(question_id)
+        return await recorder.retrieve(question, None)
 
-    assert len(chunks) == 1  # the pipeline still gets the chunks
-    assert recorder.seen == {"Revenue?": [{"source_file": DOC, "page": 42}]}
+    async def both():
+        # the same text under two ids: only the id tells them apart
+        return await asyncio.gather(ask("a", "42"), ask("b", "42"), ask("c", "7"))
+
+    chunks = asyncio.run(both())
+
+    assert [len(c) for c in chunks] == [1, 1, 1]  # the pipeline still gets the chunks
+    assert recorder.seen == {
+        "a": [{"source_file": DOC, "page": 42}],
+        "b": [{"source_file": DOC, "page": 42}],
+        "c": [{"source_file": DOC, "page": 7}],
+    }

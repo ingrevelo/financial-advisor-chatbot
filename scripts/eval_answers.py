@@ -26,6 +26,7 @@ import json
 import os
 import sys
 from collections import Counter, defaultdict
+from contextvars import ContextVar
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -64,19 +65,23 @@ def retrieval_hit(sources, doc: str, evidence_pages) -> bool:
 
 
 class RecordingRetriever:
-    """Wraps a retriever and keeps the chunks it returned for each question.
+    """Wraps a retriever and keeps the chunks it returned for each question id.
 
     The pipeline only sends the cited sources, so this is the way to see what was retrieved.
-    ponytail: keyed by question text, two concurrent questions with the same text share an entry.
+    Set `current` to the question's id in the task that asks it: each task has its own value,
+    so questions asked at the same time do not mix.
     """
 
     def __init__(self, retriever):
         self._retriever = retriever
+        self.current: ContextVar[str | None] = ContextVar("current_question", default=None)
         self.seen: dict[str, list[dict]] = {}
 
     async def retrieve(self, question, filters, keywords=None):
         chunks = await self._retriever.retrieve(question, filters, keywords)
-        self.seen[question] = [{"source_file": c.source_file, "page": c.page} for c in chunks]
+        self.seen[self.current.get()] = [
+            {"source_file": c.source_file, "page": c.page} for c in chunks
+        ]
         return chunks
 
     async def aclose(self):
@@ -192,10 +197,11 @@ async def run(args) -> None:
 
     async def one(item):
         async with gate:
+            recorder.current.set(item["id"])
             result = await ask(pipeline, item, args.filters == "ui")
             graded = await judge(client, model, item, result["answer"])
         pages = item["evidence_pages"]
-        hit = retrieval_hit(recorder.seen.get(item["question"], []), item["doc"], pages)
+        hit = retrieval_hit(recorder.seen.get(item["id"], []), item["doc"], pages)
         cited = retrieval_hit(result["sources"], item["doc"], pages)
         return {
             "id": item["id"],
