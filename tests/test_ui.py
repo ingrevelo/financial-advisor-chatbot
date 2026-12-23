@@ -649,3 +649,9 @@ def test_footer_note_says_the_text_is_not_investment_advice():
         "Answers come from NASDAQ annual reports. "
         "This information should not be taken as investment advice."
     )
+
+
+def test_css_shows_only_the_last_table_of_the_sources_sidebar():
+    css = (UI_DIR / "public" / "custom.css").read_text(encoding="utf-8")
+
+    assert re.search(r"#side-view-content > :not\(:last-child\)\s*\{\s*display:\s*none", css)
