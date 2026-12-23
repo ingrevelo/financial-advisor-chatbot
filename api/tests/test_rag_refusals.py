@@ -193,3 +193,15 @@ def test_each_refusal_message_is_complete_and_in_the_requested_language(refusal,
 )
 def test_detect_language(text, expected):
     assert detect_language(text) == expected
+
+
+def test_coverage_knows_which_reports_a_company_has():
+    known = Coverage.from_csv(TECH_COMPANIES_CSV, reports={"pega": [2016, 2020]})
+
+    assert known.has_report("PEGA", 2020)
+    assert not known.has_report(" pega ", 2022)
+    assert known.has_report("AAPL", 2022)  # not listed: nothing is known, so no year is ruled out
+
+
+def test_coverage_without_reports_rules_out_no_year(coverage):
+    assert coverage.has_report("PEGA", 2022)
