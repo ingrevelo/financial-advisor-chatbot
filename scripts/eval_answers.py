@@ -3,7 +3,8 @@ Ask the real RAG pipeline every gold question and grade the answers with an LLM 
 
 For each question of tests/eval/all_questions.json it runs `stream_answer` (the same call as
 POST /chat), then asks a stronger model whether the answer matches the verified `expected_answer`.
-It also records whether one of the returned sources is an evidence page of the question.
+It also records two hits per question: `retrieval_hit`, whether the retriever brought an evidence
+page of the question, and `cited_hit`, whether the answer cites one (the sources the API shows).
 
 The judge rubric is the one of docs/poc-parte3/llm_judge.py, so the numbers are comparable with
 the earlier measurements. It needs the index in Postgres and the OpenAI key of the repo `.env`;
@@ -57,9 +58,29 @@ SYSTEM = (
 
 
 def retrieval_hit(sources, doc: str, evidence_pages) -> bool:
-    """True if a returned source is an evidence page of the question's own report."""
+    """True if one of `sources` is an evidence page of the question's own report."""
     pages = set(evidence_pages)
     return any(s["source_file"] == doc and s["page"] in pages for s in sources)
+
+
+class RecordingRetriever:
+    """Wraps a retriever and keeps the chunks it returned for each question.
+
+    The pipeline only sends the cited sources, so this is the way to see what was retrieved.
+    ponytail: keyed by question text, two concurrent questions with the same text share an entry.
+    """
+
+    def __init__(self, retriever):
+        self._retriever = retriever
+        self.seen: dict[str, list[dict]] = {}
+
+    async def retrieve(self, question, filters, keywords=None):
+        chunks = await self._retriever.retrieve(question, filters, keywords)
+        self.seen[question] = [{"source_file": c.source_file, "page": c.page} for c in chunks]
+        return chunks
+
+    async def aclose(self):
+        await self._retriever.aclose()
 
 
 def _accuracy(rows) -> float:
@@ -77,6 +98,7 @@ def summarize(rows) -> dict:
         "verdicts": {v: verdicts.get(v, 0) for v in VERDICTS},
         "judge_accuracy": _accuracy(rows),
         "retrieval_hit_rate": sum(r["retrieval_hit"] for r in rows) / len(rows) if rows else 0.0,
+        "cited_hit_rate": sum(r["cited_hit"] for r in rows) / len(rows) if rows else 0.0,
         "refused": sum(r["answer_type"] != "grounded" for r in rows),
         "by_company": {
             c: {"n": len(rs), "judge_accuracy": _accuracy(rs)} for c, rs in by_company.items()
@@ -161,6 +183,7 @@ async def run(args) -> None:
 
     items = load_questions(args.questions)[: args.limit]
     pipeline = build_pipeline(get_settings())
+    recorder = pipeline._retriever = RecordingRetriever(pipeline._retriever)
     client = openai.AsyncOpenAI(api_key=get_settings().openai_api_key)
     model = await pick_judge(client)
     print(f"judge model: {model}; {len(items)} questions; filters: {args.filters}")
@@ -171,7 +194,9 @@ async def run(args) -> None:
         async with gate:
             result = await ask(pipeline, item, args.filters == "ui")
             graded = await judge(client, model, item, result["answer"])
-        hit = retrieval_hit(result["sources"], item["doc"], item["evidence_pages"])
+        pages = item["evidence_pages"]
+        hit = retrieval_hit(recorder.seen.get(item["question"], []), item["doc"], pages)
+        cited = retrieval_hit(result["sources"], item["doc"], pages)
         return {
             "id": item["id"],
             "company": item["ticker"],
@@ -180,6 +205,7 @@ async def run(args) -> None:
             "answer": result["answer"],
             "answer_type": result["answer_type"],
             "retrieval_hit": hit,
+            "cited_hit": cited,
             **graded,
         }
 
@@ -190,7 +216,7 @@ async def run(args) -> None:
         await client.close()
 
     for r in rows:
-        print(f"  {r['id']:14s} hit={int(r['retrieval_hit'])} {r['answer_type']:9s} -> {r['judge_verdict']}")
+        print(f"  {r['id']:14s} hit={int(r['retrieval_hit'])} cited={int(r['cited_hit'])} {r['answer_type']:9s} -> {r['judge_verdict']}")
     summary = {"judge_model": model, "filters": args.filters, **summarize(rows)}
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(
