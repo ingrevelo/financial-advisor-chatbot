@@ -23,6 +23,7 @@ from app.rag.answer import AnswerPipeline
 from app.rag.conformance import collect_events, validate_event_stream
 from app.rag.coverage import Coverage
 from app.rag.mentions import CompanyDirectory
+from app.rag.prompt import SCOPE_CHECK_PROMPT
 from app.rag.refusals import (
     COMPANY_NOT_NAMED_EN,
     COMPANY_NOT_NAMED_ES,
@@ -294,6 +295,27 @@ def test_an_off_topic_question_without_a_company_stays_out_of_scope():
     assert retriever.calls == []
     assert "[1]" not in model.calls[0][-1].content  # no passages are sent
     assert model.sent == 1  # only the header is read
+    assert model.stream_closed
+
+
+def test_the_scope_check_has_its_own_prompt_and_sends_no_context():
+    # The answer prompt, read with no passages, refused valid questions about a report.
+    model = FakeModel("ANSWER_TYPE: not_found")
+
+    answer(resolving_pipeline(FakeRetriever([chunk()]), model), "Where is headquarters moving to?")
+
+    [messages] = model.calls
+    assert messages[0].content == SCOPE_CHECK_PROMPT
+    assert messages[-1].content == "<question>\nWhere is headquarters moving to?\n</question>"
+
+
+def test_a_one_line_out_of_scope_reply_is_refused():
+    # The scope check replies with the header alone: no line break ends it.
+    model = FakeModel("ANSWER_TYPE: out", "_of_scope")
+
+    events = answer(resolving_pipeline(FakeRetriever([chunk()]), model), "Tell me a joke.")
+
+    assert events[-1] == Done(answer_type="out_of_scope")
     assert model.stream_closed
 
 
