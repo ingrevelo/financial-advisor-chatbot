@@ -134,12 +134,21 @@ and searches nothing. The rules:
   earlier question of the conversation.
 - Two or more companies in the question are a comparison: it is searched
   without a company filter, as before.
-- Before asking, the model reads the question with no passages, and only the
-  header of its reply is used. An off-topic request or one for investment advice
-  ("tell me a joke", "which stock should I buy") stays `out_of_scope`. Any other
-  reply becomes the question about the company. Nothing is searched either way.
-  A company outside the list ("JPMorgan's 2021 revenues") gets the question
-  too: the prompt skips the "company not covered" check when it has no passages.
+- Before asking, the model sorts the question with a prompt of its own,
+  `SCOPE_CHECK_PROMPT`, and no passages. The reply is one header line. An
+  off-topic request or one for investment advice ("tell me a joke", "which stock
+  should I buy") stays `out_of_scope`. Any other reply becomes the question
+  about the company. Nothing is searched either way.
+- The check first used the answer prompt. Read with no passages, that prompt
+  declared valid report questions out of scope ("Where is headquarters going to
+  be moved to?"). Measured on 2026-12-23, five runs per question: of the 17 gold
+  questions that name no company, 4 were `out_of_scope` every time and 4 more
+  some of the time. With `SCOPE_CHECK_PROMPT` all 17 got the question about the
+  company in the five runs, and the 12 off-topic and advice questions of
+  `adversarial_questions.json` that reach the check stayed `out_of_scope`.
+- A company outside the list is not recognized by name, so the model decides:
+  of the 7 in `adversarial_questions.json`, 5 were `out_of_scope` ("JPMorgan's
+  2021 revenues") and 2 got the question about the company (Netflix, Oracle).
 - It asks once. If the next message still names no covered company, the search
   runs over every report, as before.
 - A short reply ("Pegasystems", "for Pega in 2020") is joined to the question

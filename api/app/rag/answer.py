@@ -38,7 +38,12 @@ from app.rag.contract import (
 )
 from app.rag.coverage import Coverage
 from app.rag.mentions import CompanyDirectory, names_a_company, resolve_filters
-from app.rag.prompt import AnswerStreamParser, PromptMessage, build_messages
+from app.rag.prompt import (
+    AnswerStreamParser,
+    PromptMessage,
+    build_messages,
+    build_scope_check_messages,
+)
 from app.rag.refusals import (
     COMPANY_NOT_NAMED_TEXTS,
     Refusal,
@@ -171,12 +176,14 @@ class AnswerPipeline:
     ) -> Refusal:
         """What to reply to a question that names no company: out of scope, or which company.
 
-        The model reads the question with no passages and nothing is searched. An off-topic
-        request or one for investment advice ("tell me a joke", "which stock should I buy")
-        stays `out_of_scope`, as before. Anything else may be about a report, so the
-        assistant asks for the company. Only the header of the reply is read.
+        The model sorts the question with the scope-check prompt and nothing is searched. An
+        off-topic request or one for investment advice ("tell me a joke", "which stock should I
+        buy") stays `out_of_scope`. Anything else may be about a report, so the assistant asks
+        for the company. Only the header of the reply is read.
         """
-        messages = build_messages(question, history, (), max_history_turns=self._max_history_turns)
+        messages = build_scope_check_messages(
+            question, history, max_history_turns=self._max_history_turns
+        )
         parser = AnswerStreamParser()
         pieces = self._model.stream(messages)
         try:
@@ -184,6 +191,8 @@ class AnswerPipeline:
                 parser.feed(piece)
                 if parser.header_found:
                     break
+            else:
+                parser.finish()  # the reply is one line: its header ends with the stream
         finally:
             await pieces.aclose()
         if parser.answer_type == "out_of_scope":
