@@ -13,7 +13,7 @@ import pytest
 
 from app.rag import ConversationTurn, RetrievalFilters
 from app.rag.coverage import Coverage
-from app.rag.mentions import CompanyDirectory, resolve_filters
+from app.rag.mentions import CompanyDirectory, names_a_company, resolve_filters
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 TECH_COMPANIES_CSV = REPO_ROOT / "scripts" / "tech_companies.csv"
@@ -113,6 +113,31 @@ def test_common_words_are_not_companies(directory, text):
 
 def test_a_ticker_in_capitals_counts_even_when_it_is_a_word(directory):
     assert directory.find_tickers("What was TEAM revenue?") == ("TEAM",)
+
+
+def test_cisco_is_found_without_the_rest_of_its_name(directory):
+    assert directory.find_tickers("What was Cisco's total revenue in fiscal 2020?") == ("CSCO",)
+
+
+# ---- names_a_company --------------------------------------------------------
+
+
+def test_a_question_names_a_company_with_one_or_with_several(directory):
+    assert names_a_company("Pega revenue?", (), directory)
+    assert names_a_company("Apple vs Microsoft", (), directory)
+
+
+def test_a_company_of_an_earlier_question_counts(directory):
+    history = [turn("Apple vs Microsoft"), turn("And the margins?")]
+
+    assert names_a_company("And the cash?", history, directory)
+
+
+def test_no_company_in_the_question_or_the_conversation(directory):
+    history = [turn("What are the risk factors?", "Apple lists several [1].")]
+
+    # Only the user's questions are read, never the answers.
+    assert not names_a_company("How much cash sits outside the US?", history, directory)
 
 
 # ---- resolve_filters: the question ------------------------------------------

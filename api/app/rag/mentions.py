@@ -53,6 +53,7 @@ _LEGAL_WORDS = frozenset(
 # What people call a company when it is not the start of its legal name, by ticker.
 _NAME_ALIASES: dict[str, tuple[str, ...]] = {
     "AMZN": ("amazon",),
+    "CSCO": ("cisco",),
     "FB": ("facebook", "meta"),
     "ZM": ("zoom",),
     "TTWO": ("take two",),
@@ -252,6 +253,20 @@ def _last_year_of_a_range(
     if coverage is not None and not coverage.covers_year(end):
         return None
     return end
+
+
+def names_a_company(
+    question: str, history: Sequence[ConversationTurn], directory: CompanyDirectory
+) -> bool:
+    """Whether the question, or any earlier question of the conversation, names a company.
+
+    It is true for two or more companies too: `resolve_filters` sets no company filter for a
+    comparison, but the question still says which reports it is about.
+    """
+    return any(
+        directory.find_tickers(text)
+        for text in (question, *(turn.question for turn in history))
+    )
 
 
 def _latest_year_of_one_report(years: Sequence[int]) -> int | None:
