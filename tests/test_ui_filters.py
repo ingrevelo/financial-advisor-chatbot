@@ -146,3 +146,64 @@ def test_a_question_is_sent_with_the_selected_company(chat, monkeypatch, demo_mo
     asyncio.run(app.on_message(message))
 
     assert seen == ([expected] if expected else [])
+
+
+# The headcount question names no company: only its card says which report it is about.
+HEADCOUNT = next(e for e in app.mock_api.EXAMPLES if e.ticker == "PEGA")
+CARD_COMPANIES = [*COMPANIES, {"ticker": "PEGA", "company": "Pegasystems Inc.", "years": [2019, 2020]}]
+
+
+def test_the_pickers_can_show_a_selection():
+    company, year = app.filter_pickers(COMPANIES, {"ticker": "NTAP", "year": 2021})
+
+    assert [o.id for o in company.options if o.default] == ["NTAP"]
+    assert [o.id for o in year.options if o.default] == ["2021"]
+
+
+def test_a_selection_the_list_does_not_have_leaves_the_pickers_on_all():
+    company, year = app.filter_pickers(COMPANIES, {"ticker": "TSLA", "year": 1999})
+
+    assert [o.id for o in company.options if o.default] == ["all"]
+    assert [o.id for o in year.options if o.default] == ["all"]
+
+
+def test_every_starter_card_is_marked_as_an_example():
+    cards = asyncio.run(app.set_starters())
+
+    assert [(c.message, c.command) for c in cards] == [
+        (question, app.EXAMPLE_COMMAND) for question in app.mock_api.EXAMPLE_QUESTIONS
+    ]
+
+
+@pytest.mark.parametrize(
+    "command, sent, picked",
+    [
+        # a card: its company and year win over whatever the pickers had
+        (app.EXAMPLE_COMMAND, {"ticker": "PEGA", "year": 2020}, [("PEGA", "2020")]),
+        # the same words typed by hand: the pickers decide
+        (None, {"ticker": "AAPL"}, []),
+    ],
+)
+def test_a_starter_card_applies_its_company_and_year(chat, monkeypatch, command, sent, picked):  # noqa: F811
+    chat.session["demo_mode"] = False
+    seen, shown = [], []
+
+    def ask_stream(question, session_id, api_url, token=None, **filters):
+        seen.append(filters)
+        return ScriptedStream(words("ok"))
+
+    async def get_companies(api_url):
+        return CARD_COMPANIES
+
+    async def set_modes(modes):
+        shown.append(tuple(o.id for mode in modes for o in mode.options if o.default))
+
+    monkeypatch.setattr(api_client, "get_companies", get_companies)
+    monkeypatch.setattr(app.api_client, "ask_stream", ask_stream)
+    monkeypatch.setattr(app.cl, "context", SimpleNamespace(emitter=SimpleNamespace(set_modes=set_modes)))
+    message = SimpleNamespace(content=HEADCOUNT.question, modes={"company": "AAPL", "year": "all"}, command=command)
+
+    asyncio.run(app.on_message(message))
+
+    assert seen == [sent]
+    assert shown == picked
