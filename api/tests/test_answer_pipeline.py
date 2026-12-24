@@ -276,8 +276,8 @@ def test_a_question_without_a_company_asks_which_one_and_searches_nothing():
     events = answer(subject, "How much cash balance sits outside the US?")
 
     assert events == [
-        Sources(sources=()),
         Token(text=COMPANY_NOT_NAMED_EN),
+        Sources(sources=()),
         Done(answer_type="not_found"),
     ]
     assert retriever.calls == []
