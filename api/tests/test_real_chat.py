@@ -124,7 +124,7 @@ def test_a_grounded_question_streams_the_answer_with_its_source(fake_index):
 
     assert response.status_code == 200
     events = events_of(response)
-    assert events[0] == (
+    assert events[-2] == (
         "sources",
         [{"company": "NetApp, Inc.", "ticker": "NTAP", "year": 2022, "page": 30,
           "source_file": "NASDAQ_NTAP_2022.pdf", "score": 0.9}],
@@ -150,7 +150,7 @@ def test_an_off_topic_question_is_refused_without_sources(fake_index):
 
 def test_a_downgraded_answer_has_no_sources_in_chat_sync(fake_index):
     # The second citation points to no passage: the answer ends as not_found
-    # after the sources were sent, and the consumer must discard them (I4).
+    # and its sources are empty.
     reply_with("ANSWER_TYPE: grounded\n\nRevenue [1]. Margin [9].")
 
     with TestClient(app) as client:
@@ -166,8 +166,8 @@ def test_an_uncited_answer_is_replaced_in_chat(fake_index):
         response = ask(client, "/chat", "What were NetApp's net revenues?")
 
     assert events_of(response) == [
-        ("sources", []),
         ("token", {"text": NOT_FOUND_EN}),
+        ("sources", []),
         ("done", {"answer_type": "not_found"}),
     ]
 
