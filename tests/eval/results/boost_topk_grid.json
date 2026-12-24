@@ -1,0 +1,3324 @@
+{
+ "measured": "2026-12-23",
+ "index": {
+  "chunks": 54007,
+  "reports": 203
+ },
+ "judge_model": "gpt-6-sol",
+ "n_questions": 65,
+ "note": "scripts/eval_answers.py with TABLE_BOOST_ENABLED and TOP_K set in the environment.",
+ "runs": [
+  {
+   "filters": "none",
+   "table_boost_enabled": false,
+   "top_k": 5,
+   "run": 1,
+   "verdicts": {
+    "correct": 41,
+    "partially_correct": 4,
+    "incorrect": 1,
+    "over_refusal": 19
+   },
+   "judge_accuracy": 0.6615,
+   "retrieval_hit_rate": 0.6923,
+   "questions": {
+    "aapl_2022_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q3": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q4": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q5": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q6": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q7": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q8": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q9": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q10": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q11": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q12": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "adbe_2021_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "adbe_2021_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "adbe_2021_q3": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q2": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "csco_2020_q3": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q4": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "csco_2020_q5": {
+     "verdict": "partially_correct",
+     "hit": true
+    },
+    "csco_2020_q6": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q7": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "csco_2020_q8": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q9": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q10": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "intc_2021_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "intc_2021_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "intc_2021_q3": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "intc_2021_q4": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q3": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "msft_2021_q4": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q5": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q6": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "msft_2021_q7": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q8": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "msft_2021_q9": {
+     "verdict": "incorrect",
+     "hit": false
+    },
+    "msft_2021_q10": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q11": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q12": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "ntap_2022_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "ntap_2022_q2": {
+     "verdict": "partially_correct",
+     "hit": true
+    },
+    "ntap_2022_q3": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "ntap_2022_q4": {
+     "verdict": "partially_correct",
+     "hit": true
+    },
+    "ntap_2022_q5": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "ntap_2022_q6": {
+     "verdict": "partially_correct",
+     "hit": true
+    },
+    "ntap_2022_q7": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "ntap_2022_q8": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "ntap_2022_q9": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "ntap_2022_q10": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "nvda_2021_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "nvda_2021_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "nvda_2021_q3": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "pega_2020_q1": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "pega_2020_q2": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "pega_2020_q3": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "pega_2020_q4": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "pega_2020_q5": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "pega_2020_q6": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "pega_2020_q7": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "pega_2020_q8": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "qcom_2021_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "qcom_2021_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "qcom_2021_q3": {
+     "verdict": "correct",
+     "hit": true
+    }
+   }
+  },
+  {
+   "filters": "none",
+   "table_boost_enabled": false,
+   "top_k": 8,
+   "run": 1,
+   "verdicts": {
+    "correct": 39,
+    "partially_correct": 6,
+    "incorrect": 1,
+    "over_refusal": 19
+   },
+   "judge_accuracy": 0.6462,
+   "retrieval_hit_rate": 0.7077,
+   "questions": {
+    "aapl_2022_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q3": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q4": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q5": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q6": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q7": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q8": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q9": {
+     "verdict": "partially_correct",
+     "hit": true
+    },
+    "aapl_2022_q10": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q11": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q12": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "adbe_2021_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "adbe_2021_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "adbe_2021_q3": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q2": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "csco_2020_q3": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q4": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "csco_2020_q5": {
+     "verdict": "partially_correct",
+     "hit": true
+    },
+    "csco_2020_q6": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q7": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "csco_2020_q8": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q9": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q10": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "intc_2021_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "intc_2021_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "intc_2021_q3": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "intc_2021_q4": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q3": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "msft_2021_q4": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q5": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q6": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "msft_2021_q7": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q8": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "msft_2021_q9": {
+     "verdict": "incorrect",
+     "hit": true
+    },
+    "msft_2021_q10": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q11": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q12": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "ntap_2022_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "ntap_2022_q2": {
+     "verdict": "partially_correct",
+     "hit": true
+    },
+    "ntap_2022_q3": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "ntap_2022_q4": {
+     "verdict": "partially_correct",
+     "hit": true
+    },
+    "ntap_2022_q5": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "ntap_2022_q6": {
+     "verdict": "partially_correct",
+     "hit": true
+    },
+    "ntap_2022_q7": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "ntap_2022_q8": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "ntap_2022_q9": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "ntap_2022_q10": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "nvda_2021_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "nvda_2021_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "nvda_2021_q3": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "pega_2020_q1": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "pega_2020_q2": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "pega_2020_q3": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "pega_2020_q4": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "pega_2020_q5": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "pega_2020_q6": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "pega_2020_q7": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "pega_2020_q8": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "qcom_2021_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "qcom_2021_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "qcom_2021_q3": {
+     "verdict": "partially_correct",
+     "hit": true
+    }
+   }
+  },
+  {
+   "filters": "none",
+   "table_boost_enabled": true,
+   "top_k": 5,
+   "run": 1,
+   "verdicts": {
+    "correct": 40,
+    "partially_correct": 3,
+    "incorrect": 2,
+    "over_refusal": 20
+   },
+   "judge_accuracy": 0.6385,
+   "retrieval_hit_rate": 0.6769,
+   "questions": {
+    "aapl_2022_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q3": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q4": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q5": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q6": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q7": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q8": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q9": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q10": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q11": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q12": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "adbe_2021_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "adbe_2021_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "adbe_2021_q3": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q2": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "csco_2020_q3": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q4": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "csco_2020_q5": {
+     "verdict": "partially_correct",
+     "hit": true
+    },
+    "csco_2020_q6": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q7": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "csco_2020_q8": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q9": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q10": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "intc_2021_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "intc_2021_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "intc_2021_q3": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "intc_2021_q4": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q3": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "msft_2021_q4": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q5": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q6": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "msft_2021_q7": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q8": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "msft_2021_q9": {
+     "verdict": "incorrect",
+     "hit": false
+    },
+    "msft_2021_q10": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q11": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q12": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "ntap_2022_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "ntap_2022_q2": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "ntap_2022_q3": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "ntap_2022_q4": {
+     "verdict": "incorrect",
+     "hit": true
+    },
+    "ntap_2022_q5": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "ntap_2022_q6": {
+     "verdict": "partially_correct",
+     "hit": true
+    },
+    "ntap_2022_q7": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "ntap_2022_q8": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "ntap_2022_q9": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "ntap_2022_q10": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "nvda_2021_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "nvda_2021_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "nvda_2021_q3": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "pega_2020_q1": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "pega_2020_q2": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "pega_2020_q3": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "pega_2020_q4": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "pega_2020_q5": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "pega_2020_q6": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "pega_2020_q7": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "pega_2020_q8": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "qcom_2021_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "qcom_2021_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "qcom_2021_q3": {
+     "verdict": "partially_correct",
+     "hit": true
+    }
+   }
+  },
+  {
+   "filters": "none",
+   "table_boost_enabled": true,
+   "top_k": 8,
+   "run": 1,
+   "verdicts": {
+    "correct": 39,
+    "partially_correct": 5,
+    "incorrect": 2,
+    "over_refusal": 19
+   },
+   "judge_accuracy": 0.6385,
+   "retrieval_hit_rate": 0.7077,
+   "questions": {
+    "aapl_2022_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q3": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q4": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q5": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q6": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q7": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q8": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q9": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q10": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q11": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q12": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "adbe_2021_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "adbe_2021_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "adbe_2021_q3": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q2": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "csco_2020_q3": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q4": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "csco_2020_q5": {
+     "verdict": "partially_correct",
+     "hit": true
+    },
+    "csco_2020_q6": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q7": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "csco_2020_q8": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q9": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q10": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "intc_2021_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "intc_2021_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "intc_2021_q3": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "intc_2021_q4": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q3": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "msft_2021_q4": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q5": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q6": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "msft_2021_q7": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q8": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "msft_2021_q9": {
+     "verdict": "incorrect",
+     "hit": true
+    },
+    "msft_2021_q10": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q11": {
+     "verdict": "partially_correct",
+     "hit": true
+    },
+    "msft_2021_q12": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "ntap_2022_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "ntap_2022_q2": {
+     "verdict": "partially_correct",
+     "hit": true
+    },
+    "ntap_2022_q3": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "ntap_2022_q4": {
+     "verdict": "incorrect",
+     "hit": true
+    },
+    "ntap_2022_q5": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "ntap_2022_q6": {
+     "verdict": "partially_correct",
+     "hit": true
+    },
+    "ntap_2022_q7": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "ntap_2022_q8": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "ntap_2022_q9": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "ntap_2022_q10": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "nvda_2021_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "nvda_2021_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "nvda_2021_q3": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "pega_2020_q1": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "pega_2020_q2": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "pega_2020_q3": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "pega_2020_q4": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "pega_2020_q5": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "pega_2020_q6": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "pega_2020_q7": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "pega_2020_q8": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "qcom_2021_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "qcom_2021_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "qcom_2021_q3": {
+     "verdict": "partially_correct",
+     "hit": true
+    }
+   }
+  },
+  {
+   "filters": "ui",
+   "table_boost_enabled": false,
+   "top_k": 5,
+   "run": 1,
+   "verdicts": {
+    "correct": 56,
+    "partially_correct": 4,
+    "incorrect": 2,
+    "over_refusal": 3
+   },
+   "judge_accuracy": 0.8923,
+   "retrieval_hit_rate": 0.9077,
+   "questions": {
+    "aapl_2022_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q3": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q4": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q5": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q6": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q7": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q8": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q9": {
+     "verdict": "partially_correct",
+     "hit": true
+    },
+    "aapl_2022_q10": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q11": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q12": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "adbe_2021_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "adbe_2021_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "adbe_2021_q3": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q3": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q4": {
+     "verdict": "correct",
+     "hit": false
+    },
+    "csco_2020_q5": {
+     "verdict": "partially_correct",
+     "hit": true
+    },
+    "csco_2020_q6": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q7": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q8": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q9": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q10": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "intc_2021_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "intc_2021_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "intc_2021_q3": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "intc_2021_q4": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q3": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q4": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q5": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q6": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q7": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q8": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "msft_2021_q9": {
+     "verdict": "incorrect",
+     "hit": false
+    },
+    "msft_2021_q10": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q11": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q12": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "ntap_2022_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "ntap_2022_q2": {
+     "verdict": "partially_correct",
+     "hit": true
+    },
+    "ntap_2022_q3": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "ntap_2022_q4": {
+     "verdict": "incorrect",
+     "hit": true
+    },
+    "ntap_2022_q5": {
+     "verdict": "correct",
+     "hit": false
+    },
+    "ntap_2022_q6": {
+     "verdict": "partially_correct",
+     "hit": true
+    },
+    "ntap_2022_q7": {
+     "verdict": "correct",
+     "hit": false
+    },
+    "ntap_2022_q8": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "ntap_2022_q9": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "ntap_2022_q10": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "nvda_2021_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "nvda_2021_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "nvda_2021_q3": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "pega_2020_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "pega_2020_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "pega_2020_q3": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "pega_2020_q4": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "pega_2020_q5": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "pega_2020_q6": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "pega_2020_q7": {
+     "verdict": "over_refusal",
+     "hit": true
+    },
+    "pega_2020_q8": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "qcom_2021_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "qcom_2021_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "qcom_2021_q3": {
+     "verdict": "correct",
+     "hit": true
+    }
+   }
+  },
+  {
+   "filters": "ui",
+   "table_boost_enabled": false,
+   "top_k": 5,
+   "run": 2,
+   "verdicts": {
+    "correct": 57,
+    "partially_correct": 2,
+    "incorrect": 3,
+    "over_refusal": 3
+   },
+   "judge_accuracy": 0.8923,
+   "retrieval_hit_rate": 0.9077,
+   "questions": {
+    "aapl_2022_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q3": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q4": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q5": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q6": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q7": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q8": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q9": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q10": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q11": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q12": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "adbe_2021_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "adbe_2021_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "adbe_2021_q3": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q3": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q4": {
+     "verdict": "correct",
+     "hit": false
+    },
+    "csco_2020_q5": {
+     "verdict": "partially_correct",
+     "hit": true
+    },
+    "csco_2020_q6": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q7": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q8": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q9": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q10": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "intc_2021_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "intc_2021_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "intc_2021_q3": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "intc_2021_q4": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q3": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q4": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q5": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q6": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q7": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q8": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "msft_2021_q9": {
+     "verdict": "incorrect",
+     "hit": false
+    },
+    "msft_2021_q10": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q11": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q12": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "ntap_2022_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "ntap_2022_q2": {
+     "verdict": "partially_correct",
+     "hit": true
+    },
+    "ntap_2022_q3": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "ntap_2022_q4": {
+     "verdict": "incorrect",
+     "hit": true
+    },
+    "ntap_2022_q5": {
+     "verdict": "correct",
+     "hit": false
+    },
+    "ntap_2022_q6": {
+     "verdict": "incorrect",
+     "hit": true
+    },
+    "ntap_2022_q7": {
+     "verdict": "correct",
+     "hit": false
+    },
+    "ntap_2022_q8": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "ntap_2022_q9": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "ntap_2022_q10": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "nvda_2021_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "nvda_2021_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "nvda_2021_q3": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "pega_2020_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "pega_2020_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "pega_2020_q3": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "pega_2020_q4": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "pega_2020_q5": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "pega_2020_q6": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "pega_2020_q7": {
+     "verdict": "over_refusal",
+     "hit": true
+    },
+    "pega_2020_q8": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "qcom_2021_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "qcom_2021_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "qcom_2021_q3": {
+     "verdict": "correct",
+     "hit": true
+    }
+   }
+  },
+  {
+   "filters": "ui",
+   "table_boost_enabled": false,
+   "top_k": 8,
+   "run": 1,
+   "verdicts": {
+    "correct": 55,
+    "partially_correct": 5,
+    "incorrect": 2,
+    "over_refusal": 3
+   },
+   "judge_accuracy": 0.8846,
+   "retrieval_hit_rate": 0.9385,
+   "questions": {
+    "aapl_2022_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q3": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q4": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q5": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q6": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q7": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q8": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q9": {
+     "verdict": "partially_correct",
+     "hit": true
+    },
+    "aapl_2022_q10": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q11": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q12": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "adbe_2021_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "adbe_2021_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "adbe_2021_q3": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q3": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q4": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q5": {
+     "verdict": "partially_correct",
+     "hit": true
+    },
+    "csco_2020_q6": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q7": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q8": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q9": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q10": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "intc_2021_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "intc_2021_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "intc_2021_q3": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "intc_2021_q4": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q3": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q4": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q5": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q6": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q7": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q8": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "msft_2021_q9": {
+     "verdict": "incorrect",
+     "hit": true
+    },
+    "msft_2021_q10": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q11": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q12": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "ntap_2022_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "ntap_2022_q2": {
+     "verdict": "partially_correct",
+     "hit": true
+    },
+    "ntap_2022_q3": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "ntap_2022_q4": {
+     "verdict": "incorrect",
+     "hit": true
+    },
+    "ntap_2022_q5": {
+     "verdict": "correct",
+     "hit": false
+    },
+    "ntap_2022_q6": {
+     "verdict": "partially_correct",
+     "hit": true
+    },
+    "ntap_2022_q7": {
+     "verdict": "correct",
+     "hit": false
+    },
+    "ntap_2022_q8": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "ntap_2022_q9": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "ntap_2022_q10": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "nvda_2021_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "nvda_2021_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "nvda_2021_q3": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "pega_2020_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "pega_2020_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "pega_2020_q3": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "pega_2020_q4": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "pega_2020_q5": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "pega_2020_q6": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "pega_2020_q7": {
+     "verdict": "over_refusal",
+     "hit": true
+    },
+    "pega_2020_q8": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "qcom_2021_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "qcom_2021_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "qcom_2021_q3": {
+     "verdict": "partially_correct",
+     "hit": true
+    }
+   }
+  },
+  {
+   "filters": "ui",
+   "table_boost_enabled": false,
+   "top_k": 8,
+   "run": 2,
+   "verdicts": {
+    "correct": 55,
+    "partially_correct": 4,
+    "incorrect": 3,
+    "over_refusal": 3
+   },
+   "judge_accuracy": 0.8769,
+   "retrieval_hit_rate": 0.9385,
+   "questions": {
+    "aapl_2022_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q3": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q4": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q5": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q6": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q7": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q8": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q9": {
+     "verdict": "partially_correct",
+     "hit": true
+    },
+    "aapl_2022_q10": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q11": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q12": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "adbe_2021_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "adbe_2021_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "adbe_2021_q3": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q3": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q4": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q5": {
+     "verdict": "partially_correct",
+     "hit": true
+    },
+    "csco_2020_q6": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q7": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q8": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q9": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q10": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "intc_2021_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "intc_2021_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "intc_2021_q3": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "intc_2021_q4": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q3": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q4": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q5": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q6": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q7": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q8": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "msft_2021_q9": {
+     "verdict": "incorrect",
+     "hit": true
+    },
+    "msft_2021_q10": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q11": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q12": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "ntap_2022_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "ntap_2022_q2": {
+     "verdict": "incorrect",
+     "hit": true
+    },
+    "ntap_2022_q3": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "ntap_2022_q4": {
+     "verdict": "incorrect",
+     "hit": true
+    },
+    "ntap_2022_q5": {
+     "verdict": "correct",
+     "hit": false
+    },
+    "ntap_2022_q6": {
+     "verdict": "partially_correct",
+     "hit": true
+    },
+    "ntap_2022_q7": {
+     "verdict": "correct",
+     "hit": false
+    },
+    "ntap_2022_q8": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "ntap_2022_q9": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "ntap_2022_q10": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "nvda_2021_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "nvda_2021_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "nvda_2021_q3": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "pega_2020_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "pega_2020_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "pega_2020_q3": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "pega_2020_q4": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "pega_2020_q5": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "pega_2020_q6": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "pega_2020_q7": {
+     "verdict": "over_refusal",
+     "hit": true
+    },
+    "pega_2020_q8": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "qcom_2021_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "qcom_2021_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "qcom_2021_q3": {
+     "verdict": "partially_correct",
+     "hit": true
+    }
+   }
+  },
+  {
+   "filters": "ui",
+   "table_boost_enabled": true,
+   "top_k": 5,
+   "run": 1,
+   "verdicts": {
+    "correct": 55,
+    "partially_correct": 5,
+    "incorrect": 2,
+    "over_refusal": 3
+   },
+   "judge_accuracy": 0.8846,
+   "retrieval_hit_rate": 0.9077,
+   "questions": {
+    "aapl_2022_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q3": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q4": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q5": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q6": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q7": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q8": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q9": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q10": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q11": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q12": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "adbe_2021_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "adbe_2021_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "adbe_2021_q3": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q3": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q4": {
+     "verdict": "correct",
+     "hit": false
+    },
+    "csco_2020_q5": {
+     "verdict": "partially_correct",
+     "hit": true
+    },
+    "csco_2020_q6": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q7": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q8": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q9": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q10": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "intc_2021_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "intc_2021_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "intc_2021_q3": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "intc_2021_q4": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q3": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q4": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q5": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q6": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q7": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q8": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "msft_2021_q9": {
+     "verdict": "incorrect",
+     "hit": false
+    },
+    "msft_2021_q10": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q11": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q12": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "ntap_2022_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "ntap_2022_q2": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "ntap_2022_q3": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "ntap_2022_q4": {
+     "verdict": "incorrect",
+     "hit": true
+    },
+    "ntap_2022_q5": {
+     "verdict": "partially_correct",
+     "hit": true
+    },
+    "ntap_2022_q6": {
+     "verdict": "partially_correct",
+     "hit": true
+    },
+    "ntap_2022_q7": {
+     "verdict": "correct",
+     "hit": false
+    },
+    "ntap_2022_q8": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "ntap_2022_q9": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "ntap_2022_q10": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "nvda_2021_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "nvda_2021_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "nvda_2021_q3": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "pega_2020_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "pega_2020_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "pega_2020_q3": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "pega_2020_q4": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "pega_2020_q5": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "pega_2020_q6": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "pega_2020_q7": {
+     "verdict": "partially_correct",
+     "hit": true
+    },
+    "pega_2020_q8": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "qcom_2021_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "qcom_2021_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "qcom_2021_q3": {
+     "verdict": "partially_correct",
+     "hit": true
+    }
+   }
+  },
+  {
+   "filters": "ui",
+   "table_boost_enabled": true,
+   "top_k": 5,
+   "run": 2,
+   "verdicts": {
+    "correct": 55,
+    "partially_correct": 4,
+    "incorrect": 2,
+    "over_refusal": 4
+   },
+   "judge_accuracy": 0.8769,
+   "retrieval_hit_rate": 0.9077,
+   "questions": {
+    "aapl_2022_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q3": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q4": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q5": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q6": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q7": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q8": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q9": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q10": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q11": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q12": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "adbe_2021_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "adbe_2021_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "adbe_2021_q3": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q3": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q4": {
+     "verdict": "correct",
+     "hit": false
+    },
+    "csco_2020_q5": {
+     "verdict": "partially_correct",
+     "hit": true
+    },
+    "csco_2020_q6": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q7": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q8": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q9": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q10": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "intc_2021_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "intc_2021_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "intc_2021_q3": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "intc_2021_q4": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q3": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q4": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q5": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q6": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q7": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q8": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "msft_2021_q9": {
+     "verdict": "incorrect",
+     "hit": false
+    },
+    "msft_2021_q10": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q11": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q12": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "ntap_2022_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "ntap_2022_q2": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "ntap_2022_q3": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "ntap_2022_q4": {
+     "verdict": "incorrect",
+     "hit": true
+    },
+    "ntap_2022_q5": {
+     "verdict": "partially_correct",
+     "hit": true
+    },
+    "ntap_2022_q6": {
+     "verdict": "partially_correct",
+     "hit": true
+    },
+    "ntap_2022_q7": {
+     "verdict": "correct",
+     "hit": false
+    },
+    "ntap_2022_q8": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "ntap_2022_q9": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "ntap_2022_q10": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "nvda_2021_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "nvda_2021_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "nvda_2021_q3": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "pega_2020_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "pega_2020_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "pega_2020_q3": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "pega_2020_q4": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "pega_2020_q5": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "pega_2020_q6": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "pega_2020_q7": {
+     "verdict": "over_refusal",
+     "hit": true
+    },
+    "pega_2020_q8": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "qcom_2021_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "qcom_2021_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "qcom_2021_q3": {
+     "verdict": "partially_correct",
+     "hit": true
+    }
+   }
+  },
+  {
+   "filters": "ui",
+   "table_boost_enabled": true,
+   "top_k": 8,
+   "run": 1,
+   "verdicts": {
+    "correct": 55,
+    "partially_correct": 5,
+    "incorrect": 2,
+    "over_refusal": 3
+   },
+   "judge_accuracy": 0.8846,
+   "retrieval_hit_rate": 0.9538,
+   "questions": {
+    "aapl_2022_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q3": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q4": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q5": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q6": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q7": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q8": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q9": {
+     "verdict": "partially_correct",
+     "hit": true
+    },
+    "aapl_2022_q10": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q11": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q12": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "adbe_2021_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "adbe_2021_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "adbe_2021_q3": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q3": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q4": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q5": {
+     "verdict": "partially_correct",
+     "hit": true
+    },
+    "csco_2020_q6": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q7": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q8": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q9": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q10": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "intc_2021_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "intc_2021_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "intc_2021_q3": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "intc_2021_q4": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q3": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q4": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q5": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q6": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q7": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q8": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "msft_2021_q9": {
+     "verdict": "incorrect",
+     "hit": true
+    },
+    "msft_2021_q10": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q11": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q12": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "ntap_2022_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "ntap_2022_q2": {
+     "verdict": "partially_correct",
+     "hit": true
+    },
+    "ntap_2022_q3": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "ntap_2022_q4": {
+     "verdict": "incorrect",
+     "hit": true
+    },
+    "ntap_2022_q5": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "ntap_2022_q6": {
+     "verdict": "partially_correct",
+     "hit": true
+    },
+    "ntap_2022_q7": {
+     "verdict": "correct",
+     "hit": false
+    },
+    "ntap_2022_q8": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "ntap_2022_q9": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "ntap_2022_q10": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "nvda_2021_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "nvda_2021_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "nvda_2021_q3": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "pega_2020_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "pega_2020_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "pega_2020_q3": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "pega_2020_q4": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "pega_2020_q5": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "pega_2020_q6": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "pega_2020_q7": {
+     "verdict": "over_refusal",
+     "hit": true
+    },
+    "pega_2020_q8": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "qcom_2021_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "qcom_2021_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "qcom_2021_q3": {
+     "verdict": "partially_correct",
+     "hit": true
+    }
+   }
+  },
+  {
+   "filters": "ui",
+   "table_boost_enabled": true,
+   "top_k": 8,
+   "run": 2,
+   "verdicts": {
+    "correct": 56,
+    "partially_correct": 4,
+    "incorrect": 2,
+    "over_refusal": 3
+   },
+   "judge_accuracy": 0.8923,
+   "retrieval_hit_rate": 0.9538,
+   "questions": {
+    "aapl_2022_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q3": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q4": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q5": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q6": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q7": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q8": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q9": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q10": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q11": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "aapl_2022_q12": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "adbe_2021_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "adbe_2021_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "adbe_2021_q3": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q3": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q4": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q5": {
+     "verdict": "partially_correct",
+     "hit": true
+    },
+    "csco_2020_q6": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q7": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q8": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q9": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "csco_2020_q10": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "intc_2021_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "intc_2021_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "intc_2021_q3": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "intc_2021_q4": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q3": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q4": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q5": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q6": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q7": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q8": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "msft_2021_q9": {
+     "verdict": "incorrect",
+     "hit": true
+    },
+    "msft_2021_q10": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q11": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "msft_2021_q12": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "ntap_2022_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "ntap_2022_q2": {
+     "verdict": "incorrect",
+     "hit": true
+    },
+    "ntap_2022_q3": {
+     "verdict": "over_refusal",
+     "hit": false
+    },
+    "ntap_2022_q4": {
+     "verdict": "partially_correct",
+     "hit": true
+    },
+    "ntap_2022_q5": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "ntap_2022_q6": {
+     "verdict": "partially_correct",
+     "hit": true
+    },
+    "ntap_2022_q7": {
+     "verdict": "correct",
+     "hit": false
+    },
+    "ntap_2022_q8": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "ntap_2022_q9": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "ntap_2022_q10": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "nvda_2021_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "nvda_2021_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "nvda_2021_q3": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "pega_2020_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "pega_2020_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "pega_2020_q3": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "pega_2020_q4": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "pega_2020_q5": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "pega_2020_q6": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "pega_2020_q7": {
+     "verdict": "over_refusal",
+     "hit": true
+    },
+    "pega_2020_q8": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "qcom_2021_q1": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "qcom_2021_q2": {
+     "verdict": "correct",
+     "hit": true
+    },
+    "qcom_2021_q3": {
+     "verdict": "partially_correct",
+     "hit": true
+    }
+   }
+  }
+ ]
+}

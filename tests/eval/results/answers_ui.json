@@ -4,18 +4,18 @@
     "filters": "ui",
     "n_questions": 65,
     "verdicts": {
-      "correct": 55,
-      "partially_correct": 5,
+      "correct": 57,
+      "partially_correct": 3,
       "incorrect": 2,
       "over_refusal": 3
     },
-    "judge_accuracy": 0.8846153846153846,
-    "retrieval_hit_rate": 0.8923076923076924,
+    "judge_accuracy": 0.9,
+    "retrieval_hit_rate": 0.9076923076923077,
     "refused": 2,
     "by_company": {
       "AAPL": {
         "n": 12,
-        "judge_accuracy": 0.9583333333333334
+        "judge_accuracy": 1.0
       },
       "ADBE": {
         "n": 3,
@@ -23,7 +23,7 @@
       },
       "CSCO": {
         "n": 10,
-        "judge_accuracy": 1.0
+        "judge_accuracy": 0.95
       },
       "INTC": {
         "n": 4,
@@ -31,11 +31,11 @@
       },
       "MSFT": {
         "n": 12,
-        "judge_accuracy": 0.7916666666666666
+        "judge_accuracy": 0.8333333333333334
       },
       "NTAP": {
         "n": 10,
-        "judge_accuracy": 0.65
+        "judge_accuracy": 0.7
       },
       "NVDA": {
         "n": 3,
@@ -57,40 +57,40 @@
       "company": "AAPL",
       "difficulty": null,
       "question": "What was Apple's total net sales for fiscal year 2022, and how did it compare with fiscal year 2021?",
-      "answer": "Apple’s total net sales were $394,328 million in fiscal 2022, compared with $365,817 million in fiscal 2021. [1] The company reported that total net sales increased 8% or $28.5 billion in 2022 compared with 2021. [2]",
+      "answer": "Apple's total net sales for fiscal year 2022 were $394,328 million, which represented an increase of 8% or $28.5 billion compared to fiscal year 2021, when total net sales were $365,817 million [1][2].",
       "answer_type": "grounded",
       "retrieval_hit": true,
       "judge_verdict": "correct",
-      "judge_rationale": "Correctly states 2022 and 2021 total net sales and the 8% increase; the $28.5 billion difference is consistent with the figures."
+      "judge_rationale": "The candidate correctly states 2022 and 2021 net sales and the 8% increase; the $28.5 billion difference is accurate."
     },
     {
       "id": "aapl_2022_q2",
       "company": "AAPL",
       "difficulty": null,
       "question": "How did Apple's net sales by product category perform in fiscal year 2022 compared with fiscal year 2021?",
-      "answer": "In fiscal year 2022 compared with fiscal year 2021, iPhone net sales rose to $205,489 million from $191,973 million; Mac rose to $40,177 million from $35,190 million; iPad fell to $29,292 million from $31,862 million; Wearables, Home and Accessories rose to $41,241 million from $38,367 million; and Services rose to $78,129 million from $68,425 million. Total net sales increased to $394,328 million from $365,817 million. [1]",
+      "answer": "In fiscal year 2022, Apple's net sales by product category compared to fiscal year 2021 were as follows: \n\n- iPhone net sales increased to $205,489 million, up 7% from $191,973 million.\n- Mac net sales increased to $40,177 million, up 14% from $35,190 million.\n- iPad net sales decreased to $29,292 million, down 8% from $31,862 million.\n- Wearables, Home and Accessories net sales increased to $41,241 million, up 7% from $38,367 million.\n- Services net sales increased to $78,129 million, up 14% from $68,425 million.\n\nOverall, total net sales increased to $394,328 million, up 8% from $365,817 million in fiscal 2021 [1].",
       "answer_type": "grounded",
       "retrieval_hit": true,
       "judge_verdict": "correct",
-      "judge_rationale": "All five product categories’ 2022 and 2021 net sales and their directions of change match the reference; percentages were not required."
+      "judge_rationale": "All five categories’ 2022 and 2021 sales figures and percentage changes match the reference; the additional total is consistent."
     },
     {
       "id": "aapl_2022_q3",
       "company": "AAPL",
       "difficulty": null,
       "question": "What were Apple's net sales by reportable geographic segment in fiscal year 2022 compared with fiscal year 2021?",
-      "answer": "Apple’s net sales by reportable geographic segment were: Americas, $169,658 million in 2022 versus $153,306 million in 2021; Europe, $95,118 million versus $89,307 million; Greater China, $74,200 million versus $68,366 million; Japan, $25,977 million versus $28,482 million; and Rest of Asia Pacific, $29,375 million versus $26,356 million. [2]",
+      "answer": "In fiscal year 2022, Apple's net sales by reportable geographic segment were as follows: \n\n- Americas: $169,658 million in 2022, up from $153,306 million in 2021.\n- Europe: $95,118 million in 2022, up from $89,307 million in 2021.\n- Greater China: $74,200 million in 2022, up from $68,366 million in 2021.\n- Japan: $25,977 million in 2022, down from $28,482 million in 2021.\n- Rest of Asia Pacific: $29,375 million in 2022, up from $26,356 million in 2021 [2][3].",
       "answer_type": "grounded",
       "retrieval_hit": true,
       "judge_verdict": "correct",
-      "judge_rationale": "The candidate provides the correct 2022 and 2021 net sales figures for all five geographic segments; percentage changes were not requested."
+      "judge_rationale": "All five geographic segments and their 2022 and 2021 net sales match the reference."
     },
     {
       "id": "aapl_2022_q4",
       "company": "AAPL",
       "difficulty": null,
       "question": "What were Apple's gross margin percentages for Products and for Services in fiscal year 2022 compared with fiscal year 2021?",
-      "answer": "Apple’s Products gross margin percentage was 36.3% in fiscal 2022, compared with 35.3% in fiscal 2021; Services was 71.7% in fiscal 2022, compared with 69.7% in fiscal 2021. [1]",
+      "answer": "In fiscal year 2022, Apple's gross margin percentage for Products was 36.3%, compared to 35.3% in fiscal year 2021. For Services, the gross margin percentage was 71.7% in fiscal year 2022, up from 69.7% in fiscal year 2021 [1].",
       "answer_type": "grounded",
       "retrieval_hit": true,
       "judge_verdict": "correct",
@@ -101,73 +101,73 @@
       "company": "AAPL",
       "difficulty": null,
       "question": "What were Apple's net income and diluted earnings per share for fiscal year 2022 compared with fiscal year 2021?",
-      "answer": "Apple’s net income was $99,803 million in fiscal 2022, compared with $94,680 million in fiscal 2021. Diluted earnings per share were $6.11 in fiscal 2022, compared with $5.61 in fiscal 2021. [1]",
+      "answer": "Apple's net income for fiscal year 2022 was $99,803 million, compared to $94,680 million for fiscal year 2021 [1][3]. The diluted earnings per share for fiscal year 2022 were $6.11, while for fiscal year 2021, they were $5.61 [1][2].",
       "answer_type": "grounded",
       "retrieval_hit": true,
       "judge_verdict": "correct",
-      "judge_rationale": "The candidate accurately reports net income and diluted earnings per share for both fiscal years."
+      "judge_rationale": "The candidate correctly reports net income and diluted earnings per share for both fiscal years."
     },
     {
       "id": "aapl_2022_q6",
       "company": "AAPL",
       "difficulty": null,
       "question": "How much did Apple spend on research and development in fiscal year 2022, and how did it compare with fiscal year 2021?",
-      "answer": "Apple’s research and development expense was $26,251 million in fiscal 2022, compared with $21,914 million in fiscal 2021 [2]. The report says the year-over-year increase was driven primarily by higher headcount-related expenses and engineering program costs [1].",
+      "answer": "Apple spent $26,251 million on research and development in fiscal year 2022, which was an increase from $21,914 million in fiscal year 2021 [1][2].",
       "answer_type": "grounded",
       "retrieval_hit": true,
       "judge_verdict": "correct",
-      "judge_rationale": "Correctly states 2022 and 2021 R&D expenses; the figures establish the requested comparison. The question does not require percentages."
+      "judge_rationale": "Gives the correct 2022 and 2021 R&D expenses and states that spending increased; the question does not require the percentage increase."
     },
     {
       "id": "aapl_2022_q7",
       "company": "AAPL",
       "difficulty": null,
       "question": "How much common stock did Apple repurchase and how much did it pay in dividends during fiscal year 2022?",
-      "answer": "Apple repurchased common stock for $89,402 million and paid $14,841 million in dividends and dividend equivalents during fiscal year 2022 [4].",
+      "answer": "During fiscal year 2022, Apple repurchased common stock for $90.2 billion [1]. The company paid dividends and dividend equivalents totaling $14,841 million [4].",
       "answer_type": "grounded",
       "retrieval_hit": true,
-      "judge_verdict": "partially_correct",
-      "judge_rationale": "The dividend amount matches approximately, but $89.402 billion in repurchases differs from the reference’s $90.2 billion."
+      "judge_verdict": "correct",
+      "judge_rationale": "It correctly reports $90.2 billion in stock repurchases and $14,841 million in dividends and dividend equivalents for fiscal 2022."
     },
     {
       "id": "aapl_2022_q8",
       "company": "AAPL",
       "difficulty": null,
       "question": "How does Apple define its reportable segments for fiscal year 2022, and what geographic areas does each one cover?",
-      "answer": "Apple manages its business primarily on a geographic basis and reports five segments: Americas, Europe, Greater China, Japan, and Rest of Asia Pacific [1][2]. Americas covers North and South America; Europe covers European countries, India, the Middle East, and Africa; Greater China covers China mainland, Hong Kong, and Taiwan; Rest of Asia Pacific covers Australia and Asian countries not included in the other reportable segments [1][2]. Japan is a separate reportable segment [1][2].",
+      "answer": "Apple defines its reportable segments based on geographic regions. The segments consist of:\n\n1. **Americas**: Includes both North and South America.\n2. **Europe**: Includes European countries, as well as India, the Middle East, and Africa.\n3. **Greater China**: Includes China mainland, Hong Kong, and Taiwan.\n4. **Japan**: Covers Japan.\n5. **Rest of Asia Pacific**: Includes Australia and those Asian countries not included in the other reportable segments [1][2].",
       "answer_type": "grounded",
       "retrieval_hit": true,
       "judge_verdict": "correct",
-      "judge_rationale": "Identifies all five geographic segments and accurately describes their coverage; Japan is correctly identified as its own segment."
+      "judge_rationale": "Identifies all five geographic reportable segments and accurately describes the areas each covers."
     },
     {
       "id": "aapl_2022_q9",
       "company": "AAPL",
       "difficulty": null,
       "question": "What are the main product lines Apple describes in Item 1, Business, of its fiscal 2022 Form 10-K, and what operating systems do they run on?",
-      "answer": "Apple’s main product lines are iPhone, based on iOS; Mac, based on macOS; and iPad, based on iPadOS [1]. Its Wearables, Home and Accessories line includes AirPods, Apple TV, and Apple Watch; Apple TV runs tvOS and Apple Watch runs watchOS [1]. The passage does not specify operating systems for AirPods or the other products in that line.",
+      "answer": "The main product lines described by Apple in Item 1, Business, of its fiscal 2022 Form 10-K are:\n\n1. **iPhone** - runs on the iOS operating system.\n2. **Mac** - runs on the macOS operating system.\n3. **iPad** - runs on the iPadOS operating system.\n4. **Wearables, Home and Accessories** - includes products like AirPods, Apple TV, and Apple Watch, which run on their respective operating systems (e.g., tvOS for Apple TV and watchOS for Apple Watch) [1].",
       "answer_type": "grounded",
       "retrieval_hit": true,
       "judge_verdict": "correct",
-      "judge_rationale": "Identifies all four product lines and their specified operating systems; no operating systems are required for the remaining accessories."
+      "judge_rationale": "Identifies all four main product lines and correctly names the operating systems specified in the reference."
     },
     {
       "id": "aapl_2022_q10",
       "company": "AAPL",
       "difficulty": null,
       "question": "What risk related to global and regional economic conditions does Apple disclose in the Risk Factors section of its fiscal 2022 Form 10-K?",
-      "answer": "Apple says its operations and performance depend significantly on global and regional economic conditions, and adverse conditions could materially harm its business, results of operations, and financial condition. It identifies factors including inflation, slower growth or recession, tariffs and other trade barriers, tighter credit, higher interest rates, unemployment, and currency fluctuations, which can weaken consumer confidence and spending and reduce demand for its products and services [1].",
+      "answer": "Apple discloses that its operations and performance depend significantly on global and regional economic conditions, and adverse economic conditions can materially adversely affect the Company's business, results of operations, and financial condition. Factors such as inflation, slower growth or recession, new or increased tariffs, changes to fiscal and monetary policy, tighter credit, higher interest rates, high unemployment, and currency fluctuations can adversely impact consumer confidence and spending, which in turn can materially affect demand for the Company's products and services [1].",
       "answer_type": "grounded",
       "retrieval_hit": true,
       "judge_verdict": "correct",
-      "judge_rationale": "The candidate states the disclosed economic risk and its potential material effects. The question does not require details about international sales or suppliers."
+      "judge_rationale": "The candidate states the disclosed economic-conditions risk and its potential material effects. The question does not require the international sales and supplier details."
     },
     {
       "id": "aapl_2022_q11",
       "company": "AAPL",
       "difficulty": null,
       "question": "How does Apple define its fiscal year, and when did fiscal year 2022 end?",
-      "answer": "Apple defines its fiscal year as a 52- or 53-week period ending on the last Saturday of September [1][4]. Fiscal year 2022 ended on September 24, 2022 [3].",
+      "answer": "Apple defines its fiscal year as the 52- or 53-week period that ends on the last Saturday of September. Fiscal year 2022 ended on September 24, 2022 [1].",
       "answer_type": "grounded",
       "retrieval_hit": true,
       "judge_verdict": "correct",
@@ -178,18 +178,18 @@
       "company": "AAPL",
       "difficulty": null,
       "question": "Who was Apple's independent registered public accounting firm for fiscal year 2022, and how long had it served as auditor?",
-      "answer": "Apple’s independent registered public accounting firm was Ernst & Young LLP, which had served as its auditor since 2009 [5].",
+      "answer": "Apple's independent registered public accounting firm for fiscal year 2022 was Ernst & Young LLP, which had served as auditor since 2009 [4][5].",
       "answer_type": "grounded",
       "retrieval_hit": true,
       "judge_verdict": "correct",
-      "judge_rationale": "Identifies Ernst & Young LLP and states it had served as Apple’s auditor since 2009."
+      "judge_rationale": "Identifies Ernst & Young LLP and states it had served as Apple's auditor since 2009."
     },
     {
       "id": "adbe_2021_q1",
       "company": "ADBE",
       "difficulty": "simple",
       "question": "What was Adobe's total revenue in fiscal 2021, how much did it grow, and what was its net income compared with fiscal 2020?",
-      "answer": "Adobe’s total revenue was $15,785 million in fiscal 2021, up 23% from $12,868 million in fiscal 2020 [1]. Net income was $4,822 million in fiscal 2021, compared with $5,260 million in fiscal 2020 [2].",
+      "answer": "Adobe's total revenue in fiscal 2021 was $15,785 million, which represented an increase of $2,917 million, or 23%, from $12,868 million in fiscal 2020 [1][2]. Its net income for fiscal 2021 was $4,822 million, compared to $5,260 million in fiscal 2020, indicating a decrease of $438 million [2].",
       "answer_type": "grounded",
       "retrieval_hit": true,
       "judge_verdict": "correct",
@@ -200,18 +200,18 @@
       "company": "ADBE",
       "difficulty": "medium",
       "question": "How much revenue did Adobe's Digital Media segment generate in fiscal 2021, what share of total revenue was it, and how did Creative Cloud and Document Cloud contribute?",
-      "answer": "Adobe’s Digital Media segment generated $11,520 million in fiscal 2021, representing 73% of total revenue [1]. Creative Cloud contributed $9,546 million and Document Cloud contributed $1,974 million [1].",
+      "answer": "Adobe's Digital Media segment generated $11,520 million in revenue in fiscal 2021, which accounted for 73% of total revenue [1]. The contributions from major offerings within the Digital Media segment were as follows: Creative Cloud generated $9,546 million, and Document Cloud generated $1,974 million [1][4].",
       "answer_type": "grounded",
       "retrieval_hit": true,
       "judge_verdict": "correct",
-      "judge_rationale": "The candidate correctly states Digital Media revenue, its share of total revenue, and both Creative Cloud and Document Cloud contributions."
+      "judge_rationale": "The candidate correctly states Digital Media revenue, its share of total revenue, and the Creative Cloud and Document Cloud contributions."
     },
     {
       "id": "adbe_2021_q3",
       "company": "ADBE",
       "difficulty": "simple",
       "question": "What was Adobe's total Digital Media ARR at the end of fiscal 2021, and how much did it grow?",
-      "answer": "Adobe’s total Digital Media ARR was $12.24 billion at the end of fiscal 2021, up $1.98 billion, or 19%, from $10.26 billion at the end of fiscal 2020 [1][2].",
+      "answer": "Adobe's total Digital Media ARR at the end of fiscal 2021 was approximately $12.24 billion, which increased by $1.98 billion, or 19%, from $10.26 billion at the end of fiscal 2020 [1].",
       "answer_type": "grounded",
       "retrieval_hit": true,
       "judge_verdict": "correct",
@@ -222,7 +222,7 @@
       "company": "CSCO",
       "difficulty": null,
       "question": "What was Cisco's total revenue in fiscal 2019 and fiscal 2020, in millions of US dollars, and what percentage change did it report?",
-      "answer": "Cisco’s total revenue was $51,904 million in fiscal 2019 and $49,301 million in fiscal 2020; it reported a 5% decrease [1].",
+      "answer": "Cisco's total revenue was $51,904 million in fiscal 2019 and $49,301 million in fiscal 2020, reflecting a percentage change of a decrease of 5% [1][5].",
       "answer_type": "grounded",
       "retrieval_hit": true,
       "judge_verdict": "correct",
@@ -233,7 +233,7 @@
       "company": "CSCO",
       "difficulty": null,
       "question": "How did revenue from Infrastructure Platforms and Security change from fiscal 2019 to fiscal 2020, in percentage terms?",
-      "answer": "Infrastructure Platforms revenue decreased 10% from fiscal 2019 to fiscal 2020, while Security revenue increased 12% [3].",
+      "answer": "Revenue from Infrastructure Platforms decreased by 10% from fiscal 2019 to fiscal 2020 [3]. In contrast, revenue from Security increased by 12% during the same period [3].",
       "answer_type": "grounded",
       "retrieval_hit": true,
       "judge_verdict": "correct",
@@ -244,51 +244,51 @@
       "company": "CSCO",
       "difficulty": null,
       "question": "By how many percentage points did Cisco's gross margin change in fiscal 2020, and what did management say drove the change?",
-      "answer": "Cisco’s gross margin increased by 1.4 percentage points in fiscal 2020, driven primarily by productivity benefits and favorable product mix, partially offset by unfavorable pricing impacts [5].",
+      "answer": "In fiscal 2020, Cisco's total gross margin increased by 1.4 percentage points, driven primarily by productivity benefits and product mix, partially offset by unfavorable impacts from pricing [5].",
       "answer_type": "grounded",
       "retrieval_hit": true,
       "judge_verdict": "correct",
-      "judge_rationale": "Correctly states the 1.4-percentage-point increase and identifies productivity gains and favorable product mix, partly offset by unfavorable pricing."
+      "judge_rationale": "The candidate gives the 1.4-percentage-point increase and correctly identifies productivity and product mix gains, partly offset by unfavorable pricing."
     },
     {
       "id": "csco_2020_q4",
       "company": "CSCO",
       "difficulty": null,
       "question": "Why did diluted earnings per share rise even though net income fell in fiscal 2020?",
-      "answer": "Diluted earnings per share increased by 1% despite net income decreasing by 4%, because the diluted share count decreased by 199 million shares [2].",
+      "answer": "Diluted earnings per share increased by 1% in fiscal 2020, driven by a decrease in diluted share count of 199 million shares, which partially offset the decrease in net income of 4% [2].",
       "answer_type": "grounded",
       "retrieval_hit": false,
       "judge_verdict": "correct",
-      "judge_rationale": "It correctly attributes the EPS increase despite lower net income to a 199 million reduction in diluted shares."
+      "judge_rationale": "It identifies the 199 million-share reduction as the reason EPS rose despite a 4% net income decline, though “partially offset” is imprecise."
     },
     {
       "id": "csco_2020_q5",
       "company": "CSCO",
       "difficulty": null,
       "question": "In fiscal 2020, what percentage of Cisco's total revenue came from software, and what percentage of software revenue came from subscriptions?",
-      "answer": "In fiscal 2020, 29% of Cisco’s revenue came from software, and 74% of its software revenue was sold as subscriptions [3].",
+      "answer": "In fiscal 2020, 51% of Cisco's total revenue came from software and services. Additionally, 74% of Cisco's software revenue was sold as subscription [4].",
       "answer_type": "grounded",
       "retrieval_hit": true,
-      "judge_verdict": "correct",
-      "judge_rationale": "The candidate correctly states that software was 29% of total revenue and subscriptions were 74% of software revenue."
+      "judge_verdict": "partially_correct",
+      "judge_rationale": "The subscription share is correct at 74%, but 51% refers to software and services combined, not software’s 29% share of total revenue."
     },
     {
       "id": "csco_2020_q6",
       "company": "CSCO",
       "difficulty": null,
       "question": "How much contracted revenue remained to be recognized as of July 25, 2020, and approximately what share did Cisco expect to recognize over the following year?",
-      "answer": "As of July 25, 2020, Cisco’s remaining performance obligations totaled $28,354 million, and it expected to recognize approximately 54% of that amount as revenue over the next year [3].",
+      "answer": "As of July 25, 2020, the aggregate amount of remaining performance obligations (RPO) was comprised of $20.4 billion of deferred revenue and $7.9 billion of unbilled contract revenue, totaling $28.3 billion [3]. Cisco expected to recognize approximately 54% of this amount as revenue over the next year [3].",
       "answer_type": "grounded",
       "retrieval_hit": true,
       "judge_verdict": "correct",
-      "judge_rationale": "The candidate correctly states $28,354 million in remaining performance obligations and approximately 54% expected to be recognized over the following year."
+      "judge_rationale": "The candidate gives approximately $28.3 billion in remaining obligations and 54% expected recognition over the following year, consistent with the reference."
     },
     {
       "id": "csco_2020_q7",
       "company": "CSCO",
       "difficulty": null,
       "question": "Which geographic segment generated the most revenue in fiscal 2020, and how much did it generate?",
-      "answer": "The Americas generated the most revenue in fiscal 2020, with $29,291 million [2].",
+      "answer": "The geographic segment that generated the most revenue in fiscal 2020 was the Americas, which generated $29,291 million [2][4].",
       "answer_type": "grounded",
       "retrieval_hit": true,
       "judge_verdict": "correct",
@@ -299,73 +299,73 @@
       "company": "CSCO",
       "difficulty": null,
       "question": "How did Cisco reconcile operating cash flow to free cash flow for fiscal 2020, in millions of US dollars?",
-      "answer": "Cisco reconciled $15,426 million of net cash provided by operating activities, less $770 million used to acquire property and equipment, to $14,656 million of free cash flow for fiscal 2020 [1].",
+      "answer": "For fiscal 2020, Cisco reconciled operating cash flow to free cash flow as follows: net cash provided by operating activities was $15,426 million, and cash used to acquire property and equipment was $770 million. Therefore, free cash flow was $14,656 million [1].",
       "answer_type": "grounded",
       "retrieval_hit": true,
       "judge_verdict": "correct",
-      "judge_rationale": "The candidate correctly states operating cash flow of $15,426 million minus $770 million in property and equipment spending equals $14,656 million free cash flow."
+      "judge_rationale": "The candidate correctly subtracts $770 million in property and equipment spending from $15,426 million in operating cash flow to obtain $14,656 million."
     },
     {
       "id": "csco_2020_q9",
       "company": "CSCO",
       "difficulty": null,
       "question": "In its fiscal 2020 capital allocation table, how much did Cisco return to shareholders through dividends and its stock repurchase program, in millions of US dollars?",
-      "answer": "Cisco returned $8,635 million through dividends and stock repurchases in fiscal 2020: $6,016 million in dividends and $2,619 million in stock repurchases [4].",
+      "answer": "In fiscal 2020, Cisco returned a total of $8,635 million to shareholders through dividends and its stock repurchase program, which included $6,016 million in dividends and $2,619 million in stock repurchases [4].",
       "answer_type": "grounded",
       "retrieval_hit": true,
       "judge_verdict": "correct",
-      "judge_rationale": "The candidate gives the correct total and the correct dividend and stock repurchase amounts."
+      "judge_rationale": "The candidate gives the correct $8,635 million total and accurately breaks it down into dividends and stock repurchases."
     },
     {
       "id": "csco_2020_q10",
       "company": "CSCO",
       "difficulty": null,
       "question": "How did Cisco help customers shift to remote work and defer technology payments during the COVID-19 pandemic?",
-      "answer": "Cisco offered free Webex and security technology trials as customers shifted workforces to remote work [1]. Its Business Resiliency Program provided access to financing solutions, including an up-front 90-day payment holiday and the option to defer 95 percent of payments for a new product or solution until calendar 2021 [3].",
+      "answer": "Cisco helped customers shift to remote work by introducing a variety of free offers and trials for their Webex and security technologies, which were essential as organizations transitioned to remote operations. They also announced a Cisco Capital Business Resiliency Program that included $2.5 billion in currently available funds to provide organizations with access to financing solutions. This program offered an up-front 90-day payment holiday and allowed customers to defer 95 percent of the payments for new products or solutions until calendar 2021, thereby supporting business continuity and increasing cash flow during the pandemic [1][3].",
       "answer_type": "grounded",
       "retrieval_hit": true,
       "judge_verdict": "correct",
-      "judge_rationale": "The answer accurately describes free Webex and security trials, the 90-day payment holiday, and deferral of 95% of payments until 2021."
+      "judge_rationale": "The candidate accurately describes free Webex and security offers, the 90-day payment holiday, and deferral of 95% of payments until 2021."
     },
     {
       "id": "intc_2021_q1",
       "company": "INTC",
       "difficulty": "simple",
       "question": "What were Intel's net revenue and net income in 2021, and how did net revenue change from 2020?",
-      "answer": "Intel’s net revenue was $79,024 million and net income was $19,868 million in 2021. [2] Net revenue increased from $77,867 million in 2020 to $79,024 million in 2021; the report does not state the change directly. [2]",
+      "answer": "Intel's net revenue was $79,024 million in fiscal 2021, an increase from $77,867 million in fiscal 2020 [2][5]. The net income for 2021 was $19,868 million [2][5].",
       "answer_type": "grounded",
       "retrieval_hit": true,
       "judge_verdict": "correct",
-      "judge_rationale": "Both 2021 figures are correct, and the 2020-to-2021 revenue increase is accurately stated; the question does not require a percentage."
+      "judge_rationale": "Provides both 2021 figures and shows net revenue increased from its 2020 value; the question does not require the percentage change."
     },
     {
       "id": "intc_2021_q2",
       "company": "INTC",
       "difficulty": "simple",
       "question": "How many people did Intel employ in 2021?",
-      "answer": "Intel reported a highly skilled workforce of 121,100 people in 2021 [1].",
+      "answer": "Intel employed approximately 121,100 people in fiscal 2021 [1].",
       "answer_type": "grounded",
       "retrieval_hit": true,
       "judge_verdict": "correct",
-      "judge_rationale": "The candidate gives the correct 2021 workforce figure of 121,100 people."
+      "judge_rationale": "The candidate gives the reference figure of 121,100 employees in 2021."
     },
     {
       "id": "intc_2021_q3",
       "company": "INTC",
       "difficulty": "medium",
       "question": "How much did Intel spend on research and development in 2021, and what share of net revenue was that compared with 2020?",
-      "answer": "Intel spent $15,190 million on research and development in 2021, equal to 19.2% of net revenue; in 2020, it spent $13,556 million, equal to 17.4% of net revenue [4].",
+      "answer": "Intel spent $15,190 million on research and development in 2021, which was 19.2% of net revenue. In 2020, Intel spent $13,556 million on research and development, which was 17.4% of net revenue [4].",
       "answer_type": "grounded",
       "retrieval_hit": true,
       "judge_verdict": "correct",
-      "judge_rationale": "The candidate accurately reports 2021 and 2020 R&D spending and their respective shares of net revenue."
+      "judge_rationale": "The candidate gives the correct 2021 R&D spending and revenue share, and accurately compares both figures with 2020."
     },
     {
       "id": "intc_2021_q4",
       "company": "INTC",
       "difficulty": "simple",
       "question": "What share of its net revenue did Intel's three largest customers account for in 2021 and in 2020?",
-      "answer": "Intel’s three largest customers accounted for 43% of its net revenue in 2021 and 39% in 2020 [1].",
+      "answer": "Intel's three largest customers accounted for 43% of its net revenue in 2021 and 39% in 2020 [1].",
       "answer_type": "grounded",
       "retrieval_hit": true,
       "judge_verdict": "correct",
@@ -376,7 +376,7 @@
       "company": "MSFT",
       "difficulty": null,
       "question": "What was Microsoft's total revenue in fiscal 2020 and fiscal 2021, in millions of US dollars, and what percentage change did it report?",
-      "answer": "Microsoft’s total revenue was $143,015 million in fiscal 2020 and $168,088 million in fiscal 2021; it reported an 18% increase [5].",
+      "answer": "Microsoft's total revenue was $143,015 million in fiscal 2020 and $168,088 million in fiscal 2021, representing an 18% increase [2][5].",
       "answer_type": "grounded",
       "retrieval_hit": true,
       "judge_verdict": "correct",
@@ -387,51 +387,51 @@
       "company": "MSFT",
       "difficulty": null,
       "question": "How much revenue did each of Microsoft's three segments generate in fiscal 2021, and which segment grew fastest?",
-      "answer": "Productivity and Business Processes generated $53,915 million, Intelligent Cloud generated $60,080 million, and More Personal Computing generated $54,093 million in fiscal 2021. [1] Intelligent Cloud grew fastest, with revenue up 24%, compared with 16% for Productivity and Business Processes and 12% for More Personal Computing. [3]",
+      "answer": "In fiscal 2021, Microsoft's three segments generated the following revenue: \n- Productivity and Business Processes: $53,915 million \n- Intelligent Cloud: $60,080 million \n- More Personal Computing: $54,093 million [1]. \n\nThe fastest-growing segment was Intelligent Cloud, which increased by 24% [3].",
       "answer_type": "grounded",
       "retrieval_hit": true,
       "judge_verdict": "correct",
-      "judge_rationale": "All three segment revenues and growth rates match the reference, and it correctly identifies Intelligent Cloud as the fastest-growing segment."
+      "judge_rationale": "All three fiscal 2021 segment revenues match the reference, and it correctly identifies Intelligent Cloud as fastest-growing at 24%."
     },
     {
       "id": "msft_2021_q3",
       "company": "MSFT",
       "difficulty": null,
       "question": "By how much did Azure revenue grow in fiscal 2021, and what drove the growth of the Intelligent Cloud segment?",
-      "answer": "Azure revenue grew 50% in fiscal 2021, driven by growth in consumption-based services [1]. Intelligent Cloud revenue increased $11.7 billion or 24%, with server products and cloud services revenue increasing $11.2 billion or 27%, driven by Azure; Enterprise Services revenue increased $534 million or 8%, driven by growth in Premier Support Services [1].",
+      "answer": "Azure revenue grew by 50% in fiscal 2021, driven by growth in consumption-based services [1]. The growth of the Intelligent Cloud segment was primarily driven by Azure, as well as an increase in server products and cloud services revenue, which rose by $11.2 billion or 27% [1][3].",
       "answer_type": "grounded",
       "retrieval_hit": true,
       "judge_verdict": "correct",
-      "judge_rationale": "It correctly states Azure grew 50% and identifies Azure-driven server products and cloud services growth as the Intelligent Cloud driver."
+      "judge_rationale": "It correctly states Azure grew 50% and identifies Azure-driven server products and cloud services growth of $11.2 billion, or 27%."
     },
     {
       "id": "msft_2021_q4",
       "company": "MSFT",
       "difficulty": null,
       "question": "What was the operating margin of each Microsoft segment in fiscal 2021, and which segment was the most profitable?",
-      "answer": "The report does not state segment operating margins directly. For fiscal 2021, Productivity and Business Processes had revenue of $53,915 million and operating income of $24,351 million; Intelligent Cloud had revenue of $60,080 million and operating income of $26,126 million; and More Personal Computing had revenue of $54,093 million and operating income of $19,439 million [1]. It does not identify which segment had the highest operating margin.",
+      "answer": "In fiscal 2021, the operating income and revenue for each Microsoft segment were as follows:\n\n- Productivity and Business Processes: Operating Income was $24,351 million with Revenue of $53,915 million, resulting in an operating margin of approximately 45.2% [1].\n- Intelligent Cloud: Operating Income was $26,126 million with Revenue of $60,080 million, resulting in an operating margin of approximately 43.4% [1].\n- More Personal Computing: Operating Income was $19,439 million with Revenue of $54,093 million, resulting in an operating margin of approximately 36.0% [1].\n\nThe most profitable segment in terms of operating margin was the Productivity and Business Processes segment, with an operating margin of approximately 45.2% [1].",
       "answer_type": "grounded",
       "retrieval_hit": true,
-      "judge_verdict": "partially_correct",
-      "judge_rationale": "It provides the correct revenue and operating income figures but omits the requested margins and fails to identify the highest-margin segment."
+      "judge_verdict": "correct",
+      "judge_rationale": "All three operating margins match the reference, and it correctly identifies Productivity and Business Processes as having the highest margin."
     },
     {
       "id": "msft_2021_q5",
       "company": "MSFT",
       "difficulty": null,
       "question": "How did Microsoft's net income and diluted earnings per share change from fiscal 2020 to fiscal 2021?",
-      "answer": "Net income increased from $44,281 million in fiscal 2020 to $61,271 million in fiscal 2021, while diluted earnings per share increased from $5.76 to $8.05 [1].",
+      "answer": "Microsoft's net income increased from $44,281 million in fiscal 2020 to $61,271 million in fiscal 2021, which is a change of 38% [1]. Diluted earnings per share rose from $5.76 in fiscal 2020 to $8.05 in fiscal 2021, reflecting a change of 40% [1].",
       "answer_type": "grounded",
       "retrieval_hit": true,
       "judge_verdict": "correct",
-      "judge_rationale": "Both fiscal 2020 and 2021 figures are correct; the increases are clear even without stating their percentages."
+      "judge_rationale": "The candidate accurately reports both fiscal-year figures and the 38% net income and 40% diluted EPS increases."
     },
     {
       "id": "msft_2021_q6",
       "company": "MSFT",
       "difficulty": null,
       "question": "What one-time tax item affected fiscal 2021 net income, and by how much did it change net income and diluted EPS?",
-      "answer": "The one-time item was a tax benefit related to the India Supreme Court decision on withholding taxes; it increased fiscal 2021 net income by $620 million and diluted EPS by $0.08 [5].",
+      "answer": "The one-time tax item that affected fiscal 2021 net income was the tax benefit related to the India Supreme Court decision on withholding taxes, which resulted in an increase to net income of $620 million and an increase to diluted EPS of $0.08 [5].",
       "answer_type": "grounded",
       "retrieval_hit": true,
       "judge_verdict": "correct",
@@ -442,7 +442,7 @@
       "company": "MSFT",
       "difficulty": null,
       "question": "How much did Microsoft spend on research and development in fiscal 2021, and what share of revenue did that represent?",
-      "answer": "Microsoft’s research and development expenses were $20,716 million in fiscal 2021, representing 12% of revenue [1].",
+      "answer": "Microsoft spent $20,716 million on research and development in fiscal 2021, which represented 12% of its revenue [1][2].",
       "answer_type": "grounded",
       "retrieval_hit": true,
       "judge_verdict": "correct",
@@ -464,172 +464,172 @@
       "company": "MSFT",
       "difficulty": null,
       "question": "How much cash did Microsoft return to shareholders in fiscal 2021 through share repurchases and dividends, in millions of US dollars?",
-      "answer": "Microsoft repurchased $22,970 million of shares in fiscal 2021 and declared dividends totaling $16,876 million, for a combined $39,846 million returned through those two channels [2][4].",
+      "answer": "Microsoft returned a total of $21,879 million to shareholders in fiscal 2021 through share repurchases and $16,871 million through dividends, resulting in a combined total of $38,750 million [1][3][5].",
       "answer_type": "grounded",
       "retrieval_hit": false,
       "judge_verdict": "incorrect",
-      "judge_rationale": "The candidate gives incorrect repurchase and dividend figures, yielding $39,846 million instead of the correct $43,906 million."
+      "judge_rationale": "The candidate gives incorrect amounts for repurchases, dividends, and the combined total; the reference total is $43,906 million."
     },
     {
       "id": "msft_2021_q10",
       "company": "MSFT",
       "difficulty": null,
       "question": "How many people did Microsoft employ as of June 30, 2021, and how were they split between the US and international?",
-      "answer": "As of June 30, 2021, Microsoft employed approximately 181,000 people full-time: 103,000 in the U.S. and 78,000 internationally. [1]",
+      "answer": "As of June 30, 2021, Microsoft employed approximately 181,000 people on a full-time basis, with 103,000 in the U.S. and 78,000 internationally [1].",
       "answer_type": "grounded",
       "retrieval_hit": true,
       "judge_verdict": "correct",
-      "judge_rationale": "The candidate correctly states the total full-time workforce and the U.S. and international breakdown."
+      "judge_rationale": "The candidate correctly states the total full-time workforce and its U.S. and international breakdown."
     },
     {
       "id": "msft_2021_q11",
       "company": "MSFT",
       "difficulty": null,
       "question": "How did Microsoft's commercial cloud gross margin percentage change in fiscal 2021, and what drove the change?",
-      "answer": "Microsoft’s commercial cloud gross margin percentage increased 4 points to 71% in fiscal 2021, driven by improvement in Azure and the change in estimated useful lives of server and network equipment, partly offset by a sales mix shift to Azure. [1]",
+      "answer": "In fiscal 2021, Microsoft's commercial cloud gross margin percentage increased by 4 points to 71% driven by gross margin percentage improvement in Azure and the change in estimated useful lives of their server and network equipment. This increase was offset in part by a sales mix shift to Azure [1][2].",
       "answer_type": "grounded",
       "retrieval_hit": true,
       "judge_verdict": "correct",
-      "judge_rationale": "It correctly states the four-point increase to 71% and identifies the drivers and partial offset."
+      "judge_rationale": "The candidate correctly states the four-point increase to 71%, both drivers, and the partial offset from a sales mix shift to Azure."
     },
     {
       "id": "msft_2021_q12",
       "company": "MSFT",
       "difficulty": null,
       "question": "How did Microsoft 365 Consumer subscribers change in fiscal 2021?",
-      "answer": "Microsoft 365 Consumer subscribers increased 22% to 51.9 million in fiscal 2021 [1].",
+      "answer": "Microsoft 365 Consumer subscribers increased by 22% to 51.9 million in fiscal 2021 [1].",
       "answer_type": "grounded",
       "retrieval_hit": true,
       "judge_verdict": "correct",
-      "judge_rationale": "The candidate correctly states subscribers increased 22% to 51.9 million in fiscal 2021."
+      "judge_rationale": "The candidate correctly states that subscribers increased 22% to 51.9 million in fiscal 2021."
     },
     {
       "id": "ntap_2022_q1",
       "company": "NTAP",
       "difficulty": "simple",
       "question": "What were NetApp's net revenues in fiscal 2022, and how much did they grow compared to fiscal 2021?",
-      "answer": "NetApp’s net revenues were $6,318 million in fiscal 2022, compared with $5,744 million in fiscal 2021; they increased 10% [4][5].",
+      "answer": "NetApp's net revenues were $6,318 million in fiscal 2022, which represented a growth of 10% compared to fiscal 2021, when net revenues were $5,744 million [4][5].",
       "answer_type": "grounded",
       "retrieval_hit": true,
       "judge_verdict": "correct",
-      "judge_rationale": "Correctly states fiscal 2022 net revenues, fiscal 2021 comparison, and approximately 10% growth."
+      "judge_rationale": "The candidate correctly states fiscal 2022 net revenues and their 10% growth from fiscal 2021."
     },
     {
       "id": "ntap_2022_q2",
       "company": "NTAP",
       "difficulty": "medium",
       "question": "How much free cash flow did NetApp generate in fiscal 2022 and 2021, what share of it was returned to shareholders, and why did it change?",
-      "answer": "The passages do not state free cash flow or the share of it returned to shareholders. They report net cash provided by operating activities of $1,211 million in fiscal 2022 and $1,333 million in fiscal 2021, and purchases of property and equipment of $226 million and $162 million, respectively; they do not directly state free cash flow or the requested share [3]. Operating cash flows decreased by 8% in fiscal 2022, primarily because of the timing of accounts receivable billings and collections and employee compensation payments, partially offset by higher net income [1].",
+      "answer": "NetApp generated $1,211 million of cash from operating activities in fiscal 2022, and $1,333 million in fiscal 2021 [4]. The cash used in financing activities in fiscal 2022 totaled $1.0 billion, which included $600 million for the repurchase of shares and $446 million for the payment of dividends [2][4]. In fiscal 2021, cash flows used in financing activities were $444 million, which included $427 million for dividends and $125 million for share repurchases [2][4]. \n\nThe change in the amount returned to shareholders was primarily due to an increase in share repurchases in fiscal 2022 compared to fiscal 2021, reflecting higher net income and increased share repurchases [1].",
       "answer_type": "grounded",
       "retrieval_hit": true,
-      "judge_verdict": "over_refusal",
-      "judge_rationale": "Despite providing inputs and the reason for the decline, it declines to calculate the requested free cash flow and shareholder-return shares."
+      "judge_verdict": "partially_correct",
+      "judge_rationale": "Correctly reports operating cash flow and shareholder payouts, but omits free cash flow and payout percentages and explains the wrong change."
     },
     {
       "id": "ntap_2022_q3",
       "company": "NTAP",
       "difficulty": "complex",
       "question": "Is NetApp's fiscal 2022 profit growth sustainable? Separate one-off effects from operating performance, assess the contribution of Public Cloud, and name the main risks for fiscal 2023.",
-      "answer": "I could not find this information in the available annual reports, so I will not guess a figure.",
-      "answer_type": "not_found",
+      "answer": "I can only answer questions about the annual reports (Form 10-K) of the NASDAQ technology companies this assistant covers, for fiscal years 2016–2022. I do not give investment advice.",
+      "answer_type": "out_of_scope",
       "retrieval_hit": false,
       "judge_verdict": "over_refusal",
-      "judge_rationale": "The candidate declines to answer, although the reference provides the operating, tax, Public Cloud, and fiscal 2023 risk information requested."
+      "judge_rationale": "The candidate refuses to assess NetApp’s fiscal 2022 results, although the reference provides the requested analysis and risks."
     },
     {
       "id": "ntap_2022_q4",
       "company": "NTAP",
       "difficulty": "medium",
       "question": "In which years was NetApp's return higher and lower than the return of the S&P 500 and the S&P 500 Information Technology indexes?",
-      "answer": "The passage provides cumulative total-return values, not annual returns. Comparing the reported values at each fiscal year-end, NetApp was higher than both indexes in April 2018 and April 2019, lower than both in April 2020 and April 2021, and higher than the S&P 500 but lower than the S&P 500 Information Technology Index in April 2022. [1]",
+      "answer": "NetApp's return was higher than the S&P 500 Index in the years ending April 29, 2022, April 30, 2021, and April 29, 2020, with returns of $210.14, $209.35, and $116.49 respectively, compared to the S&P 500 returns of $189.68, $189.28, and $126.28 for those years [1]. \n\nNetApp's return was lower than the S&P 500 Information Technology Index in the years ending April 29, 2022, April 30, 2021, and April 29, 2020, with returns of $210.14, $209.35, and $116.49 respectively, compared to the S&P 500 Information Technology Index returns of $283.70, $278.43, and $175.04 for those years [1].",
       "answer_type": "grounded",
       "retrieval_hit": true,
       "judge_verdict": "incorrect",
-      "judge_rationale": "It compares cumulative values rather than yearly returns, incorrectly classifying 2019 and 2021; NetApp beat both indexes in 2018 and 2021."
+      "judge_rationale": "It compares cumulative investment values rather than annual returns, misclassifies 2020 and 2021, and omits 2018 and 2019."
     },
     {
       "id": "ntap_2022_q5",
       "company": "NTAP",
       "difficulty": "simple",
       "question": "Between sales and marketing, research and development, and general and administrative expenses, which was the highest in fiscal 2020, 2021 and 2022?",
-      "answer": "Sales and marketing was the highest in fiscal 2020, 2021, and 2022: it was $1,585 million in fiscal 2020, $1,744 million in fiscal 2021, and $1,857 million in fiscal 2022. Research and development was $847 million in fiscal 2020 and $881 million in both fiscal 2021 and fiscal 2022; general and administrative was $263 million in fiscal 2020, $257 million in fiscal 2021, and $279 million in fiscal 2022. [1][2]",
+      "answer": "In fiscal 2022, the highest expenses were in Sales and Marketing at $1,857 million, followed by Research and Development at $881 million, and General and Administrative at $279 million [1][2]. In fiscal 2021, Sales and Marketing was again the highest at $1,744 million, followed by Research and Development at $881 million, and General and Administrative at $257 million [1][2]. In fiscal 2020, Sales and Marketing was the highest at $1,585 million, followed by Research and Development at $847 million, and General and Administrative at $263 million [1][2].",
       "answer_type": "grounded",
       "retrieval_hit": false,
       "judge_verdict": "correct",
-      "judge_rationale": "Correctly identifies sales and marketing as highest in all three years and reports the expense figures accurately."
+      "judge_rationale": "Correctly identifies sales and marketing as the highest expense in all three years, with figures matching the reference."
     },
     {
       "id": "ntap_2022_q6",
       "company": "NTAP",
       "difficulty": "complex",
       "question": "What does it mean when an asset or a liability is Level 1 or Level 2? Which of NetApp's financial instruments are of each level, and how did each evolve from fiscal 2021 to fiscal 2022?",
-      "answer": "Level 1 inputs are unadjusted quoted prices for identical assets or liabilities in active markets; Level 2 inputs include quoted prices in less active markets, prices for similar instruments in active markets, and other observable or observable-market-corroborated inputs. [1]\n\nIn fiscal 2021, Level 1 instruments included cash of $4,468 million, U.S. Treasury and government debt securities of $4 million, and mutual funds of $8 million and $32 million; Level 2 instruments included corporate bonds of $59 million, U.S. Treasury and government debt securities of $4 million, certificates of deposit of $61 million, and foreign currency exchange contract assets of $9 million and liabilities of $(1) million. [2]\n\nIn fiscal 2022, Level 1 instruments included cash of $4,041 million, U.S. Treasury and government debt securities of $13 million, and mutual funds of $6 million and $30 million; Level 2 instruments included corporate bonds of $9 million, certificates of deposit of $71 million, and foreign currency exchange contract assets of $2 million and liabilities of $(29) million. [1]\n\nComparing the reported amounts, cash and both mutual-fund amounts decreased, while the Level 1 Treasury and government securities amount increased; among Level 2 instruments, corporate bonds and contract assets decreased, certificates of deposit increased, and contract liabilities became more negative. U.S. Treasury and government debt securities were split between Level 1 and Level 2 in fiscal 2021, but were entirely Level 1 in fiscal 2022. [1][2]",
+      "answer": "Level 1 assets or liabilities are measured using observable inputs that reflect quoted prices for identical assets or liabilities in active markets. Level 2 assets or liabilities use inputs that reflect quoted prices for identical assets or liabilities in less active markets or other observable inputs. \n\nFor NetApp, the financial instruments classified as Level 1 include:\n- Cash: $4,041 million in fiscal 2022, unchanged from fiscal 2021 [1].\n\nThe financial instruments classified as Level 2 include:\n- Corporate bonds: $9 million in fiscal 2022, down from $58 million in fiscal 2021 [1].\n- U.S. Treasury and government debt securities: $13 million in fiscal 2022, up from $8 million in fiscal 2021 [1].\n- Certificates of deposit: $71 million in fiscal 2022, up from $61 million in fiscal 2021 [1].\n\nOverall, the total cash, cash equivalents, and short-term investments for NetApp were $4,134 million in fiscal 2022, compared to $4,054 million in fiscal 2021 [1].",
       "answer_type": "grounded",
       "retrieval_hit": true,
-      "judge_verdict": "correct",
-      "judge_rationale": "Accurately defines both levels and reports each classified instrument’s 2021 and 2022 values, including the Treasury split and currency-contract liabilities."
+      "judge_verdict": "partially_correct",
+      "judge_rationale": "Definitions are broadly right, but cash’s change is wrong, Treasuries are misclassified, corporate bonds’ 2021 value is wrong, and mutual funds and currency contracts are omitted."
     },
     {
       "id": "ntap_2022_q7",
       "company": "NTAP",
       "difficulty": "complex",
       "question": "What is the company's main business activity, and which product or service best represents it?",
-      "answer": "NetApp is a global cloud-led, data-centric software company focused primarily on enterprise storage and data management, cloud storage, and cloud operations markets [3][5]. The report does not identify one product or service as best representing the company; it describes its offerings broadly as public cloud services and hybrid cloud solutions [3].",
+      "answer": "NetApp's main business activity is focused primarily on enterprise storage and data management, cloud storage, and cloud operations markets [5]. The product that best represents this activity is its Hybrid Cloud portfolio, which offers storage management and infrastructure solutions designed to operate with public clouds, unlocking the potential of hybrid, multi-cloud operations [3].",
       "answer_type": "grounded",
       "retrieval_hit": false,
-      "judge_verdict": "partially_correct",
-      "judge_rationale": "Correctly describes NetApp’s business, but fails to identify ONTAP or Hybrid Cloud storage systems as a representative product or service."
+      "judge_verdict": "correct",
+      "judge_rationale": "It identifies NetApp’s storage and data-management business and names its Hybrid Cloud storage portfolio, which the reference accepts as representative."
     },
     {
       "id": "ntap_2022_q8",
       "company": "NTAP",
       "difficulty": "simple",
       "question": "How much revenue did the company report for the fiscal year, and how much did it report for the previous year?",
-      "answer": "NetApp reported net revenues of $6,318 million in fiscal 2022 and $5,744 million in fiscal 2021 [3].",
+      "answer": "NetApp reported total revenues of $6,318 million for the fiscal year 2022, compared to $5,744 million for the fiscal year 2021 [3].",
       "answer_type": "grounded",
       "retrieval_hit": true,
       "judge_verdict": "correct",
-      "judge_rationale": "The candidate gives the correct net revenue figures for fiscal 2022 and fiscal 2021."
+      "judge_rationale": "The candidate gives the correct revenue figures for fiscal 2022 and fiscal 2021."
     },
     {
       "id": "ntap_2022_q9",
       "company": "NTAP",
       "difficulty": "medium",
       "question": "Did the company's operating activities generate or consume cash during the fiscal year, and by how much?",
-      "answer": "NetApp’s operating activities generated $1.2 billion of cash during fiscal 2022; the reported net cash provided by operating activities was $1,211 million [2][3].",
+      "answer": "NetApp's operating activities generated cash during the fiscal year 2022, with net cash provided by operating activities amounting to $1,211 million [2][3].",
       "answer_type": "grounded",
       "retrieval_hit": true,
       "judge_verdict": "correct",
-      "judge_rationale": "The candidate correctly states operating activities generated cash and gives the fiscal 2022 amount of $1,211 million."
+      "judge_rationale": "The candidate correctly states that operating activities generated $1,211 million in cash in fiscal 2022."
     },
     {
       "id": "ntap_2022_q10",
       "company": "NTAP",
       "difficulty": "complex",
       "question": "What risk does the company identify, and how does it explain that it could affect its operations or results?",
-      "answer": "The company identifies risks from the COVID-19 pandemic and other disruptions, including natural disasters, power shortages, and failures of telecommunications or business information systems. These could impede the movement of personnel, inventory, equipment, and products, disrupt business operations and supply chains, and impair the company’s ability to meet customer demand, potentially harming operating results, financial condition, and cash flows [1][3].",
+      "answer": "NetApp identifies several risks that could affect its operations and results. One significant risk is the ongoing COVID-19 pandemic, which is disrupting business operations by negatively impacting demand for products and services, restricting sales and marketing efforts, and disrupting the supply chain, including delays and increased costs of critical product components [3]. Additionally, the company notes that natural disasters, such as earthquakes and wildfires, particularly in Northern California where its headquarters is located, could adversely impact its ability to operate and its financial condition [1]. Furthermore, changes in tax laws and regulations could increase the company's effective tax rate and harm its operating results [1]. Quality and reliability issues with products and services could also lead to customer dissatisfaction and financial losses [2].",
       "answer_type": "grounded",
       "retrieval_hit": true,
       "judge_verdict": "correct",
-      "judge_rationale": "Identifies COVID-19 and related disruptions and explains their potential effects on operations, supply chains, customer demand, and financial results."
+      "judge_rationale": "The candidate identifies COVID-19 and explains its effects on demand, sales, supply chains, component costs, and operations, consistent with the reference."
     },
     {
       "id": "nvda_2021_q1",
       "company": "NVDA",
       "difficulty": "simple",
       "question": "What were NVIDIA's revenue and net income in fiscal year 2021, and how did they compare with fiscal year 2020?",
-      "answer": "NVIDIA’s revenue was $16,675 million in fiscal year 2021, up 53% from $10,918 million in fiscal year 2020. Net income was $4,332 million in fiscal year 2021, up 55% from $2,796 million in fiscal year 2020. [3]",
+      "answer": "NVIDIA's revenue for fiscal year 2021 was $16.68 billion, which was up 53% from $10.92 billion in fiscal year 2020 [3]. The net income for fiscal year 2021 was $4.33 billion, an increase of 55% compared to $2.80 billion in fiscal year 2020 [3].",
       "answer_type": "grounded",
       "retrieval_hit": true,
       "judge_verdict": "correct",
-      "judge_rationale": "Both years’ revenue and net income match the reference; the stated 55% net income increase is consistent with those figures."
+      "judge_rationale": "Revenue and net income figures match the reference after rounding; the stated 55% net income increase is consistent with the figures."
     },
     {
       "id": "nvda_2021_q2",
       "company": "NVDA",
       "difficulty": "simple",
       "question": "How many employees did NVIDIA have at the end of fiscal year 2021, in how many countries, and how many worked in research and development?",
-      "answer": "At the end of Fiscal 2021, NVIDIA had 18,975 employees in 29 countries, of whom 13,532 worked in research and development [1].",
+      "answer": "At the end of fiscal year 2021, NVIDIA had 18,975 employees in 29 countries, with 13,532 engaged in research and development [1][3].",
       "answer_type": "grounded",
       "retrieval_hit": true,
       "judge_verdict": "correct",
@@ -640,132 +640,132 @@
       "company": "NVDA",
       "difficulty": "medium",
       "question": "How did NVIDIA's Data Center revenue change in fiscal year 2021, what drove it, and how much of total revenue did Mellanox contribute?",
-      "answer": "NVIDIA’s Data Center revenue was up 124% in fiscal year 2021, driven by the Mellanox acquisition and the ramp of the NVIDIA Ampere GPU architecture [2]. Mellanox contributed 10% of total company revenue in fiscal year 2021 [2].",
+      "answer": "NVIDIA's Data Center revenue increased by 124% in fiscal year 2021 compared to the previous year. This growth was driven by the Mellanox acquisition and the ramp of the NVIDIA Ampere GPU architecture [2]. Mellanox revenue contributed 10% of total company revenue in fiscal year 2021 [2][4].",
       "answer_type": "grounded",
       "retrieval_hit": true,
       "judge_verdict": "correct",
-      "judge_rationale": "The candidate correctly states the 124% increase, both drivers, and Mellanox’s 10% contribution to total revenue."
+      "judge_rationale": "The candidate correctly states the 124% increase, both growth drivers, and Mellanox’s 10% contribution to total revenue."
     },
     {
       "id": "pega_2020_q1",
       "company": "PEGA",
       "difficulty": null,
       "question": "What is the expectation of their business model on the future?",
-      "answer": "Pegasystems expects its transition to a more subscription-based model to require significant investment, and says revenues and cash flows may fluctuate more than anticipated in the near term. It also says the transition’s impact may be difficult to determine contemporaneously [3]. The report cautions that these are forward-looking matters subject to risks and uncertainties, and does not state a definite future outcome [2].",
+      "answer": "Pegasystems Inc. expects that transitioning to a more subscription-based business model may have negative revenue and/or cash flow implications. This shift reflects a significant change from perpetual license sales to providing clients the right to access software in a hosted environment or use downloaded software for a specified subscription period. The market acceptance of their subscription-based offering will depend on their ability to innovate, improve product usability, and optimally price their products in light of marketplace conditions, competition, costs, and client demand [4]. Additionally, they acknowledge that their revenues and cash flows may fluctuate more than anticipated in the near term due to this transition [3].",
       "answer_type": "grounded",
       "retrieval_hit": true,
       "judge_verdict": "correct",
-      "judge_rationale": "The candidate identifies the expected transition to a more subscription-based business model; its additional caveats do not contradict the reference."
+      "judge_rationale": "The candidate identifies the expected transition to a more subscription-based business model and adds consistent context about its potential effects."
     },
     {
       "id": "pega_2020_q2",
       "company": "PEGA",
       "difficulty": null,
-      "question": "What 4 abilities will success depend on?",
-      "answer": "Success depends on the ability to enhance current products, address product defects or errors, acquire or develop and introduce new products that meet client needs, and keep pace with technology and regulatory changes [1].",
+      "question": "In the business overview, the company says that whether it is successful depends, in part, on four abilities. What are they?",
+      "answer": "The company's success depends on its ability to manage its expenses as it grows its organization appropriately, successfully execute its marketing and sales strategies, successfully incorporate acquired technologies into its unified Pega Platform, and develop new products or product enhancements [2].",
       "answer_type": "grounded",
-      "retrieval_hit": false,
-      "judge_verdict": "partially_correct",
-      "judge_rationale": "Mentions developing new products and enhancing existing ones, but misses marketing and sales execution, expense management, and integrating acquired technologies."
+      "retrieval_hit": true,
+      "judge_verdict": "correct",
+      "judge_rationale": "The candidate identifies all four abilities, with minor wording differences that preserve the reference’s meaning."
     },
     {
       "id": "pega_2020_q3",
       "company": "PEGA",
       "difficulty": null,
       "question": "Where is headquarters going to be moved to?",
-      "answer": "Pegasystems expects to enter into a new lease for a facility within the greater Boston area [1][3].",
+      "answer": "Pegasystems Inc. expects to enter into a new lease agreement for a facility within the greater Boston area after vacating their Cambridge, Massachusetts corporate headquarters [1][2][4].",
       "answer_type": "grounded",
       "retrieval_hit": true,
       "judge_verdict": "correct",
-      "judge_rationale": "The candidate identifies the planned headquarters location as the greater Boston area, matching the reference."
+      "judge_rationale": "The candidate identifies the planned new headquarters location as the greater Boston area, consistent with the reference."
     },
     {
       "id": "pega_2020_q4",
       "company": "PEGA",
       "difficulty": null,
       "question": "How many employees total, and subdivided by countries?",
-      "answer": "As of January 31, 2021, Pegasystems had 5,776 employees total: 2,476 in the Americas, 1,306 in Europe, 1,668 in India, and 326 elsewhere in Asia-Pacific. The report gives these figures by region, not by individual country. [5]",
+      "answer": "As of January 31, 2021, Pegasystems had a total of 5,776 employees, with the following distribution: 2,476 were based in the Americas, 1,306 were based in Europe, 1,668 were based in India, and 326 were based elsewhere in Asia-Pacific [5].",
       "answer_type": "grounded",
       "retrieval_hit": true,
       "judge_verdict": "correct",
-      "judge_rationale": "Provides the correct total and all geographic breakdown figures; accurately notes the report does not break them down by individual country."
+      "judge_rationale": "The total and all four geographic employee counts match the reference."
     },
     {
       "id": "pega_2020_q5",
       "company": "PEGA",
       "difficulty": null,
       "question": "How much cash balance sits outside the US?",
-      "answer": "As of December 31, 2020, $66.0 million of cash and cash equivalents were held in foreign subsidiaries [1].",
+      "answer": "As of December 31, 2020, Pegasystems had $66.0 million of its cash and cash equivalents held in foreign subsidiaries [1].",
       "answer_type": "grounded",
       "retrieval_hit": true,
       "judge_verdict": "correct",
-      "judge_rationale": "The candidate correctly states that $66.0 million of cash and cash equivalents were held in foreign subsidiaries as of December 31, 2020."
+      "judge_rationale": "The candidate correctly states that $66.0 million in cash and cash equivalents was held in foreign subsidiaries as of December 31, 2020."
     },
     {
       "id": "pega_2020_q6",
       "company": "PEGA",
       "difficulty": null,
       "question": "What's the common stock variation for an investment of $100 of Pegasystems between 2015 and 2020 year by year?",
-      "answer": "For a $100 investment in Pegasystems common stock, the reported cumulative total stockholder return was $100.00 in 2015, $131.46 in 2016, $172.58 in 2017, $175.44 in 2018, $292.66 in 2019, and $490.22 in 2020 [2].",
+      "answer": "For an investment of $100 in Pegasystems Inc. common stock from December 31, 2015, to December 31, 2020, the year-by-year values are as follows:\n\n- 2015: $100.00\n- 2016: $131.46\n- 2017: $172.58\n- 2018: $175.44\n- 2019: $292.66\n- 2020: $490.22 [2].",
       "answer_type": "grounded",
       "retrieval_hit": true,
       "judge_verdict": "correct",
-      "judge_rationale": "The candidate provides the correct value for every year from 2015 through 2020."
+      "judge_rationale": "The candidate provides all six year-by-year values from 2015 through 2020, matching the reference exactly."
     },
     {
       "id": "pega_2020_q7",
       "company": "PEGA",
       "difficulty": null,
       "question": "What amounts totals (in thousands) does the company report for 2020 on: total assets, total current liabilities, total liabilities, total revenue, total cost of revenue?",
-      "answer": "For 2020, the company reports total assets of 1,604,262, total current liabilities of 460,135, and total liabilities of 1,062,090 (in thousands) [5]. The provided passages do not state total revenue or total cost of revenue.",
+      "answer": "Pegasystems Inc. reported total assets of $1,604,262 thousand for the year 2020 [5]. The total current liabilities were $460,135 thousand [5]. The total liabilities amounted to $1,062,090 thousand [5]. However, the passages do not provide the figures for total revenue and total cost of revenue for 2020.",
       "answer_type": "grounded",
       "retrieval_hit": true,
-      "judge_verdict": "partially_correct",
-      "judge_rationale": "Correctly reports all three balance-sheet totals but omits the requested revenue and cost of revenue, incorrectly claiming they are unavailable."
+      "judge_verdict": "over_refusal",
+      "judge_rationale": "It gives the three balance-sheet amounts correctly but says revenue and cost of revenue are unavailable, though the reference provides both."
     },
     {
       "id": "pega_2020_q8",
       "company": "PEGA",
       "difficulty": null,
       "question": "What are the subsidiaries names and the states of jurisdiction of entity they reside in?",
-      "answer": "The listed subsidiaries and their states or jurisdictions of entity are: Antenna Software, LLC — Delaware; Pegasystems BV — Netherlands; Pegasystems France — France; Pegasystems GmbH — Germany; Pegasystems Limited — United Kingdom; Pegasystems PTY Limited — Australia; Pegasystems Software Limited sp. z.o.o. — Poland; and Pegasystems Worldwide India Private Limited — India. The exhibit notes that it omits subsidiaries that, considered in the aggregate, would not constitute a significant subsidiary. [1]",
+      "answer": "The subsidiaries of Pegasystems Inc. and their states or jurisdictions are as follows: Antenna Software, LLC - Delaware; Pegasystems BV - Netherlands; Pegasystems France - France; Pegasystems GmbH - Germany; Pegasystems Limited - United Kingdom; Pegasystems PTY Limited - Australia; Pegasystems Software Limited sp. z.o.o. - Poland; Pegasystems Worldwide India Private Limited - India [1].",
       "answer_type": "grounded",
       "retrieval_hit": true,
       "judge_verdict": "correct",
-      "judge_rationale": "The candidate lists all eight subsidiaries with their jurisdictions exactly as in the reference; the additional exhibit note does not affect the answer."
+      "judge_rationale": "The candidate lists all eight subsidiaries and their jurisdictions exactly as in the reference."
     },
     {
       "id": "qcom_2021_q1",
       "company": "QCOM",
       "difficulty": "simple",
       "question": "What were Qualcomm's total revenues and net income in fiscal 2021, and how did they compare with fiscal 2020?",
-      "answer": "Qualcomm’s total revenues were $33,566 million in fiscal 2021, compared with $23,531 million in fiscal 2020; the report describes this as an increase of 43% [1][2]. Net income was $9,043 million in fiscal 2021, compared with $5,198 million in fiscal 2020; the report describes this as an increase of 74% [1][2].",
+      "answer": "Qualcomm's total revenues were $33.6 billion in fiscal 2021, an increase of 43% compared to revenues of $23.5 billion in fiscal 2020. The net income was $9.0 billion in fiscal 2021, an increase of 74% compared to net income of $5.2 billion in fiscal 2020 [2].",
       "answer_type": "grounded",
       "retrieval_hit": true,
       "judge_verdict": "correct",
-      "judge_rationale": "All four figures match the reference, and both revenues and net income increased. The percentage increases are consistent with the figures."
+      "judge_rationale": "The revenue and net income figures match the reference after rounding, and both year-over-year increases are accurate."
     },
     {
       "id": "qcom_2021_q2",
       "company": "QCOM",
       "difficulty": "medium",
       "question": "How much revenue did Qualcomm's QCT segment generate in fiscal 2021, and how was it split between handsets, RFFE, automotive and IoT?",
-      "answer": "Qualcomm’s QCT segment generated $27,019 million in fiscal 2021: $16,830 million from handsets, $4,158 million from RFFE, $975 million from automotive, and $5,056 million from IoT [2].",
+      "answer": "Qualcomm's QCT segment generated total revenues of $27,019 million in fiscal 2021. The revenue split was as follows: Handsets generated $16,830 million, RFFE generated $4,158 million, automotive generated $975 million, and IoT generated $5,056 million [1][2].",
       "answer_type": "grounded",
       "retrieval_hit": true,
       "judge_verdict": "correct",
-      "judge_rationale": "The total QCT revenue and all four category figures match the reference."
+      "judge_rationale": "The candidate gives the correct QCT total and all four requested fiscal 2021 revenue figures."
     },
     {
       "id": "qcom_2021_q3",
       "company": "QCOM",
       "difficulty": "medium",
       "question": "What were the licensing revenues and the earnings before taxes of Qualcomm's QTL segment in fiscal 2021, and what margin did that give?",
-      "answer": "Qualcomm’s QTL segment had licensing revenues of $6,320 million and earnings before taxes (EBT) of $4,627 million in fiscal 2021; EBT was 73% of revenues [1].",
+      "answer": "Qualcomm's QTL segment had licensing revenues of $6,320 million and earnings before taxes (EBT) of $4,627 million in fiscal 2021. This resulted in an EBT margin of 73% [1][3].",
       "answer_type": "grounded",
       "retrieval_hit": true,
       "judge_verdict": "correct",
-      "judge_rationale": "The candidate correctly states fiscal 2021 QTL licensing revenues, earnings before taxes, and the 73% margin."
+      "judge_rationale": "The candidate gives the correct fiscal 2021 licensing revenues, earnings before taxes, and 73% margin."
     }
   ]
 }
