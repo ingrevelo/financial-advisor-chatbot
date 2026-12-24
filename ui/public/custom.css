@@ -88,6 +88,28 @@ body {
 .dark #header::before {
   background-image: url("/public/logo_dark.svg");
 }
+/* With the sidebar closed, and on phones, its button and "new chat" take the first
+   84px of the header: the wordmark starts after them. */
+#header:has(#sidebar-trigger-button)::before {
+  left: 96px;
+}
+/* Small phones: a smaller wordmark, then the mark alone, so "About" still fits. */
+@media (max-width: 420px) {
+  #header:has(#sidebar-trigger-button)::before {
+    left: 90px;
+    padding-left: 28px;
+    background-size: 20px;
+    font-size: 16px;
+  }
+}
+@media (max-width: 340px) {
+  #header:has(#sidebar-trigger-button)::before {
+    content: "";
+    width: 24px;
+    height: 24px;
+    padding-left: 0;
+  }
+}
 #readme-button {
   text-transform: uppercase;
   letter-spacing: 0.12em;
