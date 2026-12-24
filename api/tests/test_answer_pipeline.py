@@ -23,7 +23,15 @@ from app.rag.answer import AnswerPipeline
 from app.rag.conformance import collect_events, validate_event_stream
 from app.rag.coverage import Coverage
 from app.rag.mentions import CompanyDirectory
-from app.rag.refusals import NOT_FOUND_EN, NOT_FOUND_ES, OUT_OF_SCOPE_ES
+from app.rag.prompt import SCOPE_CHECK_PROMPT
+from app.rag.refusals import (
+    COMPANY_NOT_NAMED_EN,
+    COMPANY_NOT_NAMED_ES,
+    NOT_FOUND_EN,
+    NOT_FOUND_ES,
+    OUT_OF_SCOPE_EN,
+    OUT_OF_SCOPE_ES,
+)
 
 COVERAGE = Coverage(tickers=frozenset({"NTAP"}), years=frozenset(range(2016, 2023)))
 TECH_COMPANIES_CSV = Path(__file__).resolve().parents[2] / "scripts" / "tech_companies.csv"
@@ -225,12 +233,12 @@ def test_filters_reach_the_retriever(filters, expected):
     assert retriever.calls == [("What were NetApp's revenues?", expected)]
 
 
-def resolving_pipeline(retriever):
+def resolving_pipeline(retriever, model=None):
     """A pipeline that reads the company and the year out of the conversation."""
     directory = CompanyDirectory.from_csv(TECH_COMPANIES_CSV)
     return AnswerPipeline(
         retriever,
-        FakeModel(GROUNDED, "Revenue was $6.3 billion [1]."),
+        model if model is not None else FakeModel(GROUNDED, "Revenue was $6.3 billion [1]."),
         Coverage.from_csv(TECH_COMPANIES_CSV),
         sim_threshold=-1.0,
         max_history_turns=5,
@@ -256,6 +264,144 @@ def test_a_follow_up_searches_the_company_and_the_year_of_the_last_question():
     [(question, filters)] = retriever.calls
     assert question == "And its net sales?"
     assert filters == RetrievalFilters(ticker="AAPL", year=2020)
+
+
+# ---- No company in the question, the selector or the conversation -------------
+
+
+def test_a_question_without_a_company_asks_which_one_and_searches_nothing():
+    retriever = FakeRetriever([chunk()])
+    subject = resolving_pipeline(retriever)
+
+    events = answer(subject, "How much cash balance sits outside the US?")
+
+    assert events == [
+        Sources(sources=()),
+        Token(text=COMPANY_NOT_NAMED_EN),
+        Done(answer_type="not_found"),
+    ]
+    assert retriever.calls == []
+
+
+def test_an_off_topic_question_without_a_company_stays_out_of_scope():
+    # The model reads the question with no passages: off-topic or advice is still refused.
+    retriever = FakeRetriever([chunk()])
+    model = FakeModel("ANSWER_TYPE: out_of_scope\n\n", "I only answer about annual reports.")
+
+    events = answer(resolving_pipeline(retriever, model), "Tell me a joke.")
+
+    assert text_of(events) == OUT_OF_SCOPE_EN.format(min_year=2016, max_year=2022)
+    assert events[-1] == Done(answer_type="out_of_scope")
+    assert retriever.calls == []
+    assert "[1]" not in model.calls[0][-1].content  # no passages are sent
+    assert model.sent == 1  # only the header is read
+    assert model.stream_closed
+
+
+def test_the_scope_check_has_its_own_prompt_and_sends_no_context():
+    # The answer prompt, read with no passages, refused valid questions about a report.
+    model = FakeModel("ANSWER_TYPE: not_found")
+
+    answer(resolving_pipeline(FakeRetriever([chunk()]), model), "Where is headquarters moving to?")
+
+    [messages] = model.calls
+    assert messages[0].content == SCOPE_CHECK_PROMPT
+    assert messages[-1].content == "<question>\nWhere is headquarters moving to?\n</question>"
+
+
+def test_a_one_line_out_of_scope_reply_is_refused():
+    # The scope check replies with the header alone: no line break ends it.
+    model = FakeModel("ANSWER_TYPE: out", "_of_scope")
+
+    events = answer(resolving_pipeline(FakeRetriever([chunk()]), model), "Tell me a joke.")
+
+    assert events[-1] == Done(answer_type="out_of_scope")
+    assert model.stream_closed
+
+
+def test_a_model_that_finds_nothing_without_passages_asks_for_the_company():
+    model = FakeModel("ANSWER_TYPE: not_found\n\n", "No passages were retrieved.")
+
+    events = answer(resolving_pipeline(FakeRetriever([chunk()]), model), "How many employees?")
+
+    assert text_of(events) == COMPANY_NOT_NAMED_EN
+    assert events[-1] == Done(answer_type="not_found")
+
+
+def test_the_company_is_asked_in_the_language_of_the_question():
+    events = answer(resolving_pipeline(FakeRetriever([chunk()])), "¿Cuántos empleados tienen?")
+
+    assert text_of(events) == COMPANY_NOT_NAMED_ES
+
+
+def test_a_question_that_compares_companies_is_searched_without_asking():
+    retriever = FakeRetriever([chunk()])
+
+    events = answer(resolving_pipeline(retriever), "Compare the revenue of Apple and Microsoft")
+
+    assert events[-1] == Done(answer_type="grounded")
+    assert retriever.calls[0][1] == RetrievalFilters()
+
+
+def test_a_company_picked_in_the_selector_is_not_asked_again():
+    retriever = FakeRetriever([chunk()])
+    chosen = RetrievalFilters(ticker="PEGA")
+
+    events = answer(resolving_pipeline(retriever), "How many employees?", filters=chosen)
+
+    assert events[-1] == Done(answer_type="grounded")
+    assert retriever.calls[0][1] == chosen
+
+
+def test_a_company_named_earlier_in_the_conversation_is_not_asked_again():
+    retriever = FakeRetriever([chunk()])
+    history = [
+        ConversationTurn("Compare the revenue of Apple and Microsoft", "Apple had more [1]."),
+    ]
+
+    events = answer(resolving_pipeline(retriever), "And their margins?", history)
+
+    assert events[-1] == Done(answer_type="grounded")
+
+
+@pytest.mark.parametrize("reply", ["Pegasystems", "I mean Pega", "for Pega in 2020"])
+def test_the_reply_with_the_company_answers_the_question_asked_before(reply):
+    retriever = FakeRetriever([chunk()])
+    history = [ConversationTurn("How much cash sits outside the US?", COMPANY_NOT_NAMED_EN)]
+
+    events = answer(resolving_pipeline(retriever), reply, history)
+
+    [(question, filters)] = retriever.calls
+    assert question == f"How much cash sits outside the US? ({reply})"
+    assert filters.ticker == "PEGA"
+    assert events[-1] == Done(answer_type="grounded")
+
+
+def test_a_new_question_after_being_asked_is_not_joined_to_the_old_one():
+    retriever = FakeRetriever([chunk()])
+    history = [ConversationTurn("How much cash sits outside the US?", COMPANY_NOT_NAMED_EN)]
+    new_question = "What were the net revenues of NetApp in fiscal 2022?"
+
+    answer(resolving_pipeline(retriever), new_question, history)
+
+    assert retriever.calls[0][0] == new_question
+
+
+def test_the_company_is_asked_only_once():
+    # A reply that still names no covered company is searched in every report, as before.
+    retriever = FakeRetriever([chunk()])
+    history = [ConversationTurn("How much cash sits outside the US?", COMPANY_NOT_NAMED_EN)]
+
+    events = answer(resolving_pipeline(retriever), "Any of them", history)
+
+    assert events[-1] == Done(answer_type="grounded")
+    assert retriever.calls[0][1] == RetrievalFilters()
+
+
+def test_a_year_outside_the_reports_is_refused_before_asking_the_company():
+    events = answer(resolving_pipeline(FakeRetriever([chunk()])), "Revenue in 2010?")
+
+    assert events[-1] == Done(answer_type="out_of_scope")
 
 
 def test_without_a_directory_the_question_is_not_read():

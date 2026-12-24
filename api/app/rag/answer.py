@@ -5,6 +5,9 @@ For each question:
 
     0. resolve_filters  the company and year the question (or the conversation) is about
     1. check_scope      a year or ticker outside the reports is refused, nothing is searched
+       no company       with no company in the question, the selector or the conversation,
+                        nothing is searched: the model refuses an off-topic request, and
+                        for any other the assistant asks which company, once
     2. retrieve         the best passages
     3. check_retrieval  no passage, or none similar enough, is not_found
     4. generate         the model answers from the passages and cites them as [n]
@@ -34,9 +37,15 @@ from app.rag.contract import (
     Token,
 )
 from app.rag.coverage import Coverage
-from app.rag.mentions import CompanyDirectory, resolve_filters
-from app.rag.prompt import AnswerStreamParser, PromptMessage, build_messages
+from app.rag.mentions import CompanyDirectory, names_a_company, resolve_filters
+from app.rag.prompt import (
+    AnswerStreamParser,
+    PromptMessage,
+    build_messages,
+    build_scope_check_messages,
+)
 from app.rag.refusals import (
+    COMPANY_NOT_NAMED_TEXTS,
     Refusal,
     check_answer,
     check_retrieval,
@@ -44,6 +53,11 @@ from app.rag.refusals import (
     detect_language,
     refusal_message,
 )
+
+
+# Most words, besides the company and the year, of a reply that only says which company the
+# last question was about ("I mean Pega", "for Pegasystems in 2020").
+_MAX_REPLY_WORDS = 3
 
 
 class Retriever(Protocol):
@@ -86,14 +100,24 @@ class AnswerPipeline:
         history: Sequence[ConversationTurn],
         filters: RetrievalFilters | None = None,
     ) -> AsyncGenerator[PipelineEvent, None]:
+        asked_before = bool(history) and history[-1].answer in COMPANY_NOT_NAMED_TEXTS
+        if asked_before and self._directory is not None:
+            question = _with_the_question_asked_before(question, history[-1], self._directory)
         language = detect_language(question)
         keywords = None  # the words for the full-text search; None = the whole question
+        company_known = True  # without a directory the question is not read
         if self._directory is not None:
             filters = resolve_filters(
                 question, history, filters, self._directory, self._coverage
             )
             keywords = self._directory.without_mentions(question)
+            company_known = filters.ticker is not None or names_a_company(
+                question, history, self._directory
+            )
         refusal = check_scope(question, filters, self._coverage)
+        if refusal is None and not company_known and not asked_before:
+            # Asked once: a second question without a company is searched in every report.
+            refusal = await self._refusal_without_a_company(question, history)
         if refusal is None:
             chunks = await self._retriever.retrieve(
                 question, filters or RetrievalFilters(), keywords
@@ -150,9 +174,50 @@ class AnswerPipeline:
         await self._retriever.aclose()
         await self._model.aclose()
 
+    async def _refusal_without_a_company(
+        self, question: str, history: Sequence[ConversationTurn]
+    ) -> Refusal:
+        """What to reply to a question that names no company: out of scope, or which company.
+
+        The model sorts the question with the scope-check prompt and nothing is searched. An
+        off-topic request or one for investment advice ("tell me a joke", "which stock should I
+        buy") stays `out_of_scope`. Anything else may be about a report, so the assistant asks
+        for the company. Only the header of the reply is read.
+        """
+        messages = build_scope_check_messages(
+            question, history, max_history_turns=self._max_history_turns
+        )
+        parser = AnswerStreamParser()
+        pieces = self._model.stream(messages)
+        try:
+            async for piece in pieces:
+                parser.feed(piece)
+                if parser.header_found:
+                    break
+            else:
+                parser.finish()  # the reply is one line: its header ends with the stream
+        finally:
+            await pieces.aclose()
+        if parser.answer_type == "out_of_scope":
+            return Refusal("out_of_scope", "model_declared")
+        return Refusal("not_found", "company_not_named")
+
     def _refused(self, refusal: Refusal, language: Literal["en", "es"]) -> tuple[PipelineEvent, ...]:
         text = refusal_message(refusal, language=language, coverage=self._coverage)
         return (Token(text=text), Sources(sources=()), Done(answer_type=refusal.answer_type))
+
+
+def _with_the_question_asked_before(
+    reply: str, asked: ConversationTurn, directory: CompanyDirectory
+) -> str:
+    """The question to answer after the assistant asked which company it is about.
+
+    A short reply ("Pegasystems", "for Pega in 2020") only names the company, so the question
+    that was left unanswered is put before it. A longer reply is a new question and is kept.
+    """
+    if len(directory.without_mentions(reply).split()) > _MAX_REPLY_WORDS:
+        return reply
+    return f"{asked.question} ({reply})"
 
 
 async def _without_header(

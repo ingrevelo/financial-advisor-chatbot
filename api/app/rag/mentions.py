@@ -16,6 +16,8 @@ Rules, kept deliberately narrow so a wrong filter is rarer than a missing one:
   question that named exactly one. Only the user's questions are read, never the answers.
 - A year is not carried over when the question asks relative to it ("the previous year",
   "compared to last year"): the old year would be the wrong one.
+- A year is not carried over to a company that has no report of it ("Apple's sales in 2022",
+  then "and Pegasystems?", whose reports end in 2020): the search would find nothing.
 - A range of up to five years ("between 2015 and 2020") sets its last year, when that year is
   covered: the report of the last year holds the five-year series.
 
@@ -53,6 +55,7 @@ _LEGAL_WORDS = frozenset(
 # What people call a company when it is not the start of its legal name, by ticker.
 _NAME_ALIASES: dict[str, tuple[str, ...]] = {
     "AMZN": ("amazon",),
+    "CSCO": ("cisco",),
     "FB": ("facebook", "meta"),
     "ZM": ("zoom",),
     "TTWO": ("take two",),
@@ -210,8 +213,9 @@ def resolve_filters(
 ) -> RetrievalFilters:
     """The filters to search with: what the user chose, then the question, then the history.
 
-    `coverage` is only used for a range of years: its last year becomes the filter when the
-    assistant has that report. Without `coverage` any last year is taken.
+    `coverage` is used for a range of years, whose last year becomes the filter when the
+    assistant has that report, and for a year taken from the history, which is dropped when
+    the company has no report of it. Without `coverage` neither is checked.
     """
     chosen = filters or RetrievalFilters()
     ticker, year = chosen.ticker, chosen.year
@@ -225,13 +229,26 @@ def resolve_filters(
         year = (
             _latest_year_of_one_report(years)
             or _last_year_of_a_range(question, years, coverage)
-            or _one_or_carried(
-                years,
-                (extract_years(turn.question) for turn in reversed(history)),
-                carry=_RELATIVE_YEAR.search(question) is None,
-            )
+            or (years[0] if len(years) == 1 else None)
         )
+        if not years and _RELATIVE_YEAR.search(question) is None:
+            year = _carried_year(ticker, history, coverage)
     return RetrievalFilters(ticker=ticker, year=year)
+
+
+def _carried_year(
+    ticker: str | None, history: Sequence[ConversationTurn], coverage: Coverage | None
+) -> int | None:
+    """The year of the latest earlier question that named exactly one, else None.
+
+    None too when the company searched has no report of that year. "Apple's sales in 2022",
+    then "and Pegasystems' revenues?": Pegasystems has no 2022 report, and searching it would
+    find nothing. Without the year, the search runs over the reports the company has.
+    """
+    year = _one_or_carried((), (extract_years(turn.question) for turn in reversed(history)))
+    if year is None or ticker is None or coverage is None:
+        return year
+    return year if coverage.has_report(ticker, year) else None
 
 
 def _last_year_of_a_range(
@@ -252,6 +269,20 @@ def _last_year_of_a_range(
     if coverage is not None and not coverage.covers_year(end):
         return None
     return end
+
+
+def names_a_company(
+    question: str, history: Sequence[ConversationTurn], directory: CompanyDirectory
+) -> bool:
+    """Whether the question, or any earlier question of the conversation, names a company.
+
+    It is true for two or more companies too: `resolve_filters` sets no company filter for a
+    comparison, but the question still says which reports it is about.
+    """
+    return any(
+        directory.find_tickers(text)
+        for text in (question, *(turn.question for turn in history))
+    )
 
 
 def _latest_year_of_one_report(years: Sequence[int]) -> int | None:

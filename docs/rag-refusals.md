@@ -42,6 +42,7 @@ sees it.
 | `check_scope` | `filters.ticker` is given and not covered | `out_of_scope` | `ticker_not_covered` |
 | `check_scope` | `filters.year` is given and not covered | `out_of_scope` | `year_not_covered` |
 | `check_scope` | The question mentions at least one year and none of them is covered | `out_of_scope` | `year_not_covered` |
+| `AnswerPipeline` | No company in the question, the selector or the conversation, the assistant has not just asked for it, and the model does not call the question out of scope | `not_found` | `company_not_named` |
 | `check_retrieval` | No chunks were retrieved | `not_found` | `no_evidence` |
 | `check_retrieval` | The best score is below the threshold (equal passes), or no chunk has a finite score | `not_found` | `low_similarity` |
 | `check_answer` | A `grounded` answer has no citations, or cites a number outside `1..chunk_count` | `not_found` | `invalid_citations` |
@@ -116,6 +117,52 @@ the user, in `"en"` or `"es"`, chosen by the answer type only:
   investment advice.
 - `not_found` says the information was not found in the available reports and
   that no figure is being guessed.
+
+The reason `company_not_named` has its own text (`COMPANY_NOT_NAMED_EN`,
+`COMPANY_NOT_NAMED_ES`): it asks which company the question is about. It is
+reported as `not_found`, so the API contract does not change.
+
+### Asking for the company
+
+A question that names no company used to be searched in the reports of every
+company. In the evaluation of 2026-12-21 without filters, four gold questions
+about Pegasystems were answered, with citations, from the reports of Tesla,
+Electronic Arts, Amazon and JD.com. Now `AnswerPipeline` asks for the company
+and searches nothing. The rules:
+
+- It asks only when no company is in the question, in the selector, or in any
+  earlier question of the conversation.
+- Two or more companies in the question are a comparison: it is searched
+  without a company filter, as before.
+- Before asking, the model sorts the question with a prompt of its own,
+  `SCOPE_CHECK_PROMPT`, and no passages. The reply is one header line. An
+  off-topic request or one for investment advice ("tell me a joke", "which stock
+  should I buy") stays `out_of_scope`. Any other reply becomes the question
+  about the company. Nothing is searched either way.
+- The check first used the answer prompt. Read with no passages, that prompt
+  declared valid report questions out of scope ("Where is headquarters going to
+  be moved to?"). Measured on 2026-12-23, five runs per question: of the 17 gold
+  questions that name no company, 4 were `out_of_scope` every time and 4 more
+  some of the time. With `SCOPE_CHECK_PROMPT` all 17 got the question about the
+  company in the five runs, and the 12 off-topic and advice questions of
+  `adversarial_questions.json` that reach the check stayed `out_of_scope`.
+- A company outside the list is not recognized by name, so the model decides:
+  of the 7 in `adversarial_questions.json`, 5 were `out_of_scope` ("JPMorgan's
+  2021 revenues") and 2 got the question about the company (Netflix, Oracle).
+- It asks once. If the next message still names no covered company, the search
+  runs over every report, as before.
+- A short reply ("Pegasystems", "for Pega in 2020") is joined to the question
+  that was left unanswered: `How much cash sits outside the US? (Pegasystems)`.
+  A reply with more than three words besides the company and the year is a new
+  question.
+- A year outside the coverage is refused first, as `out_of_scope`.
+- A pipeline built without a `CompanyDirectory` never asks.
+
+Cost: a question that names a product but no company ("Azure revenue in fiscal
+2021") now gets the question back. Of the 65 gold questions, 17 name no company.
+In the run without filters, 4 of them were answered correctly (`csco_2020_q2`,
+`csco_2020_q7`, `msft_2021_q3`, `msft_2021_q6`), 9 were not found and 4 were
+answered from another company. With the company selector the rule never fires.
 
 `detect_language(text)` returns `"es"` when the text contains a Spanish-only
 character (`¿ ¡ ñ á é í ó ú ü`) or at least two words from a small Spanish

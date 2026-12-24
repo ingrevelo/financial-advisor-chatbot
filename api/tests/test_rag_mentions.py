@@ -13,7 +13,7 @@ import pytest
 
 from app.rag import ConversationTurn, RetrievalFilters
 from app.rag.coverage import Coverage
-from app.rag.mentions import CompanyDirectory, resolve_filters
+from app.rag.mentions import CompanyDirectory, names_a_company, resolve_filters
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 TECH_COMPANIES_CSV = REPO_ROOT / "scripts" / "tech_companies.csv"
@@ -113,6 +113,31 @@ def test_common_words_are_not_companies(directory, text):
 
 def test_a_ticker_in_capitals_counts_even_when_it_is_a_word(directory):
     assert directory.find_tickers("What was TEAM revenue?") == ("TEAM",)
+
+
+def test_cisco_is_found_without_the_rest_of_its_name(directory):
+    assert directory.find_tickers("What was Cisco's total revenue in fiscal 2020?") == ("CSCO",)
+
+
+# ---- names_a_company --------------------------------------------------------
+
+
+def test_a_question_names_a_company_with_one_or_with_several(directory):
+    assert names_a_company("Pega revenue?", (), directory)
+    assert names_a_company("Apple vs Microsoft", (), directory)
+
+
+def test_a_company_of_an_earlier_question_counts(directory):
+    history = [turn("Apple vs Microsoft"), turn("And the margins?")]
+
+    assert names_a_company("And the cash?", history, directory)
+
+
+def test_no_company_in_the_question_or_the_conversation(directory):
+    history = [turn("What are the risk factors?", "Apple lists several [1].")]
+
+    # Only the user's questions are read, never the answers.
+    assert not names_a_company("How much cash sits outside the US?", history, directory)
 
 
 # ---- resolve_filters: the question ------------------------------------------
@@ -261,6 +286,59 @@ def test_a_new_year_replaces_the_old_one(directory):
     result = resolve_filters("And in 2021?", history, None, directory)
 
     assert result == RetrievalFilters(ticker="AAPL", year=2021)
+
+
+# Pegasystems has reports up to 2020 and Apple from 2019: what companies.json says of them.
+REPORTS = Coverage.from_csv(
+    TECH_COMPANIES_CSV,
+    reports={"PEGA": range(2016, 2021), "AAPL": range(2019, 2023)},
+)
+
+
+def test_a_year_is_not_carried_to_a_company_without_that_report(directory):
+    # Found in the UI: the search for Pegasystems 2022 returned nothing, so "not found".
+    history = [turn("What were Apple's total net sales in fiscal 2022?")]
+
+    result = resolve_filters(
+        "And what were Pegasystems' total revenues?", history, None, directory, REPORTS
+    )
+
+    assert result == RetrievalFilters(ticker="PEGA", year=None)
+
+
+def test_a_year_is_carried_to_a_company_that_has_that_report(directory):
+    history = [turn("What were Pegasystems' revenues in 2020?")]
+
+    result = resolve_filters("And Apple's net sales?", history, None, directory, REPORTS)
+
+    assert result == RetrievalFilters(ticker="AAPL", year=2020)
+
+
+def test_a_year_is_carried_when_the_reports_of_the_company_are_not_known(directory):
+    history = [turn("What were Apple's total net sales in fiscal 2022?")]
+
+    result = resolve_filters("And Microsoft's revenue?", history, None, directory, REPORTS)
+
+    assert result == RetrievalFilters(ticker="MSFT", year=2022)
+
+
+def test_a_year_named_in_the_question_is_kept_even_without_that_report(directory):
+    # Only a carried year is dropped: this one is what the user asked for.
+    result = resolve_filters("Pegasystems' revenues in 2022?", [], None, directory, REPORTS)
+
+    assert result == RetrievalFilters(ticker="PEGA", year=2022)
+
+
+def test_a_carried_company_drops_a_carried_year_it_has_no_report_of(directory):
+    # The company comes from one earlier question and the year from another.
+    history = [
+        turn("How many employees does Pegasystems have?"),
+        turn("Compare Apple's and Microsoft's total revenue in fiscal 2021."),
+    ]
+
+    result = resolve_filters("And its headquarters?", history, None, directory, REPORTS)
+
+    assert result == RetrievalFilters(ticker="PEGA", year=None)
 
 
 @pytest.mark.parametrize(

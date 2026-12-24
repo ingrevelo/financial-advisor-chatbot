@@ -18,10 +18,12 @@ import pytest
 from app.rag import ConversationTurn, RetrievedChunk, Source
 from app.rag.citations import extract_citations, to_sources
 from app.rag.prompt import (
+    SCOPE_CHECK_PROMPT,
     SYSTEM_PROMPT,
     AnswerStreamParser,
     PromptMessage,
     build_messages,
+    build_scope_check_messages,
     format_context,
 )
 
@@ -264,3 +266,23 @@ def test_to_sources_never_takes_a_nan_score_and_reports_it_as_none():
 )
 def test_extract_citations_reads_each_recognised_form(text, expected):
     assert extract_citations(text) == expected
+
+
+def test_scope_check_messages_hold_the_question_and_no_context():
+    history = [ConversationTurn("Tell me a joke.", "I only answer about annual reports.")]
+
+    messages = build_scope_check_messages(
+        "How much cash sits outside the US?", history, max_history_turns=5
+    )
+
+    assert messages == [
+        PromptMessage("system", SCOPE_CHECK_PROMPT),
+        PromptMessage("user", "Tell me a joke."),
+        PromptMessage("assistant", "I only answer about annual reports."),
+        PromptMessage("user", "<question>\nHow much cash sits outside the US?\n</question>"),
+    ]
+
+
+def test_scope_check_messages_reject_a_negative_history_limit():
+    with pytest.raises(ValueError):
+        build_scope_check_messages("Tell me a joke.", [], max_history_turns=-1)

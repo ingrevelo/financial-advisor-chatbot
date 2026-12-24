@@ -35,7 +35,26 @@ Indexing labels each financial statement table with `statement_type`: `income_st
 
 Tables of that class get 0.03 added to their RRF score. With `RRF_K=20`, first place in one search is worth 1/21 ≈ 0.048. The boost moves up a table that was close to the top. It does not filter: text chunks stay in the ranking. A question with no class, or with two ("revenue and debt"), gets no boost.
 
-The boost is off by default. The PoC measured 0.03 as the best value with `RRF_K=20` (recall@5 0.836 → 0.869), but with another question classifier. Turn it on after measuring it with the real index.
+The boost is off by default. The PoC measured 0.03 as the best value with `RRF_K=20` (recall@5 0.836 → 0.869), but with another question classifier.
+
+### Measured with the real index (2026-12-23)
+
+`scripts/eval_answers.py` over the full index (203 reports, 54,007 chunks, 936 table chunks with `statement_type`), 65 questions, judge `gpt-6-sol`. `TABLE_BOOST_ENABLED` and `TOP_K` were set in the environment. With `--filters ui` each configuration ran twice; with `--filters none`, once. The verdict of every question is in [`tests/eval/results/boost_topk_grid.json`](../tests/eval/results/boost_topk_grid.json).
+
+| Configuration | Judge score, `ui` (run 1 / 2) | Evidence page returned | Judge score, `none` |
+|---|---|---|---|
+| `TOP_K=5`, boost off (default) | 89.2% / 89.2% | 90.8% | 66.2% |
+| `TOP_K=5`, boost on | 88.5% / 87.7% | 90.8% | 63.8% |
+| `TOP_K=8`, boost off | 88.5% / 87.7% | 93.8% | 64.6% |
+| `TOP_K=8`, boost on | 88.5% / 89.2% | 95.4% | 63.8% |
+
+No configuration beats the default. The same configuration moves up to 1 point between two runs, and no difference in the table is larger than that.
+
+- `TOP_K=8` returns the evidence page of two more questions (`msft_2021_q9`, `csco_2020_q4`). The first is still answered wrong, and the second was already correct.
+- With `TOP_K=5`, the boost lowers three questions in both runs: `ntap_2022_q2` loses its evidence page, and `ntap_2022_q5` and `qcom_2021_q3` go from correct to partially correct.
+- `msft_2021_q8` (cash flow statement) does not get its evidence page with any of the four.
+
+Both defaults stay: `TOP_K=5` and `TABLE_BOOST_ENABLED=false`. Limits: two runs per configuration, and few of the 65 questions depend on a table, so a small effect would not show.
 
 ## Why the dense list weighs double, and the full-text search skips the company and the year
 
