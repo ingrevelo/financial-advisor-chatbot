@@ -18,6 +18,7 @@ from pathlib import Path
 import openai
 from psycopg_pool import AsyncConnectionPool
 
+from app.companies import load_companies
 from app.embedding import QueryEmbedder
 from app.generator import OpenAIChatModel
 from app.mock_pipeline import MockPipeline
@@ -79,10 +80,13 @@ def build_pipeline(settings: Settings) -> RagPipeline:
     if settings.pipeline_mode == "mock":
         return MockPipeline()
     client = openai.AsyncOpenAI(api_key=settings.openai_api_key)
+    # The years each company has a report for, from the catalog the indexing job writes.
+    # With no catalog the mapping is empty and no year is ruled out.
+    reports = {c.ticker: c.years for c in load_companies(settings.companies_path)}
     return AnswerPipeline(
         _LazyRetriever(settings),
         OpenAIChatModel(client, settings.openai_chat_model, settings.max_output_tokens),
-        Coverage.from_csv(COMPANIES_CSV),
+        Coverage.from_csv(COMPANIES_CSV, reports=reports),
         sim_threshold=settings.sim_threshold,
         max_history_turns=settings.history_turns,
         directory=CompanyDirectory.from_csv(COMPANIES_CSV),

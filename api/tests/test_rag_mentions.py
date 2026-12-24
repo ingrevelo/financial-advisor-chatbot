@@ -288,6 +288,59 @@ def test_a_new_year_replaces_the_old_one(directory):
     assert result == RetrievalFilters(ticker="AAPL", year=2021)
 
 
+# Pegasystems has reports up to 2020 and Apple from 2019: what companies.json says of them.
+REPORTS = Coverage.from_csv(
+    TECH_COMPANIES_CSV,
+    reports={"PEGA": range(2016, 2021), "AAPL": range(2019, 2023)},
+)
+
+
+def test_a_year_is_not_carried_to_a_company_without_that_report(directory):
+    # Found in the UI: the search for Pegasystems 2022 returned nothing, so "not found".
+    history = [turn("What were Apple's total net sales in fiscal 2022?")]
+
+    result = resolve_filters(
+        "And what were Pegasystems' total revenues?", history, None, directory, REPORTS
+    )
+
+    assert result == RetrievalFilters(ticker="PEGA", year=None)
+
+
+def test_a_year_is_carried_to_a_company_that_has_that_report(directory):
+    history = [turn("What were Pegasystems' revenues in 2020?")]
+
+    result = resolve_filters("And Apple's net sales?", history, None, directory, REPORTS)
+
+    assert result == RetrievalFilters(ticker="AAPL", year=2020)
+
+
+def test_a_year_is_carried_when_the_reports_of_the_company_are_not_known(directory):
+    history = [turn("What were Apple's total net sales in fiscal 2022?")]
+
+    result = resolve_filters("And Microsoft's revenue?", history, None, directory, REPORTS)
+
+    assert result == RetrievalFilters(ticker="MSFT", year=2022)
+
+
+def test_a_year_named_in_the_question_is_kept_even_without_that_report(directory):
+    # Only a carried year is dropped: this one is what the user asked for.
+    result = resolve_filters("Pegasystems' revenues in 2022?", [], None, directory, REPORTS)
+
+    assert result == RetrievalFilters(ticker="PEGA", year=2022)
+
+
+def test_a_carried_company_drops_a_carried_year_it_has_no_report_of(directory):
+    # The company comes from one earlier question and the year from another.
+    history = [
+        turn("How many employees does Pegasystems have?"),
+        turn("Compare Apple's and Microsoft's total revenue in fiscal 2021."),
+    ]
+
+    result = resolve_filters("And its headquarters?", history, None, directory, REPORTS)
+
+    assert result == RetrievalFilters(ticker="PEGA", year=None)
+
+
 @pytest.mark.parametrize(
     "question",
     ["And the previous year?", "How did it change compared to last year?", "¿Y el año anterior?"],
