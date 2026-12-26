@@ -240,7 +240,40 @@ def test_a_year_alone_is_a_filter(directory):
 def test_the_filters_of_the_user_win_over_the_question(directory):
     chosen = RetrievalFilters(ticker="MSFT", year=2019)
 
+    result = resolve_filters("Microsoft revenue in 2020?", (), chosen, directory)
+
+    assert result == chosen
+
+
+def test_a_question_about_another_company_leaves_the_chosen_report(directory):
+    # The pickers still show the report of an earlier question, or of a starter card.
+    chosen = RetrievalFilters(ticker="MSFT", year=2019)
+
     result = resolve_filters("Apple revenue in 2020?", (), chosen, directory)
+
+    assert result == RetrievalFilters(ticker="AAPL", year=2020)
+
+
+def test_the_chosen_year_is_dropped_with_the_chosen_company(directory):
+    chosen = RetrievalFilters(ticker="MSFT", year=2019)
+
+    result = resolve_filters("What were Apple's net sales?", (), chosen, directory)
+
+    assert result == RetrievalFilters(ticker="AAPL")
+
+
+def test_a_chosen_year_alone_stays_when_the_question_names_a_company(directory):
+    chosen = RetrievalFilters(year=2019)
+
+    result = resolve_filters("Apple revenue in 2020?", (), chosen, directory)
+
+    assert result == RetrievalFilters(ticker="AAPL", year=2019)
+
+
+def test_two_companies_in_the_question_do_not_change_the_chosen_one(directory):
+    chosen = RetrievalFilters(ticker="MSFT", year=2019)
+
+    result = resolve_filters("Compare the revenue of Apple and NetApp", (), chosen, directory)
 
     assert result == chosen
 
