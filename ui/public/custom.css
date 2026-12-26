@@ -456,3 +456,9 @@ body {
   border-radius: 6px;
   color: var(--ink);
 }
+
+/* Sources sidebar: Chainlit opens it with the table of every answer. Show only the last one,
+   the newest. A link opens a single table, which is also the last. */
+#side-view-content > :not(:last-child) {
+  display: none;
+}

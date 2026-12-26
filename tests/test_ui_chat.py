@@ -95,8 +95,14 @@ def chat(monkeypatch):
     monkeypatch.setattr(app.cl, "Step", FakeStep)
     monkeypatch.setattr(app.cl, "Text", lambda name, content, display: SimpleNamespace(name=name, content=content))
     monkeypatch.setattr(app.cl, "user_session", session)
+    sidebar = []  # what the app put in the sources sidebar; [] closes it
 
-    return SimpleNamespace(session=session, messages=FakeMessage.sent)
+    async def set_elements(elements, key=None):
+        sidebar.append(list(elements))
+
+    monkeypatch.setattr(app.cl, "ElementSidebar", SimpleNamespace(set_elements=set_elements))
+
+    return SimpleNamespace(session=session, messages=FakeMessage.sent, sidebar=sidebar)
 
 
 def say(question):
@@ -108,7 +114,7 @@ def use_demo_stream(monkeypatch, stream):
 
 
 def test_the_answer_grows_word_by_word_and_ends_with_a_link_to_its_sources(chat, monkeypatch):
-    stream = ScriptedStream([api_client.StreamEvent("sources", SOURCES), *words("Net ", "revenues ", "grew."),
+    stream = ScriptedStream([*words("Net ", "revenues ", "grew."), api_client.StreamEvent("sources", SOURCES),
                              api_client.StreamEvent("done", {})])
     use_demo_stream(monkeypatch, stream)
 
@@ -124,7 +130,7 @@ def test_the_answer_grows_word_by_word_and_ends_with_a_link_to_its_sources(chat,
 def test_the_files_of_a_real_answer_link_to_the_reports(chat, monkeypatch):
     chat.session["demo_mode"] = False
     monkeypatch.setattr(app, "REPORTS_URL", "http://localhost:8000")
-    stream = ScriptedStream([api_client.StreamEvent("sources", SOURCES), *words("Grew."), api_client.StreamEvent("done", {})])
+    stream = ScriptedStream([*words("Grew."), api_client.StreamEvent("sources", SOURCES), api_client.StreamEvent("done", {})])
     monkeypatch.setattr(app.api_client, "ask_stream", lambda *args, **kwargs: stream)
 
     say("What were NetApp's revenues?")
@@ -263,6 +269,38 @@ def test_pressing_stop_keeps_what_was_written_saves_it_and_closes_the_stream(cha
     assert answer.content.startswith("Net revenues were") and answer.content.endswith("Sources (1)")
     assert "Stopped. The answer is incomplete." in answer.content
     assert answer.updates == 1 and stream.closed
+
+
+def test_a_failure_before_the_sources_says_they_are_missing_and_closes_the_sidebar(chat, monkeypatch):
+    # The sources arrive after the last word: an answer cut before that has citation marks only.
+    stream = ScriptedStream(words("Net revenues were [2"), end=api_client.ChatError("The answer took too long."))
+    use_demo_stream(monkeypatch, stream)
+
+    say("question?")
+
+    [answer] = chat.messages
+    assert "**The answer was interrupted.** The answer took too long." in answer.content
+    assert answer.content.endswith(app.NO_SOURCES_NOTE) and answer.elements == []
+    assert chat.sidebar == [[]]  # closed: it would show the sources of an earlier answer
+
+
+def test_pressing_stop_before_the_sources_says_they_are_missing_and_closes_the_sidebar(chat, monkeypatch):
+    stream = BlockedStream(words("Net revenues were [2"))
+    use_demo_stream(monkeypatch, stream)
+
+    async def scenario():
+        task = asyncio.create_task(app.on_message(SimpleNamespace(content="question?")))
+        await asyncio.sleep(0.3)  # the words are out and the next read is waiting
+        task.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await task
+
+    asyncio.run(scenario())
+
+    [answer] = chat.messages
+    assert "Stopped. The answer is incomplete." in answer.content
+    assert answer.content.endswith(app.NO_SOURCES_NOTE) and answer.elements == []
+    assert chat.sidebar == [[]] and stream.closed
 
 
 def test_a_blank_question_does_nothing(chat, monkeypatch):

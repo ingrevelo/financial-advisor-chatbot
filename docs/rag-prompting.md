@@ -140,7 +140,9 @@ limit as `max_history_turns`.
 
 ## Sources
 
-`to_sources(chunks)` builds the `Sources` event: one `Source` per distinct
+`to_sources(chunks)` builds the `Sources` event from the chunks the answer cites
+(`chunks[n - 1]` for each `[n]` in the text, see `extract_citations`), and the pipeline
+sends it after the last token, right before `Done`: one `Source` per distinct
 `(source_file, page)`, keeping the highest score among chunks of the same page,
 ordered by the first appearance of each page. Several chunks often come from
 the same page, and the user should see each page once. Chunks with an unknown

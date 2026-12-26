@@ -75,9 +75,9 @@ class ScriptedPipeline:
     [
         pytest.param(
             (
-                Sources(sources=(SOURCE,)),
                 Token(text="Total net sales were"),
                 Token(text=" $394,328 million [1]."),
+                Sources(sources=(SOURCE,)),
                 Done(answer_type="grounded"),
             ),
             id="grounded",
@@ -102,13 +102,19 @@ def test_a_scripted_fake_satisfies_the_protocol_and_its_stream_is_valid(events):
         pytest.param(
             [Token(text="x"), Done(answer_type="grounded")],
             "I1",
-            "the first event is Token",
-            id="first-event-not-sources",
+            "0 Sources events",
+            id="no-sources",
         ),
         pytest.param(
-            [Sources(sources=()), Token(text=5), Done(answer_type="grounded")],
+            [Sources(sources=()), Token(text="x"), Done(answer_type="grounded")],
+            "I1",
+            "the event before Done is Token",
+            id="sources-before-the-text",
+        ),
+        pytest.param(
+            [Token(text=5), Sources(sources=()), Done(answer_type="grounded")],
             "I2",
-            "the text of the Token at index 1 is int",
+            "the text of the Token at index 0 is int",
             id="token-text-not-str",
         ),
         pytest.param([Sources(sources=()), Token(text="x")], "I3", "no Done", id="no-done"),
