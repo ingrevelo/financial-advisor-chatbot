@@ -129,6 +129,36 @@ docker run -d -p 5433:5432 -e POSTGRES_PASSWORD=postgres pgvector/pgvector:0.8.1
 TEST_DATABASE_URL=postgresql://postgres:postgres@localhost:5433/postgres pytest tests/test_index_documents.py
 ```
 
+## Tiempos y costos de la corrida completa
+
+Medido al indexar el corpus completo en una base local (Docker, `pgvector/pgvector`), el 22 y 23 de diciembre de 2026. La entrada fue `data/chunks_tables`: los chunks de 500/50 con las tablas extraídas.
+
+| Qué | Valor |
+|---|---|
+| Reportes | 203, de 49 empresas, años 2016 a 2022 |
+| Chunks | 54.007 (4.768 de tablas) |
+| Tokens enviados a OpenAI | 29.531.861 |
+| Tokens por chunk | 547 de promedio; 532 en texto y 704 en tablas; 6.015 el más largo |
+| Llamadas a la API | 1.790 con respuesta, de 32 chunks cada una |
+| Tiempo de indexado | 31 minutos, en dos corridas de 10 y 21 minutos |
+| Ritmo | unos 1.800 chunks por minuto, casi 7 reportes por minuto |
+| Costo de los embeddings | USD 0,59 |
+| Tamaño en Postgres | 1.056 MB: 602 MB de tabla y 454 MB de índices (420 MB el HNSW) |
+
+Cómo se obtuvo cada número:
+
+- **Tiempo:** de los registros de `index_documents.py` y de la columna `indexed_at`. Incluye la validación, las llamadas a OpenAI y la escritura.
+- **Tokens:** contados con `tiktoken` (`cl100k_base`) sobre el texto que se embebe, que es la línea de empresa y año más el `content` de cada fila.
+- **Costo:** tokens por USD 0,02 el millón, el precio de lista de `text-embedding-3-small`. No se comparó con la factura de OpenAI. Antes de otra corrida conviene mirar el precio vigente.
+
+Lo que limita el tiempo es la cuota de OpenAI, no la base. La cuenta tiene 1.000.000 de tokens por minuto y la corrida usó cerca de 980.000. Hubo 612 respuestas 429 por esa cuota, y todas se resolvieron con los reintentos. Con una cuota más alta el tiempo baja; con una más baja sube en la misma proporción.
+
+La primera corrida se cortó a los 10 minutos, con 62 reportes escritos, porque la cuenta se quedó sin crédito. El script termina con error en ese caso y los reportes ya escritos quedan completos. No tiene una opción para saltear lo ya indexado: la segunda corrida usó una carpeta con los chunks de los 141 reportes que faltaban.
+
+Para estimar otra corrida: 1 millón de tokens son unos 1.830 chunks, 1 minuto con esta cuota y USD 0,02. Reindexar todo con otro tamaño de chunk cuesta lo mismo en tokens, porque el texto es el mismo, más el solape.
+
+No se midieron los tiempos de extracción ni de chunking del corpus completo.
+
 ## Pendiente
 
 - Confirmar con el rol 6 la ruta desde donde la API lee `companies.json` para `GET /companies`.
