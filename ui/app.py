@@ -235,6 +235,8 @@ def session_token() -> str | None:
 
 STOPPED_NOTE = "\n\n*Stopped. The answer is incomplete.*"
 INTERRUPTED_NOTE = "\n\n**The answer was interrupted.** "
+# The sources arrive after the last word, so an answer cut before that has none to show.
+NO_SOURCES_NOTE = "\n\n*Its sources are not shown, because they arrive when the answer ends.*"
 REFUSAL_LABELS = {
     "out_of_scope": "**Out of scope**",
     "not_found": "**Not found in the reports**",
@@ -259,6 +261,18 @@ async def finish_answer(answer: cl.Message, sources, answer_type: str | None = N
             answer.content = answer_with_sources(answer.content, table[0])
             answer.elements = [cl.Text(name=table[0], content=table[1], display="side")]
     await answer.update()
+
+
+async def finish_cut_answer(answer: cl.Message, sources) -> None:
+    """Save an answer that was stopped or failed halfway.
+
+    Its text can hold citation marks whose sources never arrived. The answer then says so,
+    and the sidebar is closed: it would still show the sources of an earlier answer.
+    """
+    if not sources:
+        answer.content += NO_SOURCES_NOTE
+        await cl.ElementSidebar.set_elements([])
+    await finish_answer(answer, sources)
 
 
 @cl.on_message
@@ -299,14 +313,14 @@ async def on_message(message: cl.Message):
     except api_client.ChatError as failure:
         if answer.content:  # part of the answer is already on screen: keep it and say what happened
             answer.content += INTERRUPTED_NOTE + str(failure)
-            await finish_answer(answer, sources)
+            await finish_cut_answer(answer, sources)
         else:
             await cl.Message(content=f"**Could not get an answer**\n\n{failure}").send()
         return
     except asyncio.CancelledError:  # the Stop button: keep what was written, and save it in the history
         if answer.content:
             answer.content += STOPPED_NOTE
-            await finish_answer(answer, sources)
+            await finish_cut_answer(answer, sources)
         raise
     finally:
         await events.aclose()  # closes the HTTP response, including when Stop cancels a read

@@ -529,7 +529,7 @@
         "type": "object"
       },
       "SourcesEvent": {
-        "description": "`event: sources`. Sent once, first. The list can be empty.",
+        "description": "`event: sources`. Sent once, after the last token. The list can be empty.",
         "items": {
           "$ref": "#/components/schemas/Source"
         },

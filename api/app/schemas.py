@@ -120,7 +120,7 @@ class Source(BaseModel):
 
 
 class SourcesEvent(RootModel[list[Source]]):
-    """`event: sources`. Sent once, first. The list can be empty."""
+    """`event: sources`. Sent once, after the last token. The list can be empty."""
 
 
 class TokenEvent(BaseModel):
