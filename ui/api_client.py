@@ -2,9 +2,9 @@
 HTTP client for the API's /chat contract A (see api/app/schemas.py and docs/api.md):
 
     request : {"question": str, "session_id": str}
-    response: a Server-Sent Events stream: one "sources" event (a list of
-              {company, ticker, year, page, source_file, score}), then one "token"
-              event per piece of the answer ({"text": str}), then "done".
+    response: a Server-Sent Events stream: one "token" event per piece of the
+              answer ({"text": str}), then one "sources" event (a list of
+              {company, ticker, year, page, source_file, score}), then "done".
               A failure after the stream started arrives as an "error" event.
 
 Every failure is turned into a ChatError with a message that can be shown to the user.

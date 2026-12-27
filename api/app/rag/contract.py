@@ -5,8 +5,8 @@ The API builds one pipeline at startup and, for each question, iterates the
 async stream returned by `RagPipeline.stream_answer`. The stream yields, in
 this order:
 
-    Sources(sources=(Source, ...))     exactly once, first (the tuple may be empty)
     Token(text="...")                  zero or more, the answer piece by piece
+    Sources(sources=(Source, ...))     exactly once, right before Done (the tuple may be empty)
     Done(answer_type="grounded")       exactly once, last
 
 A failure raises `RagError` from the iterator instead. The API translates each
@@ -87,7 +87,7 @@ class Source:
 
 @dataclass(frozen=True, slots=True)
 class Sources:
-    """First event: the citations for the answer. Sent exactly once; may be empty."""
+    """The passages the answer cites. Sent exactly once, right before `Done`; may be empty."""
 
     sources: tuple[Source, ...]
 
@@ -159,14 +159,15 @@ class RagPipeline(Protocol):
 
     Event order. The iterator returned by `stream_answer` yields:
 
-    - I1. First, exactly one `Sources` event. Its tuple may be empty.
-    - I2. Then zero or more `Token` events. Concatenating their `text` gives
-      the full answer.
+    - I1. Exactly one `Sources` event, right before `Done`. It holds only the
+      passages the answer cites. Its tuple may be empty.
+    - I2. Before it, zero or more `Token` events. Concatenating their `text`
+      gives the full answer.
     - I3. Last, exactly one `Done` event, carrying the authoritative
       `answer_type`. Nothing follows it.
     - I4. When `Done.answer_type` is not "grounded", the consumer must discard
-      the sources it received: a refusal shows no sources. Refusals decided
-      before generation send an empty `Sources`.
+      the sources it received: a refusal shows no sources. Refusals send the
+      refusal text as a `Token` and an empty `Sources`.
 
     History. `history` is ordered oldest first and contains only finished
     turns. The pipeline never mutates it.

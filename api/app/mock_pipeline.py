@@ -5,11 +5,11 @@ contract B, without OpenAI or the database.
 A question containing a marker simulates a failure (see docs/api.md):
 
     mock:<code>             fails before the first event
-    mock:<code>:midstream   fails after the sources and the first token
+    mock:<code>:midstream   fails after the first token
 
 <code> is one of RAG_ERROR_CODES, or internal_error for an exception that is
 not a RagError. A question ending in mock:out_of_scope or mock:not_found gets
-that refusal: no sources, the refusal text and that answer_type.
+that refusal: the refusal text, no sources and that answer_type.
 
 Owner: API role.
 """
@@ -77,13 +77,13 @@ class MockPipeline:
         filters: RetrievalFilters | None = None,
     ) -> AsyncGenerator[PipelineEvent, None]:
         marker = _MARKER.search(question)
-        events = (_SOURCES, *map(Token, _TOKENS), Done("grounded"))
+        events = (*map(Token, _TOKENS), _SOURCES, Done("grounded"))
         if refusal := _REFUSAL_MARKER.search(question):
             answer_type = refusal.group(1)
-            events = (Sources(sources=()), Token(_REFUSALS[answer_type]), Done(answer_type))
+            events = (Token(_REFUSALS[answer_type]), Sources(sources=()), Done(answer_type))
         if marker:
             code, midstream = marker.groups()
-            events = events[:2] if midstream else ()
+            events = events[:1] if midstream else ()
         for event in events:
             await asyncio.sleep(DELAY_S)
             yield event

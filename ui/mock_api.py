@@ -192,16 +192,16 @@ class DemoStream:
 
     async def _read(self, question: str, delay: float) -> AsyncIterator[StreamEvent]:
         result = ask(question)
-        yield StreamEvent("sources", list(result.sources))
         for piece in re.findall(r"\S+\s*", result.answer):
             await asyncio.sleep(delay)
             if self._closed:
                 return
             yield StreamEvent("token", {"text": piece})
+        yield StreamEvent("sources", list(result.sources))
         done_data = {"answer_type": result.answer_type} if result.answer_type else {}
         yield StreamEvent("done", done_data)
 
 
 def ask_stream(question: str, delay: float = WORD_DELAY_SECONDS) -> DemoStream:
-    """The same answer as ask(), delivered as the API's stream: sources, a few words at a time, done."""
+    """The same answer as ask(), delivered as the API's stream: a few words at a time, sources, done."""
     return DemoStream(question, delay)

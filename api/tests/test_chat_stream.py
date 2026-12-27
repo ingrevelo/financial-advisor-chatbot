@@ -67,8 +67,8 @@ def test_events_come_in_order_and_match_the_contract():
     assert response.headers["content-type"].startswith("text/event-stream")
     events = parse(response.text)
     names = [name for name, _ in events]
-    assert names[0] == "sources" and names[-1] == "done"
-    assert set(names[1:-1]) == {"token"} and len(names) > 2
+    assert names[-2:] == ["sources", "done"]  # the sources close the answer
+    assert set(names[:-2]) == {"token"} and len(names) > 2
     for name, data in events:
         STREAM_EVENTS[name].model_validate(data)
     assert events[-1][1] == {"answer_type": "grounded"}
@@ -84,7 +84,7 @@ def test_error_midstream_ends_with_an_error_event():
     response = post("Revenue? mock:llm_error:midstream")
     assert response.status_code == 200
     events = parse(response.text)
-    assert [n for n, _ in events] == ["sources", "token", "error"]
+    assert [n for n, _ in events] == ["token", "error"]
     assert events[-1][1]["code"] == "llm_error"
 
 

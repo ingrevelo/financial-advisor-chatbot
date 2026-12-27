@@ -37,8 +37,8 @@ def _kind(event: object) -> str:
 def validate_event_stream(events: Sequence[PipelineEvent]) -> None:
     """Check that `events` follows the event order of contract B.
 
-    - I1: the first event is a `Sources`, and it is the only one.
-    - I2: every event between `Sources` and `Done` is a `Token`, and its `text` is a `str`.
+    - I1: there is exactly one `Sources`, and it is the event right before `Done`.
+    - I2: every event before `Sources` is a `Token`, and its `text` is a `str`.
     - I3: the last event is a `Done`, it is the only one, and its `answer_type` is one
       of the three `AnswerType` values.
 
@@ -46,19 +46,11 @@ def validate_event_stream(events: Sequence[PipelineEvent]) -> None:
         ContractViolation: the first broken invariant, with a message that starts
             with its label, for example "I3 violated: the stream has no Done event...".
     """
-    if not events:
-        raise ContractViolation(
-            "I1 violated: the stream has no events; it must start with one Sources event"
-        )
-    if not isinstance(events[0], Sources):
-        raise ContractViolation(
-            f"I1 violated: the first event is {_kind(events[0])}, expected Sources"
-        )
     sources_count = sum(isinstance(event, Sources) for event in events)
-    if sources_count > 1:
+    if sources_count != 1:
         raise ContractViolation(
             f"I1 violated: the stream has {sources_count} Sources events; "
-            "exactly one is allowed, first"
+            "exactly one is required, right before Done"
         )
     done_indexes = [index for index, event in enumerate(events) if isinstance(event, Done)]
     if not done_indexes:
@@ -81,11 +73,15 @@ def validate_event_stream(events: Sequence[PipelineEvent]) -> None:
             f"I3 violated: the Done event carries answer_type {answer_type!r}; "
             f"expected one of: {', '.join(get_args(AnswerType))}"
         )
-    for index, event in enumerate(events[1:-1], start=1):
+    if not isinstance(events[-2], Sources):
+        raise ContractViolation(
+            f"I1 violated: the event before Done is {_kind(events[-2])}, expected Sources"
+        )
+    for index, event in enumerate(events[:-2]):
         if not isinstance(event, Token):
             raise ContractViolation(
                 f"I2 violated: the event at index {index} is {_kind(event)}; "
-                "only Token events may come between Sources and Done"
+                "only Token events may come before Sources"
             )
         if not isinstance(event.text, str):
             raise ContractViolation(

@@ -4,8 +4,8 @@ Contract A: what the UI sends to POST /chat and the events it gets back.
 The request is JSON. The answer is a Server-Sent Events (SSE) stream, in this
 order:
 
-    event: sources   data: [Source, ...]                  once, first
     event: token     data: {"text": "..."}                one per token
+    event: sources   data: [Source, ...]                  once, after the last token
     event: done      data: {"answer_type": "grounded"}     once, last
 
 If something fails after the stream has started (the status is already 200),
@@ -120,7 +120,7 @@ class Source(BaseModel):
 
 
 class SourcesEvent(RootModel[list[Source]]):
-    """`event: sources`. Sent once, first. The list can be empty."""
+    """`event: sources`. Sent once, after the last token. The list can be empty."""
 
 
 class TokenEvent(BaseModel):
@@ -211,19 +211,19 @@ def _ref(model: type) -> dict:
 # They are described here for the OpenAPI spec; main.py adds the models to
 # components/schemas so these $refs resolve.
 SSE_DESCRIPTION = (
-    "Server-Sent Events, in this order: one `sources` event, one `token` event "
-    "per piece of the answer, then `done`. A failure after the stream has "
+    "Server-Sent Events, in this order: one `token` event per piece of the "
+    "answer, one `sources` event with the passages it cites, then `done`. A failure after the stream has "
     "started ends it with an `error` event instead of `done`. Each event's "
     "`data:` line is JSON in the schema of the same name below."
 )
 SSE_EXAMPLE = (
-    "event: sources\n"
-    'data: [{"company": "Apple Inc.", "ticker": "AAPL", "year": 2022, "page": 24, '
-    '"source_file": "NASDAQ_AAPL_2022.pdf", "score": 0.83}]\n\n'
     "event: token\n"
     'data: {"text": "Total net sales were"}\n\n'
     "event: token\n"
     'data: {"text": " $394,328 million."}\n\n'
+    "event: sources\n"
+    'data: [{"company": "Apple Inc.", "ticker": "AAPL", "year": 2022, "page": 24, '
+    '"source_file": "NASDAQ_AAPL_2022.pdf", "score": 0.83}]\n\n'
     "event: done\n"
     'data: {"answer_type": "grounded"}\n\n'
 )

@@ -71,8 +71,8 @@ come in this order:
 
 | Event | When | `data` | Model |
 |---|---|---|---|
-| `sources` | Once, first | A list of sources, possibly empty | `SourcesEvent` (list of `Source`) |
 | `token` | Once per piece of the answer | `{"text": string}`, to append to the text so far | `TokenEvent` |
+| `sources` | Once, after the last `token`, right before `done` | The passages the answer cites, one per report page; empty on a refusal | `SourcesEvent` (list of `Source`) |
 | `done` | Once, last, when the answer is complete | `{"answer_type": string}`, one of `grounded`, `not_found`, `out_of_scope`. Unless `grounded`, discard the sources | `DoneEvent` |
 | `error` | Instead of `done`, if something fails after the stream started | `{"code": string, "message": string}` | `ErrorEvent` |
 
@@ -90,9 +90,6 @@ come in this order:
 A complete answer:
 
 ```text
-event: sources
-data: [{"company": "Apple Inc.", "ticker": "AAPL", "year": 2022, "page": 24, "source_file": "NASDAQ_AAPL_2022.pdf", "score": 0.83}]
-
 event: token
 data: {"text": "Total net sales were"}
 
@@ -101,6 +98,9 @@ data: {"text": " $394,328 million in fiscal year 2022,"}
 
 event: token
 data: {"text": " up 8% from fiscal year 2021."}
+
+event: sources
+data: [{"company": "Apple Inc.", "ticker": "AAPL", "year": 2022, "page": 24, "source_file": "NASDAQ_AAPL_2022.pdf", "score": 0.83}]
 
 event: done
 data: {"answer_type": "grounded"}
@@ -111,9 +111,6 @@ An answer that fails halfway (the status is already 200, so the error travels as
 an event and the stream ends there):
 
 ```text
-event: sources
-data: [{"company": "Apple Inc.", "ticker": "AAPL", "year": 2022, "page": 24, "source_file": "NASDAQ_AAPL_2022.pdf", "score": 0.83}]
-
 event: token
 data: {"text": "Total net sales were"}
 
@@ -202,8 +199,8 @@ To simulate a failure, put a marker anywhere in the question:
 | Marker | What happens |
 |---|---|
 | `mock:<code>` | Fails before the first event |
-| `mock:<code>:midstream` | Fails after `sources` and one `token` |
-| `mock:out_of_scope`, `mock:not_found` | Refuses: empty `sources`, the refusal text, and that `answer_type` in `done` |
+| `mock:<code>:midstream` | Fails after one `token` |
+| `mock:out_of_scope`, `mock:not_found` | Refuses: the refusal text, empty `sources`, and that `answer_type` in `done` |
 
 `<code>` is `pipeline_unavailable`, `upstream_rate_limited`, `llm_error`,
 `retrieval_error`, `upstream_timeout` or `internal_error`. For example:

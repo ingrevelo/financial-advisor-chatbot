@@ -362,10 +362,10 @@ def test_the_demo_streams_its_answer_word_by_word_and_ends_with_done():
     events = asyncio.run(collect())
 
     kinds = [e.kind for e in events]
-    assert kinds[0] == "sources" and kinds[-1] == "done" and kinds.count("token") > 5
+    assert kinds[-2:] == ["sources", "done"] and kinds.count("token") > 5
     text = "".join(e.data["text"] for e in events if e.kind == "token")
     assert text == mock_api.ask(mock_api.EXAMPLE_QUESTIONS[0]).answer
-    assert events[0].data == list(mock_api.ask(mock_api.EXAMPLE_QUESTIONS[0]).sources)
+    assert events[-2].data == list(mock_api.ask(mock_api.EXAMPLE_QUESTIONS[0]).sources)
     assert events[-1].data == {"answer_type": "grounded"}
 
 
@@ -433,7 +433,7 @@ def test_closing_the_demo_stream_stops_it_early():
         stream = mock_api.ask_stream(mock_api.EXAMPLE_QUESTIONS[0], delay=0)
         first = await anext(stream)
         await stream.aclose()
-        assert first.kind == "sources" and [event async for event in stream] == []
+        assert first.kind == "token" and [event async for event in stream] == []
 
     asyncio.run(scenario())
 
@@ -444,7 +444,7 @@ def test_the_demo_streams_a_refusal_with_no_sources():
 
     events = asyncio.run(collect())
 
-    assert events[0].kind == "sources" and events[0].data == []
+    assert events[-2].kind == "sources" and events[-2].data == []
     assert "recommend buying" in "".join(e.data["text"] for e in events if e.kind == "token")
     assert events[-1].data == {"answer_type": "out_of_scope"}
 
@@ -649,3 +649,9 @@ def test_footer_note_says_the_text_is_not_investment_advice():
         "Answers come from NASDAQ annual reports. "
         "This information should not be taken as investment advice."
     )
+
+
+def test_css_shows_only_the_last_table_of_the_sources_sidebar():
+    css = (UI_DIR / "public" / "custom.css").read_text(encoding="utf-8")
+
+    assert re.search(r"#side-view-content > :not\(:last-child\)\s*\{\s*display:\s*none", css)
