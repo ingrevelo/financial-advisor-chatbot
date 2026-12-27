@@ -178,6 +178,12 @@ body {
   border-color: var(--eyebrow);
 }
 
+/* A starter card sends a command so the app knows it was clicked (see app.py): it is
+   not something to read in the chat. */
+.command-span {
+  display: none;
+}
+
 /* Phones: the first screen starts at the top, and the examples are one row that
    scrolls sideways. This block goes after the rules above so that it wins. */
 @media (max-width: 720px) {
