@@ -63,6 +63,7 @@ User question
 | Generator | OpenAI `gpt-6-luna` |
 | API | FastAPI |
 | UI | Chainlit |
+| Accounts | `auth` service (FastAPI + Postgres): sign-up, login, saved conversations |
 | Containerization | Docker + Docker Compose |
 | Data access | boto3 (AWS S3) |
 
@@ -78,57 +79,59 @@ User question
 ```
 financial-advisor-chatbot/
 ├── api/                        # FastAPI service (inference)
-│   ├── app/
-│   │   ├── __init__.py
-│   │   ├── pipeline.py         # RAG pipeline: retriever + generator
-│   │   ├── router.py           # HTTP routes
-│   │   ├── schemas.py          # /chat contract: request, stream events, errors
-│   │   └── settings.py         # Config loaded from environment variables
-│   ├── tests/                  # API unit tests (pytest api/tests)
+│   ├── app/                    # router, schemas, settings, auth, retriever, generator
+│   │   └── rag/                # RAG steps: answer, citations, refusals, fusion, prompt
+│   ├── tests/                  # API unit tests
 │   ├── Dockerfile
 │   ├── main.py                 # App entry point (uvicorn)
 │   └── requirements.txt
 │
+├── auth/                       # Accounts service: sign-up, login, tokens (see auth/README.md)
+│   ├── auth_app/
+│   ├── tests/
+│   ├── Dockerfile
+│   └── requirements.txt
+│
 ├── ui/                         # Chat front end (Chainlit)
 │   ├── app.py                  # Chat page: starters, sources panel, demo mode
+│   ├── accounts.py             # Login against the auth service
+│   ├── history.py              # Saved conversations per user
 │   ├── api_client.py           # HTTP client for the /chat contract
-│   ├── mock_api.py             # Sample answers until the API is ready
-│   ├── public/                 # Theme: colors, fonts, logo (custom.css, theme.json)
+│   ├── mock_api.py             # Sample answers for demo mode
+│   ├── public/                 # Theme: colors, fonts, logo
 │   ├── .chainlit/config.toml   # Chainlit settings
 │   ├── Dockerfile
 │   └── requirements.txt
 │
-├── scripts/                    # Ingestion pipeline (offline)
-│   ├── download_sample.py      # M2 · download sample PDFs from S3 for EDA
-│   ├── filter_tech_docs.py     # M2 · restrict the corpus to the tech companies
-│   ├── tech_companies.csv      # M2 · technology companies in scope
-│   ├── extract_text.py         # M3 · bulk PDF -> text
-│   ├── preprocess.py           # M3 · clean + chunk text
-│   └── index_documents.py      # M4 · embed chunks -> vector DB
+├── scripts/                    # Ingestion pipeline (offline), in run order
+│   ├── download_sample.py      # download sample PDFs from S3
+│   ├── filter_tech_docs.py     # restrict the corpus to tech_companies.csv; download one company
+│   ├── download_by_ticker.py   # download PDFs by TICKER:YEAR, outside the tech list
+│   ├── extract_text.py         # PDF -> one JSON per document, by page
+│   ├── preprocess.py           # clean + chunk text -> JSONL
+│   ├── chunk_schema.py         # frozen chunk format shared by chunking and indexing
+│   ├── index_documents.py      # embed chunks -> Postgres + pgvector, writes companies.json
+│   ├── eda_sample.py, quality_check.py, audit_image_pages.py, compare_extractors.py  # EDA and extraction checks
+│   ├── eval_retrieval.py, eval_answers.py   # measure retrieval and answers on the gold questions
+│   ├── export_openapi.py       # regenerate docs/openapi.json
+│   └── requirements-*.txt      # dependencies per script group
 │
 ├── ingestion/                  # Container for the ingestion job (packages scripts/)
 │   ├── Dockerfile
 │   └── requirements.txt
 │
-├── notebooks/                  # Exploration & analysis
-│   ├── 01_eda_netapp_fy2022.ipynb      # M2 · EDA of one report + analyst questions
-│   └── golden_questions_ntap_2022.json # Questions, expected answers and evidence
+├── notebooks/                  # Exploration & analysis (EDA of one report, golden questions)
 │
 ├── data/                       # Local data (git-ignored; only .gitkeep tracked)
-│   └── .gitkeep
 │
-├── tests/                      # Unit + integration tests
-│   └── __init__.py
+├── tests/                      # UI, ingestion and evaluation tests; eval/ holds the gold questions
 │
-├── docs/                       # Project documentation
-│   ├── FinalProject-FinancialAdvisor-Context.md       # full work route (10 milestones)
-│   ├── FinalProject-FinancialAdvisor-Decisions.md     # decision support (EN)
-│   └── FinalProject-FinancialAdvisor-Decisions-ES.md  # decision support (ES)
+├── docs/                       # Project documentation (index at the end of this file)
 │
-├── docker-compose.yml          # Orchestrates ui + api + db (+ ingestion job on demand)
-├── docker-compose.override.yml # Local-only extras (publishes the database port)
+├── docker-compose.yml          # ui + api + db (+ ingestion job on demand)
+├── docker-compose.override.yml # Local-only: publishes the database port
+├── docker-compose.accounts.yml # Adds auth service, login and saved conversations
 ├── .env.example                # Template for secrets/config (copy to .env)
-├── .gitignore
 └── README.md
 ```
 
@@ -168,7 +171,8 @@ early lets the UI and the RAG pipeline be built against mocks independently.
 
 ### Run everything locally with Docker
 
-You need Docker with Compose v2.24 or newer (`docker compose version`).
+You need Docker with Compose v2.24 or newer (`docker compose version`) and free ports 8000, 8501 and 5432.
+Python is needed only to generate the secrets, to run the tests and to run a service without Docker. Use Python 3.11, the version the images use.
 
 ```bash
 # 1. Clone the repo
@@ -187,16 +191,19 @@ docker compose -f docker-compose.yml -f docker-compose.override.yml -f docker-co
 docker compose -f docker-compose.yml -f docker-compose.override.yml -f docker-compose.accounts.yml ps
 ```
 
+Paste the secrets into `.env` before step 3. Without them, Compose stops and names the missing variable.
+
 Before starting the stack, generate two different secrets and paste them into
 `.env`:
 
 ```bash
-python -c "import secrets; print(secrets.token_urlsafe(48))"
+python3 -c "import secrets; print(secrets.token_urlsafe(48))"
 ```
 
-Use one value for `AUTH_JWT_SECRET` and another for `CHAINLIT_AUTH_SECRET`.
-The UI requires an account; register at `http://localhost:8501/register`, then
-sign in. Conversations are saved per user in Postgres.
+Run it twice. Use one value for `AUTH_JWT_SECRET` and another for `CHAINLIT_AUTH_SECRET`.
+The UI requires an account. Open `http://localhost:8501/register`, create one, sign in and ask a question.
+With the default `PIPELINE_MODE=mock` the answers are samples, which confirms the stack works.
+Conversations are saved per user in Postgres.
 
 | Service | What it is | Open it at |
 |---|---|---|
@@ -244,9 +251,42 @@ docker compose --profile ingestion run --rm ingestion python scripts/<script>.py
 | Symptom | Fix |
 |---|---|
 | `db` fails with "port is already allocated" | You already run Postgres on 5432: set `DB_PORT=5433` in `.env` |
-| Port 8000 or 8501 is taken | Stop the other program using it, then `docker compose up -d` again |
-| A service stays "unhealthy" or keeps restarting | `docker compose logs --tail 50 <service>` shows the error |
-| You want an empty database | `docker compose down -v` deletes the volume; everything indexed is lost |
+| Port 8000 or 8501 is taken | Stop the other program using it, then run the step 3 command again |
+| A service stays "unhealthy" or keeps restarting | Run the `logs` command from "Everyday commands" with `--tail 50 <service>` |
+| You want an empty database | Run the `down` command from "Everyday commands" with `-v`; it deletes the volume and everything indexed |
+
+### Load real data (needed for `PIPELINE_MODE=real`)
+
+You need the AWS keys from AnyoneAI and an OpenAI key in `.env`. Each step reads what the one before wrote under `data/`. The stack from the first section must be running (`db`).
+
+```bash
+# 1. Download one company's reports from S3 into data/tech
+docker compose --profile ingestion run --rm ingestion python scripts/filter_tech_docs.py --download NTAP --year 2022
+
+# 2. PDF -> data/extracted/<ticker>_<year>.json
+docker compose --profile ingestion run --rm ingestion python scripts/extract_text.py --input data/tech
+
+# 3. Clean and chunk -> data/chunks/*.jsonl
+docker compose --profile ingestion run --rm ingestion python scripts/preprocess.py
+
+# 4. Embed and index into Postgres (spends OpenAI credits); writes data/companies.json
+docker compose --profile ingestion run --rm ingestion python scripts/index_documents.py
+```
+
+Details: [docs/indexing.md](docs/indexing.md).
+
+Then set `PIPELINE_MODE=real` in `.env` and recreate the API with the step 3 command. Ask about the company you indexed.
+
+### Run the tests
+
+From the repo root, in a Python 3.11 virtual environment (the same command CI runs):
+
+```bash
+pip install -r ui/requirements.txt -r api/requirements.txt -r auth/requirements.txt -r scripts/requirements-index.txt pytest
+pytest -q
+```
+
+Expect about 900 passed and 18 skipped. The settings tests read your `.env`, so a filled `.env` makes a few fail (with only the two auth secrets set, 1 fails). Move `.env` aside for the run: `mv .env .env.bak && pytest -q; mv .env.bak .env`.
 
 ### Run a single service without Docker
 
@@ -259,6 +299,8 @@ Each command starts from the repo root, in its own terminal:
 # UI (UI_MOCK=true starts in demo mode, without the API)
 (cd ui && pip install -r requirements.txt && chainlit run app.py)
 ```
+
+Without `AUTH_URL` the UI starts without login. To test login, also run the `auth` service and set `AUTH_URL`, `CHAINLIT_AUTH_SECRET` and `HISTORY_DATABASE_URL` for the UI; the API needs `AUTH_REQUIRED=true` and the same `AUTH_JWT_SECRET` as `auth`.
 
 > ⚠️ **Never commit the real `.env` file.** It holds API keys; it is listed in
 > `.gitignore`. Share secrets with the team through a password manager, not chat.
