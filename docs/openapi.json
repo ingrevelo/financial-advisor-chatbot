@@ -517,6 +517,21 @@
               0.83
             ],
             "title": "Score"
+          },
+          "marks": {
+            "default": [],
+            "description": "The [n] numbers the answer cites this page with, ascending. Can be empty.",
+            "examples": [
+              [
+                3,
+                4
+              ]
+            ],
+            "items": {
+              "type": "integer"
+            },
+            "title": "Marks",
+            "type": "array"
           }
         },
         "required": [

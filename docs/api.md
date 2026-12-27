@@ -86,6 +86,7 @@ come in this order:
 | `page` | int or null | Page number in the PDF; null when unknown |
 | `source_file` | string | `"NASDAQ_AAPL_2022.pdf"` |
 | `score` | float or null | Retriever similarity, higher is more relevant; null in mock mode |
+| `marks` | list of int | The `[n]` numbers the answer cites this page with, ascending; empty in mock mode |
 
 A complete answer:
 
@@ -97,10 +98,10 @@ event: token
 data: {"text": " $394,328 million in fiscal year 2022,"}
 
 event: token
-data: {"text": " up 8% from fiscal year 2021."}
+data: {"text": " up 8% from fiscal year 2021 [1]."}
 
 event: sources
-data: [{"company": "Apple Inc.", "ticker": "AAPL", "year": 2022, "page": 24, "source_file": "NASDAQ_AAPL_2022.pdf", "score": 0.83}]
+data: [{"company": "Apple Inc.", "ticker": "AAPL", "year": 2022, "page": 24, "source_file": "NASDAQ_AAPL_2022.pdf", "score": 0.83, "marks": [1]}]
 
 event: done
 data: {"answer_type": "grounded"}
@@ -349,7 +350,7 @@ curl -X POST localhost:8000/chat/sync \
 {
   "answer": "Total net sales were $394,328 million in fiscal year 2022, up 8% from fiscal year 2021.",
   "sources": [
-    {"company": "Apple Inc.", "ticker": "AAPL", "year": 2022, "page": 24, "source_file": "NASDAQ_AAPL_2022.pdf", "score": null}
+    {"company": "Apple Inc.", "ticker": "AAPL", "year": 2022, "page": 24, "source_file": "NASDAQ_AAPL_2022.pdf", "score": null, "marks": []}
   ]
 }
 ```

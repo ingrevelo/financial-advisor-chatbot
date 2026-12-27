@@ -368,9 +368,20 @@ body {
   vertical-align: top;
 }
 
-/* A year split over two lines reads as two numbers. */
-#side-view-content td:nth-child(2) {
+/* A year split over two lines reads as two numbers. Counted from the end, because the
+   "Cited" column is there only when the API sends the marks. */
+#side-view-content td:nth-last-child(3) {
   white-space: nowrap;
+}
+
+/* The sources panel is narrow: less room between columns leaves it to the values. */
+#side-view-content th,
+#side-view-content td {
+  padding-left: 7px;
+  padding-right: 7px;
+}
+#side-view-content th {
+  letter-spacing: 0.06em;
 }
 
 /* Phones: cells keep one line and the table scrolls sideways. */

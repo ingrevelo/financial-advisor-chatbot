@@ -62,7 +62,7 @@ and `PipelineEvent` are type aliases. All are importable from `app.pipeline` or
 | `ConversationTurn` | `question: str`, `answer: str` | One finished turn of the conversation |
 | `RetrievalFilters` | `ticker: str \| None = None`, `year: int \| None = None` | `None` means no restriction on that field |
 | `RetrievedChunk` | `content`, `company`, `ticker`, `year`, `source_file`, `page: int \| None`, `score: float` | One passage from the retriever (a row of `rag.chunks`); `score` is cosine similarity, higher is more relevant |
-| `Source` | `company`, `ticker`, `year`, `page: int \| None`, `source_file`, `score: float \| None` | One citation; field for field the same as contract A's `Source` |
+| `Source` | `company`, `ticker`, `year`, `page: int \| None`, `source_file`, `score: float \| None`, `marks: tuple[int, ...] = ()` | One citation; field for field the same as contract A's `Source` |
 | `Sources` | `sources: tuple[Source, ...]` | Event: the passages the answer cites, sent after the last `Token` |
 | `Token` | `text: str` | Event: one piece of the answer |
 | `Done` | `answer_type: AnswerType` | Event: the answer is complete |

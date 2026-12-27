@@ -462,6 +462,16 @@ def test_a_passage_cited_twice_is_listed_once():
     assert pages_of(events) == [10, 20]
 
 
+def test_each_source_says_the_marks_the_answer_cites_it_with():
+    same_page = FakeRetriever([chunk(page=10), chunk(page=20), chunk(page=10)])
+    model = FakeModel(GROUNDED, "Margins held [3]. Revenue grew [2] [1].")
+
+    events = answer(pipeline(same_page, model))
+
+    [sources] = [e for e in events if isinstance(e, Sources)]
+    assert [(s.page, s.marks) for s in sources.sources] == [(10, (1, 3)), (20, (2,))]
+
+
 def test_the_sources_come_after_the_text_and_right_before_done():
     events = answer(pipeline(three_pages(), FakeModel(GROUNDED, "A [", "2].", " B [3].")))
 

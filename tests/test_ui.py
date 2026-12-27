@@ -530,6 +530,29 @@ SOURCES = (
 )
 
 
+def test_the_table_says_which_marks_of_the_answer_each_page_backs():
+    cited = ({**SOURCES[0], "marks": [3, 4]}, {**SOURCES[1], "marks": [1]})
+
+    _, content = app.sources_table(cited)
+
+    lines = content.splitlines()
+    assert lines[0] == "| Cited | Company | Year | Page | File |"
+    assert lines[2:] == [
+        "| [3][4] | NetApp, Inc. | 2022 | 35 | NASDAQ_NTAP_2022.pdf |",
+        "| [1] | NetApp, Inc. | 2022 | 55 | NASDAQ_NTAP_2022.pdf |",
+    ]
+
+
+def test_the_year_stays_on_one_line_with_or_without_the_marks_column():
+    css = (UI_DIR / "public" / "custom.css").read_text(encoding="utf-8")
+    keys = [key for key, _ in app.SOURCE_COLUMNS]
+    # Counted from the end: the marks column, when there is one, comes first.
+    from_the_end = len(keys) - keys.index("year")
+
+    rule = rf"#side-view-content td:nth-last-child\({from_the_end}\)\s*\{{\s*white-space:\s*nowrap"
+    assert re.search(rule, css)
+
+
 def test_sources_become_one_table_without_repeated_pages():
     name, content = app.sources_table(SOURCES)
 

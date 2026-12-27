@@ -160,7 +160,7 @@ class AnswerPipeline:
         refusal = check_answer("grounded", cited, len(chunks))
         if refusal is None:
             # Only the passages the answer cites; check_answer made sure each number is in range.
-            yield Sources(sources=to_sources([chunks[n - 1] for n in cited]))
+            yield Sources(sources=to_sources([chunks[n - 1] for n in cited], marks=cited))
             yield Done(answer_type="grounded")
         elif shown:
             # The text is already on screen: only the outcome can still change.
