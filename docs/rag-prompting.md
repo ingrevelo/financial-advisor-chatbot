@@ -144,7 +144,9 @@ limit as `max_history_turns`.
 (`chunks[n - 1]` for each `[n]` in the text, see `extract_citations`), and the pipeline
 sends it after the last token, right before `Done`: one `Source` per distinct
 `(source_file, page)`, keeping the highest score among chunks of the same page,
-ordered by the first appearance of each page. Several chunks often come from
+ordered by the first appearance of each page. Each source keeps in `marks` the
+`[n]` numbers of its page, so a reader can match every mark in the text to a
+source. Several chunks often come from
 the same page, and the user should see each page once. Chunks with an unknown
 page in the same file count as one source. A non-finite score (NaN or
 infinity) is never the best score, and a source left with one reports

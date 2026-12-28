@@ -122,8 +122,10 @@ def file_cell(source: dict, reports_url: str | None) -> str:
 def sources_table(sources, reports_url: str | None = None) -> tuple[str, str] | None:
     """(name, markdown table) with a row per cited page, or None when nothing was cited.
 
-    With `reports_url`, the File column links to the report PDF.
+    With `reports_url`, the File column links to the report PDF. When the API says which
+    `[n]` of the answer each page backs, a first column shows them.
     """
+    marked = any(source.get("marks") for source in sources)
     rows = []
     for source in sources:
         cells = [
@@ -132,13 +134,18 @@ def sources_table(sources, reports_url: str | None = None) -> tuple[str, str] | 
             else "n/a" if source.get(key) in (None, "") else str(source[key])
             for key, _ in SOURCE_COLUMNS
         ]
+        if marked:
+            cells.insert(0, "".join(f"[{n}]" for n in source.get("marks") or ()) or "n/a")
         row = "| " + " | ".join(cells) + " |"
         if row not in rows:
             rows.append(row)
     if not rows:
         return None
-    header = "| " + " | ".join(title for _, title in SOURCE_COLUMNS) + " |"
-    divider = "|" + " --- |" * len(SOURCE_COLUMNS)
+    titles = [title for _, title in SOURCE_COLUMNS]
+    if marked:
+        titles.insert(0, "Cited")
+    header = "| " + " | ".join(titles) + " |"
+    divider = "|" + " --- |" * len(titles)
     return f"Sources ({len(rows)})", "\n".join([header, divider, *rows])
 
 

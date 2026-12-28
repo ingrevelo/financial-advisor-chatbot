@@ -39,6 +39,7 @@ SOURCE = {
     "page": 24,
     "source_file": "NASDAQ_AAPL_2022.pdf",
     "score": 0.83,
+    "marks": [1],
 }
 
 
@@ -181,8 +182,9 @@ def test_source_has_the_contract_fields():
         "page",
         "source_file",
         "score",
+        "marks",
     }
-    assert Source(**SOURCE).model_dump() == SOURCE
+    assert Source(**SOURCE).model_dump(mode="json") == SOURCE
 
 
 def test_source_page_and_score_can_be_null():

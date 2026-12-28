@@ -251,6 +251,16 @@ def test_to_sources_never_takes_a_nan_score_and_reports_it_as_none():
     json.dumps([dataclasses.asdict(source) for source in sources], allow_nan=False)
 
 
+def test_to_sources_keeps_every_mark_of_a_page():
+    page_9 = _chunk(page=9, score=0.5)
+    page_37 = _chunk(page=37)
+    page_9_better = _chunk(page=9, score=0.9)
+
+    sources = to_sources([page_9, page_37, page_9_better], marks=(2, 3, 5))
+
+    assert [(s.page, s.marks) for s in sources] == [(9, (2, 5)), (37, (3,))]
+
+
 # ---- S12. Citation extraction -----------------------------------------------
 
 

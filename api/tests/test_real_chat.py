@@ -127,7 +127,7 @@ def test_a_grounded_question_streams_the_answer_with_its_source(fake_index):
     assert events[-2] == (
         "sources",
         [{"company": "NetApp, Inc.", "ticker": "NTAP", "year": 2022, "page": 30,
-          "source_file": "NASDAQ_NTAP_2022.pdf", "score": 0.9}],
+          "source_file": "NASDAQ_NTAP_2022.pdf", "score": 0.9, "marks": [1]}],
     )
     assert "".join(d["text"] for n, d in events if n == "token").strip() == (
         "Net revenues were $6.3 billion [1]."

@@ -72,6 +72,7 @@ class Source:
     Field for field the same as contract A's `Source` (api/app/schemas.py), so
     `schemas.Source(**dataclasses.asdict(source))` converts it. `page` is `None`
     when unknown; `score` is the retriever similarity, `None` when there is none.
+    `marks` are the `[n]` numbers the answer cites this page with, in ascending order.
     """
 
     company: str
@@ -80,6 +81,7 @@ class Source:
     page: int | None
     source_file: str
     score: float | None
+    marks: tuple[int, ...] = ()
 
 
 # ---- Stream events ----------------------------------------------------------

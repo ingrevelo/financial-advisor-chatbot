@@ -117,6 +117,11 @@ class Source(BaseModel):
         description="Retriever similarity, higher is more relevant. Null in mock mode.",
         examples=[0.83],
     )
+    marks: tuple[int, ...] = Field(
+        default=(),
+        description="The [n] numbers the answer cites this page with, ascending. Can be empty.",
+        examples=[[3, 4]],
+    )
 
 
 class SourcesEvent(RootModel[list[Source]]):
