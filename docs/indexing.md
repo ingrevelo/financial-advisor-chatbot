@@ -133,15 +133,22 @@ TEST_DATABASE_URL=postgresql://postgres:postgres@localhost:5433/postgres pytest 
 
 Medido al indexar el corpus completo en una base local (Docker, `pgvector/pgvector`), el 22 y 23 de diciembre de 2026. La entrada fue `data/chunks_tables`: los chunks de 500/50 con las tablas extraídas.
 
+Para generar esa carpeta a partir de los PDF, ejecuta estos comandos desde la raíz del repositorio. Sustituye `ruta/a/los/pdf` por la carpeta que contiene los reportes. Para el OCR se necesita Tesseract.
+
+```bash
+python scripts/extract_text.py --input ruta/a/los/pdf --out data/extracted --no-resume --ocr --tables
+python scripts/preprocess.py --extracted data/extracted --out data/chunks_tables
+```
+
 | Qué | Valor |
 |---|---|
 | Reportes | 203, de 49 empresas, años 2016 a 2022 |
 | Chunks | 54.007 (4.768 de tablas) |
 | Tokens enviados a OpenAI | 29.531.861 |
 | Tokens por chunk | 547 de promedio; 532 en texto y 704 en tablas; 6.015 el más largo |
-| Llamadas a la API | 1.790 con respuesta, de 32 chunks cada una |
+| Llamadas a la API | 1.790 con respuesta, de hasta 32 chunks por llamada |
 | Tiempo de indexado | 31 minutos, en dos corridas de 10 y 21 minutos |
-| Ritmo | unos 1.800 chunks por minuto, casi 7 reportes por minuto |
+| Ritmo | unos 1.740 chunks y 6,5 reportes por minuto |
 | Costo de los embeddings | USD 0,59 |
 | Tamaño en Postgres | 1.056 MB: 602 MB de tabla y 454 MB de índices (420 MB el HNSW) |
 
@@ -155,9 +162,16 @@ Lo que limita el tiempo es la cuota de OpenAI, no la base. La cuenta tiene 1.000
 
 La primera corrida se cortó a los 10 minutos, con 62 reportes escritos, porque la cuenta se quedó sin crédito. El script termina con error en ese caso y los reportes ya escritos quedan completos. No tiene una opción para saltear lo ya indexado: la segunda corrida usó una carpeta con los chunks de los 141 reportes que faltaban.
 
-Para estimar otra corrida: 1 millón de tokens son unos 1.830 chunks, 1 minuto con esta cuota y USD 0,02. Reindexar todo con otro tamaño de chunk cuesta lo mismo en tokens, porque el texto es el mismo, más el solape.
+Para estimar otra corrida: 1 millón de tokens son unos 1.830 chunks, 1 minuto con esta cuota y USD 0,02. Si cambia el tamaño de los chunks, cuenta los tokens de nuevo antes de estimar el costo. El solape total puede cambiar y el encabezado de empresa y año se repite en cada chunk.
 
-No se midieron los tiempos de extracción ni de chunking del corpus completo.
+### Tiempos de extracción y chunking con OCR
+
+Juan Pablo midió estas etapas en una corrida separada, en Windows con Tesseract:
+
+- **Extracción con OCR (203 reportes):** unos 19 minutos, estimados a partir de la primera y la última escritura de los JSON de salida.
+- **Chunking (500/50, con tablas):** 86 segundos para todo el corpus.
+
+Esa corrida produjo 54.055 chunks, incluidos 4.774 de tablas y 153 con OCR. No es el mismo conjunto de 54.007 chunks de la tabla de indexación. No se confirmó si el conjunto indexado se generó sin OCR.
 
 ## Pendiente
 
