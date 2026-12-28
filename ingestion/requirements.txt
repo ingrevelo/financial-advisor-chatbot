@@ -1,5 +1,9 @@
-# Dependencies actually imported by scripts/*.py today.
-# Add the chunking / embedding / pgvector libraries here as they are needed.
+# Dependencies imported by scripts/*.py that the ingestion job runs.
+# extract_text.py: pymupdf. download_*.py: boto3. index_documents.py: openai, psycopg, pgvector.
+# Keep the indexing lines in step with scripts/requirements-index.txt.
 boto3
 python-dotenv
 pymupdf
+openai>=1.40
+psycopg[binary]>=3.1
+pgvector>=0.3
