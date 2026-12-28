@@ -213,15 +213,23 @@ def resolve_filters(
 ) -> RetrievalFilters:
     """The filters to search with: what the user chose, then the question, then the history.
 
+    One exception: a question that names exactly one company, and not the chosen one, is about
+    that company. The chosen company and year describe another report, so both are dropped.
+    With "PEGA, 2020" picked, "What were Apple's net sales in 2022?" searches Apple 2022:
+    searching Pegasystems would end in a refusal for a question the reports can answer.
+
     `coverage` is used for a range of years, whose last year becomes the filter when the
     assistant has that report, and for a year taken from the history, which is dropped when
     the company has no report of it. Without `coverage` neither is checked.
     """
     chosen = filters or RetrievalFilters()
+    named = directory.find_tickers(question)
+    if chosen.ticker is not None and len(named) == 1 and named[0] != chosen.ticker:
+        chosen = RetrievalFilters()  # the question left the chosen report
     ticker, year = chosen.ticker, chosen.year
     if ticker is None:
         ticker = _one_or_carried(
-            directory.find_tickers(question),
+            named,
             (directory.find_tickers(turn.question) for turn in reversed(history)),
         )
     if year is None:
